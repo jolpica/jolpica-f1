@@ -12,7 +12,7 @@
 		"ghcr.io/devcontainers/features/github-cli": {},
 		"ghcr.io/duduribeiro/devcontainer-features/neovim:1": {},
 		"ghcr.io/robbert229/devcontainer-features/postgresql-client:1": {
-			"version": "16"
+			"version": "17"
 		}
 	},
 	// Features to add to the dev container. More info: https://containers.dev/features.

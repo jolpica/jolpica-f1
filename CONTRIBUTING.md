@@ -43,51 +43,29 @@ If you do not agree to these terms, please do not submit contributions to this p
 How to setup the project locally for development.
 
 ## Initial Setup
-### Prerequisite
-Use of the devcontainer is recommended. If not using, we will provide no debugging help,
-but please look at `.devcontainer/` for the required installs and versions (e.g. `uv`, `postgres`).<br>
+### Prerequisites
+- [uv](https://docs.astral.sh/uv/) at the version required in `pyproject.toml` (or pass `UV="uvx uv@<version>"` to `make setup`).
+- `psql` matching the postgres version in `scripts/local_services.sh`.
+- Docker (or use the devcontainer, which provides postgres and redis).
 
-Current requirements are:
-- uv (Check the required version in pyproject.toml)
-- A postgres database which can be accessed via the `DATABASE_SECRET_URL` environment variable.
+### One-time setup
+1. Start postgres and redis in docker (skip if using the devcontainer): `make db-up`
+2. Install dependencies, pre-push hooks and create the database tables: `make setup`
+3. Download the latest delayed CSV dump and import it: `make db-restore`
 
-### Data Import
+### Every time
+- Start postgres and redis if they aren't running: `make db-up`
+- Activate the virtual environment (skip if using the devcontainer): `source .venv/bin/activate`
+- Start the API on http://localhost:8000: `make run`
+- Run the linters and tests: `make test`
 
-  
-- Run any initial setup for development (e.g. python dependencies, pre-commit)
-  ```
-  make setup
-  ```
-  - If not using the devcontainer, you will need to have the correct uv version installed and activate the environment first:  
-    `source .venv/bin/activate`
-
-- Create all required database tables
-  ```
-  python manage.py migrate
-  ```
-
-- Download a [csv dump here](https://api.jolpi.ca/data/dumps/download/delayed/?dump_type=csv) (See the metadata for the latest delayed dumps [here](https://api.jolpi.ca/data/dumps/download/)).  
-  This dump should be delayed by 14 days or less, so should be good for most development.
-
-- Place the csv dump in the root of the project (next to the README.md), and rename it to jolpica-f1-csv.zip
-
-- Run the data import:
-  ```
-  sh scripts/restore_from_csv_dump.sh localhost jolpica postgres
-  ```
-    - If using custom database (e.g. not the devcontainer) add the following args to the above command:
-       - replace `localhost` with the address of your postgres server
-       - replace `jolpica` with the name of the database
-       - replace `postgres` with the username used to authenticate
-       - export the password for the user to the `PGPASSWORD` environment variable
-  
-  If you are having issues with a schema mismatch / constraint violation, you may need to follow one of the FAQs [here](/docs/database_dumps.md).
-
-- Do the initial setup of the test database then run the tests
-  ```
-  pytest --create-db
-  ```
-  By default we re-use the same database between tests, and so have to create the initial test database. This is so all future tests will run quicker.
+### Other commands
+- Refresh the data with the latest delayed dump: `make db-restore`
+- Stop the containers: `make db-down`
+- Delete the containers and their data: `scripts/local_services.sh destroy`
+- To use a different database, set `DATABASE_SECRET_URL` (in `.env` or the environment) and run `bash scripts/restore_from_csv_dump.sh <host> <db name> <user>` with `PGPASSWORD` set.
+- If postgres won't start with "database files are incompatible with server", delete the old postgres data volume (`docker volume ls`) and redo the one-time setup.
+- If the import fails with a schema mismatch / constraint violation, see the FAQs [here](/docs/database_dumps.md).
 
 ## Running the Server
 
@@ -99,7 +77,7 @@ This will start jolpica-f1 on port 8000. Once it is running you can access the A
 
 ## Running Tests
 The first time the tests are run it will take upto 2 minutes to populate the database with test data, pytest is configured to reuse this database on future runs, so tests should run much faster on future runs.<br>
-To run tests after a migration change you must run with the `--create-db` flag to ensure it uses the new migrations.<br>
-
 To run the tests
-```pytest```
+```make test```
+
+After a migration change, recreate the test database with `make test PYTEST_ARGS=--create-db`.

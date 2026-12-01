@@ -6,14 +6,20 @@ DATABASE_NAME=${2:-jolpica}
 DATABASE_USERNAME=${3:-postgres}
 #set PGPASSWORD environment variable
 #optional: Set JF1_API_TOKEN environment variable
+#optional: Set JF1_FRESH_DUMP=1 to always re-download the dump (default: prompt if interactive, else reuse)
 
 echo "Restoring database from dump.zip to $DATABASE_HOST"
 
 # Check if the CSV dump exists locally
 if [ -f "jolpica-f1-csv.zip" ]; then
   echo "CSV dump file found locally."
-  read -p "Do you want to delete it and download a fresh copy? (y/n): " -n 1 -r
-  echo
+  REPLY=n
+  if [ "$JF1_FRESH_DUMP" = "1" ]; then
+    REPLY=y
+  elif [ -t 0 ]; then
+    read -p "Do you want to delete it and download a fresh copy? (y/n): " -n 1 -r
+    echo
+  fi
   if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo "Deleting existing file..."
     rm jolpica-f1-csv.zip
@@ -36,7 +42,11 @@ if [ ! -f "jolpica-f1-csv.zip" ]; then
 fi
 
 # Unzip the dump
-unzip -o jolpica-f1-csv.zip -d dump/
+if command -v unzip > /dev/null 2>&1; then
+  unzip -o jolpica-f1-csv.zip -d dump/
+else
+  python3 -m zipfile -e jolpica-f1-csv.zip dump/
+fi
 
 # Define the table order based on dependencies
 FOREIGN_KEY_TABLE_ORDER=(
