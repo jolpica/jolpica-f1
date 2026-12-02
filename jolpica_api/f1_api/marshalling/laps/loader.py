@@ -106,8 +106,8 @@ class LapDataLoader:
                     wikipedia=HttpUrl(team.wikipedia) if team.wikipedia else None,
                 )
 
-            for se in rentry.prefetched_session_entries:  # type:ignore
-                for lap in se.prefetched_laps:  # type:ignore
+            for se in rentry.prefetched_session_entries:  # ty: ignore[missing-attribute]
+                for lap in se.prefetched_laps:
                     pit_stop: shared.PitStop | None = None
                     try:
                         ps = lap.pit_stop

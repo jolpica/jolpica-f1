@@ -57,7 +57,7 @@ class BaseFilterableViewSet(viewsets.ReadOnlyModelViewSet):
     def _get_validated_query_params[T: pydantic.BaseModel](self, query_params_class: type[T]) -> T:
         """Parse and validate query parameters using the query_params_class."""
         return validate_query_params(
-            query_params=self.request.query_params,
+            query_params=self.request.query_params,  # ty: ignore[missing-union-attribute]
             model=query_params_class,
             pagination_class=self.pagination_class,
         )

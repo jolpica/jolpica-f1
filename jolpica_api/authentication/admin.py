@@ -18,7 +18,7 @@ class GenerateTokenForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         user_model = get_user_model()
-        self.fields["user"].queryset = user_model.objects.all()
+        self.fields["user"].queryset = user_model.objects.all()  # ty: ignore[missing-attribute]
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -50,7 +50,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
                         return redirect(".")
 
                 # Generate the token
-                _, token = AuthToken.objects.create(user=user, expiry=token_ttl)
+                _, token = AuthToken.objects.create(user=user, expiry=token_ttl)  # ty: ignore[not-iterable]
 
                 # Show the token to the admin
                 context = {

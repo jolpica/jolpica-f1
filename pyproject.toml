@@ -33,11 +33,10 @@
     dev = [
         "django-dbml~=0.10",
         "django-debug-toolbar~=5.0",
-        "django-stubs[compatible-mypy]~=5.1",
-        "djangorestframework-stubs[compatible-mypy]~=3.15",
-        "mypy[dmypy]~=1.10",
+        "django-types~=0.24",
         "pytest-django~=4.8",
         "ruff~=0.5",
+        "ty~=1.0",
         "tqdm~=4.66",
         "prek>=0.2.13",
         "types-requests>=2.33.0.20260408",
@@ -48,6 +47,8 @@
     required-version = "<0.14"
     default-groups = ["dev", "local"]
     exclude-newer = "72 hours"
+    # Temporary: ty is exempt from the exclude-newer cooldown during the ty 1.0 rollout so the newest release is always allowed - remove this override once ty has stabilised
+    exclude-newer-package = { ty = false }
 
     [tool.uv.sources]
         jolpica-schemas = { workspace = true, editable = true }
@@ -57,13 +58,12 @@ members = [
     "libraries/jolpica-schemas",
 ]
 
-[tool.mypy]
-    exclude = ["tests/*", "^jolpica_api/ergastapi/*"]
-    plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
-    python_version = "3.12"
+[tool.ty.environment]
+    python-version = "3.12"
+    extra-paths = ["scripts"]
 
-[tool.django-stubs]
-    django_settings_module = "jolpica_api.settings"
+[tool.ty.src]
+    exclude = ["**/tests/", "**/migrations/", "jolpica_api/ergastapi/"]
 
 [tool.ruff]
     extend-exclude = ["**/migrations"]

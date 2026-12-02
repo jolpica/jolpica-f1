@@ -84,7 +84,7 @@ class ListAdminMixin:
                 "round_number",
                 "year",
             ]
-        super().__init__(model, admin_site)
+        super().__init__(model, admin_site)  # ty: ignore[too-many-positional-arguments]
 
     def _get_search_fields(self, model) -> list[str]:
         search_fields = []
@@ -153,7 +153,7 @@ class InlineAutoFillApiIdMixin(admin.TabularInline):
             kw.setdefault("initial", [{"api_id": generate_api_id(model.ID_PREFIX)} for _ in range(extra)])
             original_init(fs, *args, **kw)
 
-        formset.__init__ = new_init
+        formset.__init__ = new_init  # ty: ignore[invalid-assignment]
         return formset
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
@@ -373,5 +373,5 @@ for model in models:
         admin_class = type("AdminClass", (FormulaOneModelAdmin,), {})
     try:
         admin.site.register(model, admin_class)
-    except admin.sites.AlreadyRegistered:  # type: ignore
+    except admin.sites.AlreadyRegistered:
         pass

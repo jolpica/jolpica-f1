@@ -55,7 +55,7 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
     authentication_classes = [knox.auth.TokenAuthentication]
     throttle_classes = [ErgastLongThrottle, ErgastShortThrottle]
     pagination_class = pagination.ErgastAPIPagination
-    lookup_field: str | None = None  # type: ignore
+    lookup_field: str | None = None
 
     query_session_entries = None
     query_team = None
@@ -187,7 +187,7 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self) -> QuerySet:
         self.validate_parameters()
-        model = self.serializer_class.Meta.model  # type: ignore
+        model = self.serializer_class.Meta.model
         filters = self.get_criteria_filters(**self.kwargs)
         return model.objects.filter(filters).order_by(*self.order_by).distinct()
 
@@ -519,7 +519,7 @@ class StandingsErgastModelViewSet(ErgastModelViewSet):
         driver_standings_position=None,
         format=None,
         **kwargs,
-    ) -> Q:  # type: ignore
+    ) -> Q:
         filters = super().get_criteria_filters(**kwargs)
         season_year, race_round = self.resolve_relative_filters(season_year, race_round)
 

@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 from pathlib import Path
 from typing import Literal
 
-import environ  # type: ignore
+import environ
 
 from .deployment_utils import get_linux_ec2_private_ip
 from .logging import LOG_CONFIG
@@ -31,7 +31,7 @@ if env.str("DEPLOYMENT_ENV", default="LOCAL") != "PROD":
     # OS environment variables take precedence over variables from .env
     env.read_env(str(BASE_DIR / ".env"))
 
-DEPLOYMENT_ENV: Literal["LOCAL", "SANDBOX", "BUILD", "PROD"] = env.str("DEPLOYMENT_ENV", default="LOCAL")
+DEPLOYMENT_ENV: Literal["LOCAL", "SANDBOX", "BUILD", "PROD"] = env.str("DEPLOYMENT_ENV", default="LOCAL")  # ty: ignore[invalid-assignment]
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/

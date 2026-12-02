@@ -30,7 +30,7 @@
 			"extensions": [
 				"tamasfe.even-better-toml",
 				"ms-toolsai.jupyter-keymap",
-				"matangover.mypy",
+				"astral-sh.ty",
 				"ms-python.python",
 				"charliermarsh.ruff",
 				"ms-toolsai.jupyter",

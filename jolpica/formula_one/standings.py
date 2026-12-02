@@ -514,7 +514,7 @@ class SeasonData:
             if round.number is None:
                 # Should never happen, as we filtered for rounds with non-null numbers
                 raise ValueError("Round must have non-null number")
-            for session in round.prefetched_sessions:  # type: ignore[attr-defined]  # Created by Prefetch
+            for session in round.prefetched_sessions:  # Created by Prefetch
                 if session.number is None:
                     continue
                 session_data = SessionData.from_session(
@@ -633,7 +633,7 @@ class SeasonData:
             standing = self.create_group_standing(grouping_type, group_id, stat, position)
 
             standings.append(standing)
-        return standings  # type: ignore
+        return standings  # ty: ignore[invalid-explicit-return]
 
     @overload
     def generate_standings(self, grouping_type: Literal[Group.DRIVER]) -> list[DriverChampionship]: ...

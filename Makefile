@@ -19,7 +19,7 @@ format:
 lint:
 	ruff check . --no-fix
 	ruff format . --check
-	mypy --ignore-missing-imports .
+	ty check --error-on-warning
 
 test: format lint
 	pytest $(PYTEST_ARGS)
