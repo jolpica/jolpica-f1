@@ -94,6 +94,7 @@
         "position_text": "1",
         "time": "1:26.720",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 1,
         "components": {
           "Q1": {
@@ -143,6 +144,7 @@
         "position_text": "2",
         "time": "1:26.961",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 4,
         "components": {
           "Q1": {
@@ -192,6 +194,7 @@
         "position_text": "3",
         "time": "1:27.092",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 81,
         "components": {
           "Q1": {
@@ -241,6 +244,7 @@
         "position_text": "4",
         "time": "1:27.136",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 16,
         "components": {
           "Q1": {
@@ -290,6 +294,7 @@
         "position_text": "5",
         "time": "1:27.148",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 55,
         "components": {
           "Q1": {
@@ -339,6 +344,7 @@
         "position_text": "6",
         "time": "1:27.155",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 63,
         "components": {
           "Q1": {
@@ -388,6 +394,7 @@
         "position_text": "7",
         "time": "1:27.211",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 44,
         "components": {
           "Q1": {
@@ -437,6 +444,7 @@
         "position_text": "8",
         "time": "1:27.530",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 23,
         "components": {
           "Q1": {
@@ -486,6 +494,7 @@
         "position_text": "9",
         "time": "1:27.659",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 14,
         "components": {
           "Q1": {
@@ -535,6 +544,7 @@
         "position_text": "10",
         "time": "1:27.689",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 10,
         "components": {
           "Q1": {
@@ -584,6 +594,7 @@
         "position_text": "11",
         "time": "1:28.896",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 27,
         "components": {
           "Q1": {
@@ -627,6 +638,7 @@
         "position_text": "12",
         "time": "1:28.935",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 18,
         "components": {
           "Q1": {
@@ -670,6 +682,7 @@
         "position_text": "13",
         "time": "1:28.956",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 31,
         "components": {
           "Q1": {
@@ -713,6 +726,7 @@
         "position_text": "14",
         "time": "1:29.031",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 2,
         "components": {
           "Q1": {
@@ -756,6 +770,7 @@
         "position_text": "15",
         "time": "1:29.968",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 11,
         "components": {
           "Q1": {
@@ -792,6 +807,7 @@
         "position": 15,
         "position_text": "NC",
         "is_classified": false,
+        "status": "DISQUALIFIED",
         "car_number": 77,
         "components": {
           "Q1": {
@@ -834,6 +850,7 @@
         "position_text": "16",
         "time": "1:30.025",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 22,
         "components": {
           "Q1": {
@@ -871,6 +888,7 @@
         "position_text": "17",
         "time": "1:30.123",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 24,
         "components": {
           "Q1": {
@@ -908,6 +926,7 @@
         "position_text": "18",
         "time": "1:30.513",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 21,
         "components": {
           "Q1": {
@@ -945,6 +964,7 @@
         "position_text": "19",
         "time": "1:32.378",
         "is_classified": true,
+        "status": "FINISHED",
         "car_number": 20,
         "components": {
           "Q1": {

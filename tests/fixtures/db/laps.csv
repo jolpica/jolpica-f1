@@ -5851,7 +5851,6 @@ id,number,position,time,average_speed,session_entry_id,is_entry_fastest_lap,is_d
 559135,16,4,00:01:22.68,229.811,44062,t,f,lap_keqqZ6iv
 559145,6,6,00:01:23.349,227.966,44066,t,f,lap_YHPgVLb5
 559201,50,1,00:01:44.589,206.625,44074,t,f,lap_0aSEhbAj
-559204,,,00:01:41.131,,44076,t,f,lap_WsboF0XS
 559206,11,,00:01:43.616,,44078,t,f,lap_IMxZUfyA
 559257,51,2,00:01:44.232,207.333,44079,t,f,lap_M74UEStw
 559261,10,,00:01:43.723,,44083,t,f,lap_5YmwcO4U
@@ -5863,7 +5862,6 @@ id,number,position,time,average_speed,session_entry_id,is_entry_fastest_lap,is_d
 559425,,,00:01:41.016,,44097,t,f,lap_ZFAoHDOY
 559426,11,,00:01:44.398,,44098,t,f,lap_uTMJnvxR
 559474,48,6,00:01:45.346,205.141,44099,t,f,lap_ht2M1BJM
-559480,,,00:01:41.177,,44102,t,f,lap_OAPThQwf
 559481,8,,00:01:44.601,,44103,t,f,lap_QzhACFoW
 559526,45,7,00:01:45.627,204.595,44104,t,f,lap_0cZzgKNh
 559536,14,,00:01:44.855,,44108,t,f,lap_PIWKsSFF
@@ -9915,7 +9913,7 @@ id,number,position,time,average_speed,session_entry_id,is_entry_fastest_lap,is_d
 641343,8,,00:01:42.242,,44143,t,f,lap_ItOiDwpF
 641344,5,,00:01:42.154,,44114,t,f,lap_QgeuxOPu
 641345,2,,00:01:44.853,,44136,t,f,lap_XIRVcFx0
-641347,10,,00:01:41.131,,44075,t,f,lap_vvS0xu0Y
+641346,6,,00:01:41.756,,44075,t,f,lap_yWUxRJH4
 641348,7,,00:01:41.72,,44090,t,f,lap_lFe3xOdX
 641349,7,,00:01:41.269,,44085,t,f,lap_L6He0NTq
 641350,6,,00:01:42.524,,44105,t,f,lap_5rElgf81
@@ -9940,8 +9938,8 @@ id,number,position,time,average_speed,session_entry_id,is_entry_fastest_lap,is_d
 641369,15,,00:01:41.569,,44120,t,f,lap_xVaW53QQ
 641370,16,,00:01:41.818,,44130,t,f,lap_dnAXYkv9
 641371,16,,00:01:41.798,,44140,t,f,lap_EIiCaxhW
-641373,18,,00:01:41.177,,44101,t,f,lap_8RFsuVCG
-641375,18,,00:01:41.016,,44096,t,f,lap_4FBS3VEp
+641372,14,,00:01:41.65,,44101,t,f,lap_4wQKNDyo
+641374,15,,00:01:41.369,,44096,t,f,lap_Vb1CoxHs
 641376,14,,00:01:41.654,,44111,t,f,lap_lX068nd1
 641377,14,,00:01:42.259,,44151,t,f,lap_ILe9RPE5
 641378,16,,00:01:41.636,,44125,t,f,lap_zCRl2MfI
@@ -11819,3 +11817,5 @@ id,number,position,time,average_speed,session_entry_id,is_entry_fastest_lap,is_d
 652106,15,,00:01:31.485,,44856,t,f,lap_szERBzoX
 652111,19,,00:01:30.984,,44848,t,f,lap_wWIdt8Qy
 652116,16,,00:01:31.056,,44898,t,f,lap_ECsJ00RJ
+700529,10,,00:01:41.131,,44076,t,f,lap_xt7WxDDO
+700535,18,,00:01:41.177,,44102,t,f,lap_RvE8qjPy
