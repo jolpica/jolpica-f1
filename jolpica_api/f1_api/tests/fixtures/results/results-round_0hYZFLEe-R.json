@@ -60,7 +60,7 @@
           "nationality": "Dutch",
           "country_code": "NLD",
           "country_flag": "\ud83c\uddf3\ud83c\uddf1",
-          "permanent_car_number": 33,
+          "permanent_car_number": 3,
           "date_of_birth": "1997-09-30",
           "wikipedia": "http://en.wikipedia.org/wiki/Max_Verstappen"
         },
@@ -68,10 +68,11 @@
           "id": "team_SYB8m2Vp",
           "url": "http://testserver/f1/alpha/core/teams/team_SYB8m2Vp/",
           "name": "Red Bull",
+          "primary_color": "#4781D7",
           "nationality": "Austrian",
           "country_code": "AUT",
           "country_flag": "\ud83c\udde6\ud83c\uddf9",
-          "wikipedia": "http://en.wikipedia.org/wiki/Red_Bull_Racing"
+          "wikipedia": "https://en.wikipedia.org/wiki/Red_Bull_Racing"
         },
         "position": 1,
         "position_text": "1",
@@ -105,7 +106,7 @@
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "permanent_car_number": 4,
+          "permanent_car_number": 1,
           "date_of_birth": "1999-11-13",
           "wikipedia": "http://en.wikipedia.org/wiki/Lando_Norris"
         },
@@ -113,10 +114,11 @@
           "id": "team_jJ6cuwXz",
           "url": "http://testserver/f1/alpha/core/teams/team_jJ6cuwXz/",
           "name": "McLaren",
+          "primary_color": "#F47600",
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "wikipedia": "http://en.wikipedia.org/wiki/McLaren"
+          "wikipedia": "https://en.wikipedia.org/wiki/McLaren"
         },
         "position": 2,
         "position_text": "2",
@@ -158,10 +160,11 @@
           "id": "team_tdiMmtQx",
           "url": "http://testserver/f1/alpha/core/teams/team_tdiMmtQx/",
           "name": "Mercedes",
+          "primary_color": "#00D7B6",
           "nationality": "German",
           "country_code": "DEU",
           "country_flag": "\ud83c\udde9\ud83c\uddea",
-          "wikipedia": "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One"
+          "wikipedia": "https://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One"
         },
         "position": 3,
         "position_text": "3",
@@ -203,10 +206,11 @@
           "id": "team_jJ6cuwXz",
           "url": "http://testserver/f1/alpha/core/teams/team_jJ6cuwXz/",
           "name": "McLaren",
+          "primary_color": "#F47600",
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "wikipedia": "http://en.wikipedia.org/wiki/McLaren"
+          "wikipedia": "https://en.wikipedia.org/wiki/McLaren"
         },
         "position": 4,
         "position_text": "4",
@@ -248,10 +252,11 @@
           "id": "team_tdiMmtQx",
           "url": "http://testserver/f1/alpha/core/teams/team_tdiMmtQx/",
           "name": "Mercedes",
+          "primary_color": "#00D7B6",
           "nationality": "German",
           "country_code": "DEU",
           "country_flag": "\ud83c\udde9\ud83c\uddea",
-          "wikipedia": "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One"
+          "wikipedia": "https://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One"
         },
         "position": 5,
         "position_text": "5",
@@ -293,10 +298,11 @@
           "id": "team_SYB8m2Vp",
           "url": "http://testserver/f1/alpha/core/teams/team_SYB8m2Vp/",
           "name": "Red Bull",
+          "primary_color": "#4781D7",
           "nationality": "Austrian",
           "country_code": "AUT",
           "country_flag": "\ud83c\udde6\ud83c\uddf9",
-          "wikipedia": "http://en.wikipedia.org/wiki/Red_Bull_Racing"
+          "wikipedia": "https://en.wikipedia.org/wiki/Red_Bull_Racing"
         },
         "position": 6,
         "position_text": "6",
@@ -338,10 +344,11 @@
           "id": "team_fhnXl3cF",
           "url": "http://testserver/f1/alpha/core/teams/team_fhnXl3cF/",
           "name": "Aston Martin",
+          "primary_color": "#229971",
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "wikipedia": "http://en.wikipedia.org/wiki/Aston_Martin_in_Formula_One"
+          "wikipedia": "https://en.wikipedia.org/wiki/Aston_Martin_in_Formula_One"
         },
         "position": 7,
         "position_text": "7",
@@ -383,10 +390,11 @@
           "id": "team_IJAI583X",
           "url": "http://testserver/f1/alpha/core/teams/team_IJAI583X/",
           "name": "Williams",
+          "primary_color": "#1868DB",
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "wikipedia": "http://en.wikipedia.org/wiki/Williams_Grand_Prix_Engineering"
+          "wikipedia": "https://en.wikipedia.org/wiki/Williams_Racing"
         },
         "position": 8,
         "position_text": "8",
@@ -428,10 +436,11 @@
           "id": "team_LjEBz7Xq",
           "url": "http://testserver/f1/alpha/core/teams/team_LjEBz7Xq/",
           "name": "Ferrari",
+          "primary_color": "#ED1131",
           "nationality": "Italian",
           "country_code": "ITA",
           "country_flag": "\ud83c\uddee\ud83c\uddf9",
-          "wikipedia": "http://en.wikipedia.org/wiki/Scuderia_Ferrari"
+          "wikipedia": "https://en.wikipedia.org/wiki/Scuderia_Ferrari"
         },
         "position": 9,
         "position_text": "9",
@@ -473,10 +482,11 @@
           "id": "team_LjEBz7Xq",
           "url": "http://testserver/f1/alpha/core/teams/team_LjEBz7Xq/",
           "name": "Ferrari",
+          "primary_color": "#ED1131",
           "nationality": "Italian",
           "country_code": "ITA",
           "country_flag": "\ud83c\uddee\ud83c\uddf9",
-          "wikipedia": "http://en.wikipedia.org/wiki/Scuderia_Ferrari"
+          "wikipedia": "https://en.wikipedia.org/wiki/Scuderia_Ferrari"
         },
         "position": 10,
         "position_text": "10",
@@ -518,10 +528,11 @@
           "id": "team_IJAI583X",
           "url": "http://testserver/f1/alpha/core/teams/team_IJAI583X/",
           "name": "Williams",
+          "primary_color": "#1868DB",
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "wikipedia": "http://en.wikipedia.org/wiki/Williams_Grand_Prix_Engineering"
+          "wikipedia": "https://en.wikipedia.org/wiki/Williams_Racing"
         },
         "position": 11,
         "position_text": "11",
@@ -566,7 +577,7 @@
           "nationality": "Swiss",
           "country_code": "CHE",
           "country_flag": "\ud83c\udde8\ud83c\udded",
-          "wikipedia": "http://en.wikipedia.org/wiki/Alfa_Romeo_in_Formula_One"
+          "wikipedia": "https://en.wikipedia.org/wiki/Alfa_Romeo_in_Formula_One"
         },
         "position": 12,
         "position_text": "12",
@@ -608,10 +619,11 @@
           "id": "team_aDYlrycX",
           "url": "http://testserver/f1/alpha/core/teams/team_aDYlrycX/",
           "name": "Haas F1 Team",
+          "primary_color": "#9C9FA2",
           "nationality": "American",
           "country_code": "USA",
           "country_flag": "\ud83c\uddfa\ud83c\uddf8",
-          "wikipedia": "http://en.wikipedia.org/wiki/Haas_F1_Team"
+          "wikipedia": "https://en.wikipedia.org/wiki/Haas_F1_Team"
         },
         "position": 13,
         "position_text": "13",
@@ -653,10 +665,11 @@
           "id": "team_fhnXl3cF",
           "url": "http://testserver/f1/alpha/core/teams/team_fhnXl3cF/",
           "name": "Aston Martin",
+          "primary_color": "#229971",
           "nationality": "British",
           "country_code": "GBR",
           "country_flag": "\ud83c\uddec\ud83c\udde7",
-          "wikipedia": "http://en.wikipedia.org/wiki/Aston_Martin_in_Formula_One"
+          "wikipedia": "https://en.wikipedia.org/wiki/Aston_Martin_in_Formula_One"
         },
         "position": 14,
         "position_text": "14",
@@ -701,7 +714,7 @@
           "nationality": "Swiss",
           "country_code": "CHE",
           "country_flag": "\ud83c\udde8\ud83c\udded",
-          "wikipedia": "http://en.wikipedia.org/wiki/Alfa_Romeo_in_Formula_One"
+          "wikipedia": "https://en.wikipedia.org/wiki/Alfa_Romeo_in_Formula_One"
         },
         "position": 15,
         "position_text": "15",
@@ -746,7 +759,7 @@
           "nationality": "Italian",
           "country_code": "ITA",
           "country_flag": "\ud83c\uddee\ud83c\uddf9",
-          "wikipedia": "http://en.wikipedia.org/wiki/Scuderia_AlphaTauri"
+          "wikipedia": "https://en.wikipedia.org/wiki/Scuderia_AlphaTauri"
         },
         "position": 16,
         "position_text": "16",
@@ -791,7 +804,7 @@
           "nationality": "Italian",
           "country_code": "ITA",
           "country_flag": "\ud83c\uddee\ud83c\uddf9",
-          "wikipedia": "http://en.wikipedia.org/wiki/Scuderia_AlphaTauri"
+          "wikipedia": "https://en.wikipedia.org/wiki/Scuderia_AlphaTauri"
         },
         "position": 17,
         "position_text": "17",
@@ -833,16 +846,17 @@
           "id": "team_LJ6hqyXM",
           "url": "http://testserver/f1/alpha/core/teams/team_LJ6hqyXM/",
           "name": "Alpine F1 Team",
+          "primary_color": "#00A1E8",
           "nationality": "French",
           "country_code": "FRA",
           "country_flag": "\ud83c\uddeb\ud83c\uddf7",
-          "wikipedia": "http://en.wikipedia.org/wiki/Alpine_F1_Team"
+          "wikipedia": "https://en.wikipedia.org/wiki/Alpine_F1_Team"
         },
         "position": 18,
         "position_text": "18",
         "time": "1:17:35.589",
         "is_classified": true,
-        "status": "FINISHED",
+        "status": "RETIRED",
         "points": 0.0,
         "laps": 46,
         "car_number": 10,
@@ -878,10 +892,11 @@
           "id": "team_aDYlrycX",
           "url": "http://testserver/f1/alpha/core/teams/team_aDYlrycX/",
           "name": "Haas F1 Team",
+          "primary_color": "#9C9FA2",
           "nationality": "American",
           "country_code": "USA",
           "country_flag": "\ud83c\uddfa\ud83c\uddf8",
-          "wikipedia": "http://en.wikipedia.org/wiki/Haas_F1_Team"
+          "wikipedia": "https://en.wikipedia.org/wiki/Haas_F1_Team"
         },
         "position": 19,
         "position_text": "NC",
@@ -923,10 +938,11 @@
           "id": "team_LJ6hqyXM",
           "url": "http://testserver/f1/alpha/core/teams/team_LJ6hqyXM/",
           "name": "Alpine F1 Team",
+          "primary_color": "#00A1E8",
           "nationality": "French",
           "country_code": "FRA",
           "country_flag": "\ud83c\uddeb\ud83c\uddf7",
-          "wikipedia": "http://en.wikipedia.org/wiki/Alpine_F1_Team"
+          "wikipedia": "https://en.wikipedia.org/wiki/Alpine_F1_Team"
         },
         "position": 20,
         "position_text": "NC",

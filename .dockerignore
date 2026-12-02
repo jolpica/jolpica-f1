@@ -16,3 +16,5 @@ LICENSE
 TERMS.md
 CONTRIBUTING.md
 README.md
+.agents/
+.claude/
