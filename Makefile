@@ -14,7 +14,12 @@ format:
 lint:
 	ruff check . --no-fix
 	ruff format . --check
-	ty check --error-on-warning --python "$$VIRTUAL_ENV"
+	ty check --error-on-warning --exclude-scripts
+	# PEP 723 scripts are type-checked against their own inline-dependency environments
+	for script in $$(grep -l '^# /// script' scripts/*.py); do \
+		$${UV:-uv} sync --quiet --script $$script && \
+		ty check --error-on-warning --python "$$($${UV:-uv} python find --script $$script)" $$script || exit 1; \
+	done
 
 test: format lint
 	pytest
