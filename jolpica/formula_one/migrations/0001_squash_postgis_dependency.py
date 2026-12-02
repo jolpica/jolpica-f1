@@ -842,7 +842,7 @@ class Migration(migrations.Migration):
             model_name="session",
             name="point_system",
             field=models.ForeignKey(
-                default=1,
+                default=1,  # ty: ignore[invalid-argument-type]  # django-types: FK default must be Model | None
                 on_delete=django.db.models.deletion.PROTECT,
                 related_name="sessions",
                 to="formula_one.pointsystem",

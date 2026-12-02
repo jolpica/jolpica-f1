@@ -58,6 +58,17 @@ members = [
     "libraries/jolpica-schemas",
 ]
 
+# ty inline-ignore inventory (`# ty: ignore[<rule>]`; plain `# type: ignore` is disabled below).
+# Keep this up to date when adding or removing inline ignores.
+#
+# | Rule                              | # | Where                                                                    | Why ignored                                                                                     | Why not handled in ty config                                                                     |
+# |-----------------------------------|---|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+# | incompatible-mutable-override     |20 | libraries/jolpica-schemas/src/jolpica_schemas/data_import.py             | Pydantic subclasses narrow `object_type: str` to a Literal and `objects` to a concrete list     | Rule is valuable elsewhere; fixing the schema hierarchy is a separate change (TODO in each line) |
+# | missing-attribute                 | 5 | f1_api/marshalling/{results(2),laps(1),schedules(2)}/loader.py           | Attributes created at runtime by `Prefetch(to_attr=...)`                                        | Documented gap in ty's Django support (Prefetch to_attr); rule is valuable elsewhere             |
+# | invalid-argument-type             | 2 | formula_one/models/session.py:45, migrations/0001_squash_postgis_...:845 | `ForeignKey(default=1)` - django-types bounds `default` to `Model | None`, but a pk is valid    | Stub false positive at specific sites; rule is valuable elsewhere                                |
+# | invalid-assignment                | 1 | jolpica/formula_one/admin.py (InlineAutoFillApiIdMixin.get_formset)      | Deliberate monkeypatch of `formset.__init__`                                                    | Site-specific; rule is valuable elsewhere                                                        |
+# | not-iterable                      | 1 | jolpica_api/authentication/admin.py (generate_token_view)                | knox's custom `AuthTokenManager.create` returns `(instance, token)`                             | ty's Django support types `objects` as `BaseManager[AuthToken]`, ignoring the custom manager     |
+# | lost-keyword-for-regular-parameter| 1 | jolpica_api/f1_api/serializers/base_serializer.py (to_representation)    | DRF names the param `value` on Field but `instance` on Serializer; we follow Serializer         | Inherited from DRF's own signatures; rule is valuable elsewhere                                  |
 [tool.ty.environment]
     python-version = "3.12"
     extra-paths = ["scripts"]

@@ -42,7 +42,7 @@ class Session(ApiIDMixin, models.Model):
     round_id: int
     round = models.ForeignKey("formula_one.Round", on_delete=models.CASCADE, related_name="sessions")
     number = models.PositiveSmallIntegerField(null=True, blank=True)
-    point_system = models.ForeignKey("PointSystem", on_delete=models.PROTECT, default=1, related_name="sessions")  # ty: ignore[invalid-argument-type]
+    point_system = models.ForeignKey("PointSystem", on_delete=models.PROTECT, default=1, related_name="sessions")  # ty: ignore[invalid-argument-type]  # django-types: FK default must be Model | None
     round_entries = models.ManyToManyField(
         "formula_one.RoundEntry", through="formula_one.SessionEntry", related_name="sessions"
     )
