@@ -53,11 +53,12 @@ class CustomLoggingHandler(LoggingHandler):
     def _get_attributes(record: logging.LogRecord):
         attributes = LoggingHandler._get_attributes(record)
         if isinstance(attributes, dict):
-            if isinstance(attributes.get("request"), HttpRequest):
+            request = attributes.get("request")
+            if isinstance(request, HttpRequest):
                 # opentelemetry.attributes.BoundedAttributes does not support HttpRequest
                 # Split request into compatible types if present
                 # This occurs when getting "Not Found" error
-                request: HttpRequest = attributes.pop("request")  # ty: ignore[invalid-assignment]
+                del attributes["request"]
                 attributes["request.host"] = request.headers.get("Host", "")
                 attributes["request.path"] = request.path
                 attributes["request.query_string"] = request.META.get("QUERY_STRING", "")

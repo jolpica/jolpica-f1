@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Protocol, runtime_checkable
 
 from django.db import IntegrityError
 from django.db.models import Max, Model, Q
@@ -15,6 +15,13 @@ from jolpica.formula_one.utils import generate_api_id
 from .deserialisers import DeserialisationResult, DeserialiserFactory, ModelImport, ModelLookupCache
 
 logger = logging.getLogger(__name__)
+
+
+@runtime_checkable
+class _HasApiID(Protocol):
+    """Model instance with an ``api_id`` field (i.e. an ApiIDMixin subclass instance)."""
+
+    api_id: str | None
 
 
 class JSONModelImporter:
@@ -198,8 +205,8 @@ class JSONModelImporter:
         if issubclass(model_class, ApiIDMixin) and "api_id" not in model_import.update_fields:
             prefix = model_class.get_id_prefix()
             for ins in instances:
-                if not ins.api_id:  # ty: ignore[missing-attribute]
-                    ins.api_id = generate_api_id(prefix)  # ty: ignore[missing-attribute]
+                if isinstance(ins, _HasApiID) and not ins.api_id:
+                    ins.api_id = generate_api_id(prefix)
 
         # Re-sync FK _id fields from FK objects (objects may have gotten PKs from earlier saves)
         cls._refresh_fk_ids(instances, model_class)
@@ -262,9 +269,9 @@ class JSONModelImporter:
         defaults = {field: getattr(ins, field) for field in model_import.update_fields}
         create_defaults = {field: getattr(ins, field) for field in model_import.update_fields}
 
-        if "api_id" not in model_import.update_fields and hasattr(ins, "api_id") and ins.api_id is None:
+        if "api_id" not in model_import.update_fields and isinstance(ins, _HasApiID) and ins.api_id is None:
             if issubclass(model_import.model_class, ApiIDMixin):
-                ins.api_id = generate_api_id(model_import.model_class.get_id_prefix())  # ty: ignore[invalid-assignment]
+                ins.api_id = generate_api_id(model_import.model_class.get_id_prefix())
                 # Newly created objects need to have api_id set
                 create_defaults["api_id"] = ins.api_id
 

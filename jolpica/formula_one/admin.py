@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.apps import apps
 from django.contrib import admin
 from django.db import transaction
@@ -7,8 +9,14 @@ from jolpica.formula_one import models as f1
 from jolpica.formula_one.standings import update_championship_standings_in_db
 from jolpica.formula_one.utils import generate_api_id
 
+if TYPE_CHECKING:
+    # Lets the type checker resolve super().__init__ and ModelAdmin attributes on the mixin
+    _ModelAdminBase = admin.ModelAdmin
+else:
+    _ModelAdminBase = object
 
-class ListAdminMixin:
+
+class ListAdminMixin(_ModelAdminBase):
     def __init__(self, model, admin_site):
         self.list_display = [field.name for field in model._meta.fields]
         self.search_fields = self._get_search_fields(model)
@@ -84,7 +92,7 @@ class ListAdminMixin:
                 "round_number",
                 "year",
             ]
-        super().__init__(model, admin_site)  # ty: ignore[too-many-positional-arguments]
+        super().__init__(model, admin_site)
 
     def _get_search_fields(self, model) -> list[str]:
         search_fields = []
@@ -153,7 +161,7 @@ class InlineAutoFillApiIdMixin(admin.TabularInline):
             kw.setdefault("initial", [{"api_id": generate_api_id(model.ID_PREFIX)} for _ in range(extra)])
             original_init(fs, *args, **kw)
 
-        formset.__init__ = new_init  # ty: ignore[invalid-assignment]
+        formset.__init__ = new_init  # ty: ignore[invalid-assignment]  # deliberate monkeypatch
         return formset
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):

@@ -10,9 +10,10 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast, get_args
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 from .deployment_utils import get_linux_ec2_private_ip
 from .logging import LOG_CONFIG
@@ -31,7 +32,11 @@ if env.str("DEPLOYMENT_ENV", default="LOCAL") != "PROD":
     # OS environment variables take precedence over variables from .env
     env.read_env(str(BASE_DIR / ".env"))
 
-DEPLOYMENT_ENV: Literal["LOCAL", "SANDBOX", "BUILD", "PROD"] = env.str("DEPLOYMENT_ENV", default="LOCAL")  # ty: ignore[invalid-assignment]
+DeploymentEnv = Literal["LOCAL", "SANDBOX", "BUILD", "PROD"]
+_deployment_env = env.str("DEPLOYMENT_ENV", default="LOCAL")
+if _deployment_env not in get_args(DeploymentEnv):
+    raise ImproperlyConfigured(f"DEPLOYMENT_ENV must be one of {get_args(DeploymentEnv)}, got {_deployment_env!r}")
+DEPLOYMENT_ENV = cast(DeploymentEnv, _deployment_env)
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
