@@ -23,7 +23,10 @@ def test_metadata(client: APIClient, endpoint: str, model, table_name, data_name
     response = client.get(f"/ergast/f1/{endpoint}", follow=True)
     assert response.status_code == 200
     data: dict = response.json()
-    if model is not None:
+    if model is Round:
+        # Cancelled rounds aren't listed by the races endpoint
+        total_rows = Round.objects.filter(is_cancelled=False).count()
+    elif model is not None:
         total_rows = model.objects.all().count()
     elif endpoint == "status/":
         total_rows = SessionEntry.objects.filter(session__type=SessionType.RACE).values("detail").distinct().count()
