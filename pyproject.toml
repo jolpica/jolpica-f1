@@ -45,7 +45,7 @@
     local = ["ipykernel~=6.29"]
 
 [tool.uv]
-    required-version = "<0.13"
+    required-version = "<0.14"
     default-groups = ["dev", "local"]
     exclude-newer = "72 hours"
 
