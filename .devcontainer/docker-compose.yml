@@ -24,6 +24,10 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_DB: jolpica
       POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d jolpica"]
+      interval: 2s
+      retries: 30
     ports:
       - 5432:5432
       - 6379:6379 # For redis (network mode)

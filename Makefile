@@ -1,7 +1,5 @@
 # Override if your uv version doesn't match pyproject.toml, e.g. make setup UV="uvx uv@<version>"
 UV ?= uv
-# Password for the local postgres (used by psql in scripts and test setup)
-export PGPASSWORD ?= postgres
 
 setup:
 	$(UV) sync --locked
@@ -41,17 +39,17 @@ test-fixtures:
 	tests/create_data_fixtures.sh
 	pytest --create-db
 
-# Start postgres + redis in plain docker (alternative to the devcontainer)
+# Start postgres + redis in docker (alternative to the devcontainer)
 db-up:
-	scripts/local_services.sh up
+	docker compose -f .devcontainer/docker-compose.yml up -d --wait db redis
 
 db-down:
-	scripts/local_services.sh down
+	docker compose -f .devcontainer/docker-compose.yml stop db redis
 
-# Download the latest delayed CSV dump and import it into the database
+# Import the delayed CSV dump into the database (JF1_FRESH_DUMP=1/0 to download a fresh dump / reuse a downloaded one without prompting)
 db-restore:
 	$(UV) run python manage.py migrate
-	JF1_FRESH_DUMP=1 bash scripts/restore_from_csv_dump.sh
+	bash scripts/restore_from_csv_dump.sh
 
 up:
 	docker compose -f .devcontainer/docker-compose.yml up db redis

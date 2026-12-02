@@ -45,8 +45,9 @@ How to setup the project locally for development.
 ## Initial Setup
 ### Prerequisites
 - [uv](https://docs.astral.sh/uv/) at the version required in `pyproject.toml` (or pass `UV="uvx uv@<version>"` to `make setup`).
-- `psql` matching the postgres version in `scripts/local_services.sh`.
-- Docker (or use the devcontainer, which provides postgres and redis).
+- `psql` matching the postgres version in `.devcontainer/docker-compose.yml`.
+- `unzip`.
+- Docker with Docker Compose (or use the devcontainer, which provides postgres and redis).
 
 ### One-time setup
 1. Start postgres and redis in docker (skip if using the devcontainer): `make db-up`
@@ -56,13 +57,28 @@ How to setup the project locally for development.
 ### Every time
 - Start postgres and redis if they aren't running: `make db-up`
 - Activate the virtual environment (skip if using the devcontainer): `source .venv/bin/activate`
-- Start the API on http://localhost:8000: `make run`
-- Run the linters and tests: `make test`
+
+### Run Development API
+Start the API on http://localhost:8000: 
+```bash
+make run
+```
+
+### Run Tests, formatting & linting
+Run the formatters, linters and tests: 
+```bash
+make test
+```
+
+Just run formatters:
+```bash
+make format
+```
 
 ### Other commands
 - Refresh the data with the latest delayed dump: `make db-restore`
 - Stop the containers: `make db-down`
-- Delete the containers and their data: `scripts/local_services.sh destroy`
+- Delete the containers and their data: `docker compose -f .devcontainer/docker-compose.yml down -v`
 - To use a different database, set `DATABASE_SECRET_URL` (in `.env` or the environment) and run `bash scripts/restore_from_csv_dump.sh <host> <db name> <user>` with `PGPASSWORD` set.
 - If postgres won't start with "database files are incompatible with server", delete the old postgres data volume (`docker volume ls`) and redo the one-time setup.
 - If the import fails with a schema mismatch / constraint violation, see the FAQs [here](/docs/database_dumps.md).
