@@ -103,18 +103,18 @@ class ModelLookupCache[M: models.Model]:
             if model.car_number is None:
                 logger.warning("Not adding RoundEntry to cache as car_number is None")
                 return
-            cache_key = (foreign_keys.year, foreign_keys.round, model.car_number)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+            cache_key = (foreign_keys.year, foreign_keys.round, model.car_number)  # ty: ignore[missing-attribute]
         elif isinstance(model, f1.Driver | f1.Team):
             if model.reference is None:
                 logger.warning(f"Not adding {type(model).__name__} to cache as reference is None")
                 return
-            cache_key = (model.reference,)  # type: ignore[attr-defined]
+            cache_key = (model.reference,)
         elif isinstance(model, f1.Lap):
             cache_key = (
-                foreign_keys.year,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
-                foreign_keys.round,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
-                foreign_keys.session,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
-                foreign_keys.car_number,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+                foreign_keys.year,  # ty: ignore[missing-attribute]
+                foreign_keys.round,  # ty: ignore[missing-attribute]
+                foreign_keys.session,  # ty: ignore[missing-attribute]
+                foreign_keys.car_number,  # ty: ignore[missing-attribute]
                 model.number,
             )
         elif isinstance(model, f1.Round) and isinstance(foreign_keys, json_models.HasSeasonForeignKey):
@@ -127,7 +127,7 @@ class ModelLookupCache[M: models.Model]:
 
     def get_model_instance(self, model_class: type[M], **unique_fields) -> M:
         if model_class in self.EXCLUDE_FROM_CACHE:
-            return model_class.objects.get(**unique_fields)  # type: ignore[attr-defined]
+            return model_class.objects.get(**unique_fields)
 
         expected_fields = tuple(unique_fields.keys())
         if model_class in self.cached_model_fields and self.cached_model_fields[model_class] != expected_fields:
@@ -143,7 +143,7 @@ class ModelLookupCache[M: models.Model]:
         cache_key = tuple(unique_fields.values())
 
         if cache_key not in cache:
-            model_instance = model_class.objects.get(**unique_fields)  # type: ignore[attr-defined]
+            model_instance = model_class.objects.get(**unique_fields)
             cache[cache_key] = model_instance
         return cache[cache_key]
 

@@ -60,10 +60,9 @@ members = [
 
 [tool.ty.environment]
     python-version = "3.12"
-    extra-paths = ["scripts"] # scripts/ import sibling dump_utils (mypy resolved it as a source file)
+    extra-paths = ["scripts"]
 
 [tool.ty.src]
-    # Mirrors the previous mypy `exclude` (which was a regex matching every nested tests dir)
     exclude = ["**/tests/", "jolpica_api/ergastapi/"]
 
 [tool.ruff]

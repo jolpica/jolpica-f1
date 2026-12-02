@@ -198,8 +198,8 @@ class JSONModelImporter:
         if issubclass(model_class, ApiIDMixin) and "api_id" not in model_import.update_fields:
             prefix = model_class.get_id_prefix()
             for ins in instances:
-                if not ins.api_id:  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
-                    ins.api_id = generate_api_id(prefix)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+                if not ins.api_id:  # ty: ignore[missing-attribute]
+                    ins.api_id = generate_api_id(prefix)  # ty: ignore[missing-attribute]
 
         # Re-sync FK _id fields from FK objects (objects may have gotten PKs from earlier saves)
         cls._refresh_fk_ids(instances, model_class)
@@ -211,14 +211,12 @@ class JSONModelImporter:
         first_id_field = id_field_names[0]
         filter_values = {getattr(ins, first_id_field) for ins in instances}
         existing_keys = set(
-            model_class.objects.filter(  # type: ignore[attr-defined]
-                **{f"{first_id_field}__in": filter_values}
-            ).values_list(*id_field_names)
+            model_class.objects.filter(**{f"{first_id_field}__in": filter_values}).values_list(*id_field_names)
         )
 
         # Bulk create/update (1 query)
         try:
-            model_class.objects.bulk_create(  # type: ignore[attr-defined]
+            model_class.objects.bulk_create(
                 instances,
                 update_conflicts=True,
                 unique_fields=list(unique_fields),
@@ -266,12 +264,12 @@ class JSONModelImporter:
 
         if "api_id" not in model_import.update_fields and hasattr(ins, "api_id") and ins.api_id is None:
             if issubclass(model_import.model_class, ApiIDMixin):
-                ins.api_id = generate_api_id(model_import.model_class.get_id_prefix())  # type: ignore[union-attr]  # ty: ignore[invalid-assignment]
+                ins.api_id = generate_api_id(model_import.model_class.get_id_prefix())  # ty: ignore[invalid-assignment]
                 # Newly created objects need to have api_id set
-                create_defaults["api_id"] = ins.api_id  # type: ignore[union-attr]
+                create_defaults["api_id"] = ins.api_id
 
         try:
-            updated_ins, is_created = model_import.model_class.objects.update_or_create(  # type: ignore[attr-defined]
+            updated_ins, is_created = model_import.model_class.objects.update_or_create(
                 **unique_fields,
                 defaults=defaults,
                 create_defaults=create_defaults,
