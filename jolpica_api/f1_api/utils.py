@@ -196,7 +196,7 @@ def get_pagination_param_names(pagination_class: type | None) -> set[str]:
         if size_param:
             param_names.add(size_param)
 
-    return param_names
+    return param_names  # ty: ignore[invalid-explicit-return]
 
 
 def _get_list_item_type(annotation: Any) -> type | None:

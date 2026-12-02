@@ -103,7 +103,7 @@ class ModelLookupCache[M: models.Model]:
             if model.car_number is None:
                 logger.warning("Not adding RoundEntry to cache as car_number is None")
                 return
-            cache_key = (foreign_keys.year, foreign_keys.round, model.car_number)  # type: ignore[attr-defined]
+            cache_key = (foreign_keys.year, foreign_keys.round, model.car_number)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         elif isinstance(model, f1.Driver | f1.Team):
             if model.reference is None:
                 logger.warning(f"Not adding {type(model).__name__} to cache as reference is None")
@@ -111,10 +111,10 @@ class ModelLookupCache[M: models.Model]:
             cache_key = (model.reference,)  # type: ignore[attr-defined]
         elif isinstance(model, f1.Lap):
             cache_key = (
-                foreign_keys.year,  # type: ignore[attr-defined]
-                foreign_keys.round,  # type: ignore[attr-defined]
-                foreign_keys.session,  # type: ignore[attr-defined]
-                foreign_keys.car_number,  # type: ignore[attr-defined]
+                foreign_keys.year,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+                foreign_keys.round,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+                foreign_keys.session,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+                foreign_keys.car_number,  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
                 model.number,
             )
         elif isinstance(model, f1.Round) and isinstance(foreign_keys, json_models.HasSeasonForeignKey):

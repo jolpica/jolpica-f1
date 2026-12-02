@@ -14,7 +14,7 @@ format:
 lint:
 	ruff check . --no-fix
 	ruff format . --check
-	mypy --ignore-missing-imports .
+	ty check --error-on-warning --python "$$VIRTUAL_ENV"
 
 test: format lint
 	pytest

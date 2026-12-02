@@ -198,8 +198,8 @@ class JSONModelImporter:
         if issubclass(model_class, ApiIDMixin) and "api_id" not in model_import.update_fields:
             prefix = model_class.get_id_prefix()
             for ins in instances:
-                if not ins.api_id:  # type: ignore[attr-defined]
-                    ins.api_id = generate_api_id(prefix)  # type: ignore[attr-defined]
+                if not ins.api_id:  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
+                    ins.api_id = generate_api_id(prefix)  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         # Re-sync FK _id fields from FK objects (objects may have gotten PKs from earlier saves)
         cls._refresh_fk_ids(instances, model_class)
@@ -266,7 +266,7 @@ class JSONModelImporter:
 
         if "api_id" not in model_import.update_fields and hasattr(ins, "api_id") and ins.api_id is None:
             if issubclass(model_import.model_class, ApiIDMixin):
-                ins.api_id = generate_api_id(model_import.model_class.get_id_prefix())  # type: ignore[union-attr]
+                ins.api_id = generate_api_id(model_import.model_class.get_id_prefix())  # type: ignore[union-attr]  # ty: ignore[invalid-assignment]
                 # Newly created objects need to have api_id set
                 create_defaults["api_id"] = ins.api_id  # type: ignore[union-attr]
 

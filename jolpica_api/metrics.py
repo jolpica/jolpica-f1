@@ -52,11 +52,11 @@ def get_request_counter() -> Counter:
     """Get the API request counter instrument."""
     if _request_counter is None:
         _initialize_metrics()
-    return _request_counter  # type: ignore[return-value]
+    return _request_counter  # type: ignore[return-value]  # ty: ignore[invalid-explicit-return]
 
 
 def get_duration_histogram() -> Histogram:
     """Get the API request duration histogram instrument."""
     if _duration_histogram is None:
         _initialize_metrics()
-    return _duration_histogram  # type: ignore[return-value]
+    return _duration_histogram  # type: ignore[return-value]  # ty: ignore[invalid-explicit-return]

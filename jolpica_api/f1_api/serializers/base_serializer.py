@@ -35,14 +35,14 @@ class BaseAPISerializer(OmitNullMixin, serializers.ModelSerializer):
         if hasattr(cls, "pydantic_schema_class") and cls.pydantic_schema_class:
             # Only set fields if not already explicitly defined in Meta
             if hasattr(cls, "Meta") and (not hasattr(cls.Meta, "fields") or cls.Meta.fields == "__all__"):
-                cls.Meta.fields = list(cls.pydantic_schema_class.model_fields.keys())
+                cls.Meta.fields = list(cls.pydantic_schema_class.model_fields.keys())  # ty: ignore[missing-attribute]
 
     id = serializers.CharField(read_only=True, source="api_id")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # Dynamically add url field with correct view_name
-        if "url" not in self._declared_fields:
+        if "url" not in self._declared_fields:  # ty: ignore[missing-attribute]
             if view_name := getattr(self.__class__, "view_name", None):
                 self.fields["url"] = serializers.HyperlinkedIdentityField(
                     view_name=view_name,
@@ -57,7 +57,7 @@ class BaseAPISerializer(OmitNullMixin, serializers.ModelSerializer):
         """Return None for url when view_name is not set."""
         return None
 
-    def to_representation(self, instance: Any) -> dict[str, Any]:
+    def to_representation(self, instance: Any) -> dict[str, Any]:  # ty: ignore[lost-keyword-for-regular-parameter]
         """
         Convert instance to representation and validate through Pydantic schema.
 

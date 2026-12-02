@@ -107,7 +107,7 @@ class LapDataLoader:
                 )
 
             for se in rentry.prefetched_session_entries:  # type:ignore
-                for lap in se.prefetched_laps:  # type:ignore
+                for lap in se.prefetched_laps:
                     pit_stop: shared.PitStop | None = None
                     try:
                         ps = lap.pit_stop
