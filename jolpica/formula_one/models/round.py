@@ -16,6 +16,9 @@ class Round(ApiIDMixin, models.Model):
 
     ID_PREFIX = "round"
 
+    # Set by `Prefetch(to_attr=...)`
+    prefetched_sessions: list[Session]
+
     id = models.BigAutoField(primary_key=True)
     season = models.ForeignKey("Season", on_delete=models.CASCADE, related_name="rounds")
     circuit = models.ForeignKey("Circuit", on_delete=models.CASCADE, related_name="rounds")
@@ -49,6 +52,9 @@ class RoundEntry(ApiIDMixin, models.Model):
     """All data relating to a driver racing for a specific team for a race"""
 
     ID_PREFIX = "roundentry"
+
+    # Set by `Prefetch(to_attr=...)`
+    prefetched_session_entries: list[SessionEntry]
 
     id = models.BigAutoField(primary_key=True)
     round = models.ForeignKey("Round", on_delete=models.CASCADE, related_name="round_entries")

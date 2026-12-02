@@ -1,3 +1,5 @@
+from typing import cast
+
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
@@ -54,7 +56,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
 
                 # Generate the token
                 # knox's custom AuthTokenManager.create returns (instance, token)
-                _, token = AuthToken.objects.create(user=user, expiry=token_ttl)  # ty: ignore[not-iterable]  # custom manager
+                _, token = cast("tuple[AuthToken, str]", AuthToken.objects.create(user=user, expiry=token_ttl))
 
                 # Show the token to the admin
                 context = {
