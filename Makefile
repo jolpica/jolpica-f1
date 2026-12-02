@@ -1,5 +1,7 @@
 # Override if your uv version doesn't match pyproject.toml, e.g. make setup UV="uvx uv@<version>"
 UV ?= uv
+# Fixed project name so the volume (jolpica-f1_postgres-data) doesn't clash with other repos using the stock devcontainer template
+COMPOSE = docker compose -p jolpica-f1 -f .devcontainer/docker-compose.yml
 
 setup:
 	$(UV) sync --locked
@@ -41,15 +43,12 @@ test-fixtures:
 
 # Start postgres + redis in docker (alternative to the devcontainer)
 db-up:
-	docker compose -f .devcontainer/docker-compose.yml up -d --wait db redis
+	$(COMPOSE) up -d --wait db redis
 
 db-down:
-	docker compose -f .devcontainer/docker-compose.yml stop db redis
+	$(COMPOSE) stop db redis
 
 # Import the delayed CSV dump into the database (JF1_FRESH_DUMP=1/0 to download a fresh dump / reuse a downloaded one without prompting)
 db-restore:
 	$(UV) run python manage.py migrate
 	bash scripts/restore_from_csv_dump.sh
-
-up:
-	docker compose -f .devcontainer/docker-compose.yml up db redis

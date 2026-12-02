@@ -6,7 +6,7 @@ DATABASE_NAME=${2:-jolpica}
 DATABASE_USERNAME=${3:-postgres}
 #optional: Set PGPASSWORD environment variable (default: postgres)
 #optional: Set JF1_API_TOKEN environment variable
-#optional: Set JF1_FRESH_DUMP=1 to always re-download the dump, or 0 to reuse an existing one (default: prompt)
+#optional: Set JF1_FRESH_DUMP=1 to always re-download the dump, or 0 to reuse an existing one (default: prompt if interactive, else reuse)
 export PGPASSWORD="${PGPASSWORD:-postgres}"
 
 echo "Restoring database from dump.zip to $DATABASE_HOST"
@@ -14,14 +14,21 @@ echo "Restoring database from dump.zip to $DATABASE_HOST"
 # Check if the CSV dump exists locally
 if [ -f "jolpica-f1-csv.zip" ]; then
   echo "CSV dump file found locally."
-  if [ "$JF1_FRESH_DUMP" = "1" ]; then
-    REPLY=y
-  elif [ "$JF1_FRESH_DUMP" = "0" ]; then
-    REPLY=n
-  else
-    read -p "Do you want to delete it and download a fresh copy? (y/n): " -n 1 -r
-    echo
-  fi
+  case "${JF1_FRESH_DUMP:-}" in
+    1) REPLY=y ;;
+    0) REPLY=n ;;
+    "")
+      REPLY=n
+      if [ -t 0 ]; then
+        read -p "Do you want to delete it and download a fresh copy? (y/n): " -n 1 -r || true
+        echo
+      fi
+      ;;
+    *)
+      echo "Error: JF1_FRESH_DUMP must be 1 (download a fresh dump) or 0 (reuse the existing one), got '$JF1_FRESH_DUMP'." >&2
+      exit 1
+      ;;
+  esac
   if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo "Deleting existing file..."
     rm jolpica-f1-csv.zip

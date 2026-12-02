@@ -45,7 +45,7 @@ How to setup the project locally for development.
 ## Initial Setup
 ### Prerequisites
 - [uv](https://docs.astral.sh/uv/) at the version required in `pyproject.toml` (or pass `UV="uvx uv@<version>"` to `make setup`).
-- `psql` matching the postgres version in `.devcontainer/docker-compose.yml`.
+- `psql` for Postgres 17 or newer (the server version in `.devcontainer/docker-compose.yml`).
 - `unzip`.
 - Docker with Docker Compose (or use the devcontainer, which provides postgres and redis).
 
@@ -58,42 +58,33 @@ How to setup the project locally for development.
 - Start postgres and redis if they aren't running: `make db-up`
 - Activate the virtual environment (skip if using the devcontainer): `source .venv/bin/activate`
 
-### Run Development API
-Start the API on http://localhost:8000: 
+## Running the Server
+Start the API on http://localhost:8000:
 ```bash
 make run
 ```
+Once it is running you can access the API via browser, curl or any other tool, e.g. `http://localhost:8000/ergast/f1/`. Source code changes are picked up automatically while it is running.
 
-### Run Tests, formatting & linting
-Run the formatters, linters and tests: 
+## Running Tests, formatting & linting
+Run the formatters, linters and tests:
 ```bash
 make test
 ```
+
+The first run takes up to 2 minutes to populate the test database; pytest reuses it on later runs, so they are much faster. After a migration change, recreate the test database with `make test PYTEST_ARGS=--create-db`.
 
 Just run formatters:
 ```bash
 make format
 ```
 
-### Other commands
-- Refresh the data with the latest delayed dump: `make db-restore`
+## Other commands
+- Refresh the data with the latest delayed dump: `make db-restore` (set `JF1_FRESH_DUMP=1` to download a fresh dump or `JF1_FRESH_DUMP=0` to reuse `jolpica-f1-csv.zip` without being asked).
 - Stop the containers: `make db-down`
-- Delete the containers and their data: `docker compose -f .devcontainer/docker-compose.yml down -v`
+- Delete the containers and their data: `docker compose -p jolpica-f1 -f .devcontainer/docker-compose.yml down -v`
 - To use a different database, set `DATABASE_SECRET_URL` (in `.env` or the environment) and run `bash scripts/restore_from_csv_dump.sh <host> <db name> <user>` with `PGPASSWORD` set.
-- If postgres won't start with "database files are incompatible with server", delete the old postgres data volume (`docker volume ls`) and redo the one-time setup.
 - If the import fails with a schema mismatch / constraint violation, see the FAQs [here](/docs/database_dumps.md).
 
-## Running the Server
+### Docker data volumes
+`make db-up` stores data in the `jolpica-f1_postgres-data` volume. The VS Code devcontainer uses a separate volume (`<folder name>_devcontainer_postgres-data`, e.g. `jolpica-f1_devcontainer_postgres-data`), so switching between the two gives you different data; run the one-time setup in each.
 
-To run the server
-
-```make run```
-
-This will start jolpica-f1 on port 8000. Once it is running you can access the API via browser, curl or any other tools with `http://localhost:8000/ergast/f1/`. Any changes made to the source code will be automatically updated, while it is running.
-
-## Running Tests
-The first time the tests are run it will take upto 2 minutes to populate the database with test data, pytest is configured to reuse this database on future runs, so tests should run much faster on future runs.<br>
-To run the tests
-```make test```
-
-After a migration change, recreate the test database with `make test PYTEST_ARGS=--create-db`.

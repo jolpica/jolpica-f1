@@ -13,8 +13,11 @@ from jolpica.formula_one.standings import Group, SeasonData, update_championship
 
 def add_test_data(apps, schema_editor):
     call_command("loaddata", "tests/fixtures/users.json")
-    # Pass the database password to psql so PGPASSWORD doesn't need to be set
-    env = {**os.environ, "PGPASSWORD": settings.DATABASES["default"]["PASSWORD"]}
+    # Pass the database password to psql so PGPASSWORD doesn't need to be set,
+    # without overriding an exported PGPASSWORD when the URL has no password
+    env = dict(os.environ)
+    if settings.DATABASES["default"]["PASSWORD"]:
+        env["PGPASSWORD"] = settings.DATABASES["default"]["PASSWORD"]
 
     command = [
         "psql",
