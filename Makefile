@@ -10,7 +10,7 @@ setup:
 	$(UV) run python manage.py migrate
 
 update:
-	uv sync --upgrade
+	$(UV) sync --upgrade
 
 format:
 	ruff format .
