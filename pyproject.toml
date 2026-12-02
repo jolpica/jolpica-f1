@@ -33,7 +33,7 @@
     dev = [
         "django-dbml~=0.10",
         "django-debug-toolbar~=5.0",
-        "django-types",
+        "django-types~=0.24",
         "pytest-django~=4.8",
         "ruff~=0.5",
         "ty~=1.0",
@@ -47,8 +47,8 @@
     required-version = "<0.14"
     default-groups = ["dev", "local"]
     exclude-newer = "72 hours"
-    # ty 1.0.0 (released 2026-12-01) is inside the 72h cooldown; pinned cutoff for ty only - remove once outside the window
-    exclude-newer-package = { ty = "2026-12-02T00:00:00Z" }
+    # Temporary: ty is exempt from the exclude-newer cooldown during the ty 1.0 rollout so the newest release is always allowed - remove this override once ty has stabilised
+    exclude-newer-package = { ty = false }
 
     [tool.uv.sources]
         jolpica-schemas = { workspace = true, editable = true }
@@ -63,7 +63,7 @@ members = [
     extra-paths = ["scripts"]
 
 [tool.ty.src]
-    exclude = ["**/tests/", "jolpica_api/ergastapi/"]
+    exclude = ["**/tests/", "**/migrations/", "jolpica_api/ergastapi/"]
 
 [tool.ruff]
     extend-exclude = ["**/migrations"]

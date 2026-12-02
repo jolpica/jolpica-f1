@@ -7,7 +7,7 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "PT72H"
 
 [options.exclude-newer-package]
-ty = "2026-12-02T00:00:00Z"
+ty = false
 
 [manifest]
 members = [
@@ -608,7 +608,7 @@ requires-dist = [
 dev = [
     { name = "django-dbml", specifier = "~=0.10" },
     { name = "django-debug-toolbar", specifier = "~=5.0" },
-    { name = "django-types" },
+    { name = "django-types", specifier = "~=0.24" },
     { name = "prek", specifier = ">=0.2.13" },
     { name = "pytest-django", specifier = "~=4.8" },
     { name = "ruff", specifier = "~=0.5" },
