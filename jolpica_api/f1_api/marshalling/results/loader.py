@@ -96,7 +96,7 @@ class ResultDataLoader:
                 driver = rentry.team_driver.driver
                 team = rentry.team_driver.team
                 key = (rentry.car_number, driver.forename, rentry.api_id)
-                session_entry_list = cls._generate_session_entry_list(rentry.prefetched_session_entries)
+                session_entry_list = cls._generate_session_entry_list(rentry.prefetched_session_entries)  # ty: ignore[missing-attribute]  # set by Prefetch(to_attr=...)
 
                 row_data.append(
                     ResultRowData(
@@ -186,7 +186,7 @@ class ResultDataLoader:
         for se in session_entries:
             fastest_lap_time: timedelta | None = None
             # This attribute is from the prefetch in the load method
-            fastest_laps: list[f1.Lap] = se.fastest_laps
+            fastest_laps: list[f1.Lap] = se.fastest_laps  # ty: ignore[missing-attribute]  # set by Prefetch(to_attr=...)
             if fastest_laps:
                 fastest_lap_time = fastest_laps[0].time
 

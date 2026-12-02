@@ -16,9 +16,6 @@ class Season(ApiIDMixin, models.Model):
 
     ID_PREFIX = "season"
 
-    # Set by `Prefetch(to_attr=...)` in the marshalling loaders
-    prefetched_rounds_ordered: list[Round]
-
     id = models.BigAutoField(primary_key=True)
     teams = models.ManyToManyField("formula_one.Team", through="formula_one.TeamDriver", related_name="seasons")
     drivers = models.ManyToManyField("formula_one.Driver", through="formula_one.TeamDriver", related_name="seasons")

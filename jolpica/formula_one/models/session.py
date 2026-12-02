@@ -112,10 +112,6 @@ class SessionEntry(ApiIDMixin, models.Model):
 
     ID_PREFIX = "sessionentry"
 
-    # Set by `Prefetch(to_attr=...)`
-    prefetched_laps: list[Lap]
-    fastest_laps: list[Lap]
-
     id = models.BigAutoField(primary_key=True)
     session = models.ForeignKey("Session", on_delete=models.CASCADE, related_name="session_entries")
     round_entry = models.ForeignKey("RoundEntry", on_delete=models.CASCADE, related_name="session_entries")
