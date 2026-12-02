@@ -606,7 +606,7 @@ class SeasonData:
 
     def stats_to_group_standings(
         self, stats: dict[int, Stats], grouping_type: Group
-    ) -> list[TeamChampionship] | list[DriverChampionship]:
+    ) -> list[TeamChampionship | DriverChampionship]:
         for group_id, stat in stats.items():
             adjustment = self.get_adjustment(grouping_type, group_id)
             if adjustment.adjustment == ChampionshipAdjustmentType.POINT_DEDUCTION and adjustment.points:
@@ -633,7 +633,7 @@ class SeasonData:
             standing = self.create_group_standing(grouping_type, group_id, stat, position)
 
             standings.append(standing)
-        return standings  # ty: ignore[invalid-explicit-return]
+        return standings
 
     @overload
     def generate_standings(self, grouping_type: Literal[Group.DRIVER]) -> list[DriverChampionship]: ...

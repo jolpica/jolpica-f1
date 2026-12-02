@@ -62,6 +62,10 @@ members = [
     python-version = "3.12"
     extra-paths = ["scripts"]
 
+[tool.ty.analysis]
+    # Only honour ty-specific, rule-scoped `# ty: ignore[...]` comments
+    respect-type-ignore-comments = false
+
 [tool.ty.src]
     exclude = ["**/tests/", "**/migrations/", "jolpica_api/ergastapi/"]
 
