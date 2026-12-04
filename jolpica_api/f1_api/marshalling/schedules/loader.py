@@ -79,12 +79,12 @@ class ScheduleDataLoader:
             raise NoSeasonFoundError("No season found for year", year)
 
         rounds_data: list[ScheduleRoundData] = []
-        for _round_obj in season.prefetched_rounds_ordered:  # ty: ignore[missing-attribute]
+        for _round_obj in season.prefetched_rounds_ordered:  # ty: ignore[missing-attribute]  # set by Prefetch(to_attr=...)
             round_obj: f1.Round = _round_obj  # To get type hints
             circuit = round_obj.circuit
             sessions_list: list[shared.Session] = []
 
-            for _session in round_obj.prefetched_sessions:  # ty: ignore[missing-attribute]
+            for _session in round_obj.prefetched_sessions:  # ty: ignore[missing-attribute]  # set by Prefetch(to_attr=...)
                 session: f1.Session = _session
                 local_ts = session.local_timestamp
                 sessions_list.append(

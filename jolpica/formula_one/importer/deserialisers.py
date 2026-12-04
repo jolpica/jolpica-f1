@@ -99,22 +99,22 @@ class ModelLookupCache[M: models.Model]:
         cache = self._model_cache[model_class]
 
         cache_key: tuple
-        if isinstance(model, f1.RoundEntry):
+        if isinstance(model, f1.RoundEntry) and isinstance(foreign_keys, json_models.HasRoundForeignKey):
             if model.car_number is None:
                 logger.warning("Not adding RoundEntry to cache as car_number is None")
                 return
-            cache_key = (foreign_keys.year, foreign_keys.round, model.car_number)  # ty: ignore[missing-attribute]
+            cache_key = (foreign_keys.year, foreign_keys.round, model.car_number)
         elif isinstance(model, f1.Driver | f1.Team):
             if model.reference is None:
                 logger.warning(f"Not adding {type(model).__name__} to cache as reference is None")
                 return
             cache_key = (model.reference,)
-        elif isinstance(model, f1.Lap):
+        elif isinstance(model, f1.Lap) and isinstance(foreign_keys, json_models.HasSessionEntryForeignKey):
             cache_key = (
-                foreign_keys.year,  # ty: ignore[missing-attribute]
-                foreign_keys.round,  # ty: ignore[missing-attribute]
-                foreign_keys.session,  # ty: ignore[missing-attribute]
-                foreign_keys.car_number,  # ty: ignore[missing-attribute]
+                foreign_keys.year,
+                foreign_keys.round,
+                foreign_keys.session,
+                foreign_keys.car_number,
                 model.number,
             )
         elif isinstance(model, f1.Round) and isinstance(foreign_keys, json_models.HasSeasonForeignKey):

@@ -180,12 +180,12 @@ def get_pagination_param_names(pagination_class: type | None) -> set[str]:
     if not pagination_class:
         return set()
 
-    param_names = set()
+    param_names: set[str] = set()
 
     # Check for page parameter (default is 'page')
     if hasattr(pagination_class, "page_query_param"):
         page_param = pagination_class.page_query_param
-        if page_param:
+        if isinstance(page_param, str) and page_param:
             param_names.add(page_param)
     else:
         param_names.add("page")  # DRF default
@@ -193,10 +193,10 @@ def get_pagination_param_names(pagination_class: type | None) -> set[str]:
     # Check for page_size parameter (default is None for PageNumberPagination)
     if hasattr(pagination_class, "page_size_query_param"):
         size_param = pagination_class.page_size_query_param
-        if size_param:
+        if isinstance(size_param, str) and size_param:
             param_names.add(size_param)
 
-    return param_names  # ty: ignore[invalid-explicit-return]
+    return param_names
 
 
 def _get_list_item_type(annotation: Any) -> type | None:

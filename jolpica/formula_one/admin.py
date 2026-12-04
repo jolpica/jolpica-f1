@@ -8,7 +8,7 @@ from jolpica.formula_one.standings import update_championship_standings_in_db
 from jolpica.formula_one.utils import generate_api_id
 
 
-class ListAdminMixin:
+class ListAdminMixin(admin.ModelAdmin):
     def __init__(self, model, admin_site):
         self.list_display = [field.name for field in model._meta.fields]
         self.search_fields = self._get_search_fields(model)
@@ -84,7 +84,7 @@ class ListAdminMixin:
                 "round_number",
                 "year",
             ]
-        super().__init__(model, admin_site)  # ty: ignore[too-many-positional-arguments]
+        super().__init__(model, admin_site)
 
     def _get_search_fields(self, model) -> list[str]:
         search_fields = []

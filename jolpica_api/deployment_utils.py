@@ -106,8 +106,9 @@ def opentelemetry_metrics_middleware(get_response):
         basename = "unknown"
         if hasattr(request, "resolver_match") and request.resolver_match:
             view_func = request.resolver_match.func
-            if hasattr(view_func, "cls") and hasattr(view_func, "initkwargs"):
-                basename = view_func.initkwargs.get("basename", "unknown")  # ty: ignore[missing-attribute]
+            initkwargs = getattr(view_func, "initkwargs", None)
+            if hasattr(view_func, "cls") and isinstance(initkwargs, dict):
+                basename = initkwargs.get("basename", "unknown")
 
         # Detect API type from URL path
         api_type = "other"
