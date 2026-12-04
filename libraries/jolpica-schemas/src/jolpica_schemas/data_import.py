@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sequence
 from datetime import date, timedelta
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -19,7 +20,17 @@ from pydantic import (
 
 class F1ImportSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    # `object_type`, `foreign_keys` and `objects` are declared (narrowly typed) on each subclass
+
+    if TYPE_CHECKING:
+        # Read-only views so subclasses can narrow the fields without breaking type checking
+        @property
+        def object_type(self) -> str: ...
+
+        @property
+        def foreign_keys(self) -> F1ForeignKeys: ...
+
+        @property
+        def objects(self) -> Sequence[F1Object]: ...
 
 
 class F1ForeignKeysSchema(BaseModel):
