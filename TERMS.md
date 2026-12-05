@@ -1,6 +1,6 @@
 # Jolpica-F1 API – Terms of Use
 
-_Last updated: August 27, 2025_
+_Last updated: December 5, 2026_
 
 Welcome! The jolpica-f1 API is free and open for public use. By using the API, you agree to the following terms:
 
@@ -11,6 +11,7 @@ Welcome! The jolpica-f1 API is free and open for public use. By using the API, y
 - The API is freely available for **non-commercial use**.
 - The data is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). For detailed information on this license, refer to the [Creative Commons website](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - For commercial usage, please contact us via admin@jolpi.ca
+- **Reselling or monetising the API or its data without prior written consent and a commercial license is strictly prohibited.** Without these, you may not wrap, proxy, mirror, or repackage the API or its data and charge for access or use, including (but not limited to) publishing paid actors, scrapers, or APIs on platforms such as Apify or similar marketplaces. Any such use is a breach of these terms and may result in blocking without notice.
 - **We reserve the right to change these terms**.
 
 ---
