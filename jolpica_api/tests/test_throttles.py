@@ -37,7 +37,7 @@ def limits(monkeypatch):
         yield set_limits
 
 
-def get(count: int):
+def send_requests(count: int):
     view = LimitedView.as_view()
     return [view(APIRequestFactory().get("/")) for _ in range(count)]
 
@@ -46,7 +46,7 @@ def test_long_limit_sends_retry_after_with_time_left_in_window(limits):
     limits(long=(2, 3600), short=(100, 1))
     time_left = _get_window(CLIENT_IP, 3600) - int(NOW)
 
-    responses = get(3)
+    responses = send_requests(3)
 
     assert [r.status_code for r in responses] == [200, 200, 429]
     retry_after = int(responses[-1]["Retry-After"])
@@ -56,7 +56,7 @@ def test_long_limit_sends_retry_after_with_time_left_in_window(limits):
 def test_short_limit_alone_sends_no_retry_after(limits):
     limits(long=(100, 3600), short=(2, 1))
 
-    responses = get(3)
+    responses = send_requests(3)
 
     assert [r.status_code for r in responses] == [200, 200, 429]
     assert "Retry-After" not in responses[-1]
@@ -65,7 +65,7 @@ def test_short_limit_alone_sends_no_retry_after(limits):
 def test_both_limits_use_long_retry_after(limits):
     limits(long=(2, 3600), short=(2, 1))
 
-    responses = get(3)
+    responses = send_requests(3)
 
     assert responses[-1].status_code == 429
     assert "Retry-After" in responses[-1]
