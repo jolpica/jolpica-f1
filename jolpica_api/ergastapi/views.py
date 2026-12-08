@@ -1,7 +1,7 @@
 from datetime import date
 
 import knox.auth
-from django.db.models import Count, Max, Min, Prefetch, Q
+from django.db.models import Count, Exists, Max, Min, OuterRef, Prefetch, Q
 from django.db.models.query import QuerySet
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -388,9 +388,16 @@ class QualifyingViewSet(ErgastModelViewSet):
         return super().get_criteria_filters(**kwargs) & filters
 
     def get_queryset(self) -> QuerySet:
-        ann_filters = Q()
+        # Exists avoids sharing the session_entries join with the status/grid filters below, which would
+        # otherwise restrict the rows seen by an aggregate to race entries only.
+        has_classified_quali = Exists(
+            SessionEntry.objects.filter(
+                round_entry=OuterRef("pk"), session__type__startswith="Q", position__isnull=False
+            )
+        )
+        ann_filters = Q(has_classified_quali)
         if fastest_lap_rank := self.kwargs.get("fastest_lap_rank", None):
-            ann_filters = ann_filters & Q(fastest_lap_rank=fastest_lap_rank)
+            ann_filters &= Q(fastest_lap_rank=fastest_lap_rank)
         if grid_position := self.kwargs.get("grid_position", None):
             ann_filters &= Q(session_entries__session__type__startswith="R") & Q(session_entries__grid=grid_position)
 
@@ -398,14 +405,11 @@ class QualifyingViewSet(ErgastModelViewSet):
             ann_filters &= Q(session_entries__session__type__startswith="R") & Q(
                 session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)]
             )
-        else:
-            ann_filters = ann_filters & Q(driver_sess_count__gt=0)
 
         qs = (
             super()
             .get_queryset()
             .annotate(
-                driver_sess_count=Count("session_entries", filter=Q(session_entries__session__type__startswith="Q")),
                 max_position=Min("session_entries__position", filter=Q(session_entries__session__type__startswith="Q")),
                 fastest_lap_rank=Min("session_entries__fastest_lap_rank", filter=Q(session_entries__session__type="R")),
             )
