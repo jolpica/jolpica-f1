@@ -388,8 +388,7 @@ class QualifyingViewSet(ErgastModelViewSet):
         return super().get_criteria_filters(**kwargs) & filters
 
     def get_queryset(self) -> QuerySet:
-        # Exists avoids sharing the session_entries join with the status/grid filters below, which would
-        # otherwise restrict the rows seen by an aggregate to race entries only.
+        # Avoid sharing the session_entries join with the status/grid filters
         has_classified_quali = Exists(
             SessionEntry.objects.filter(
                 round_entry=OuterRef("pk"), session__type__startswith="Q", position__isnull=False
