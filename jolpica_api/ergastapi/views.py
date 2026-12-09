@@ -17,7 +17,10 @@ from jolpica_api.settings import DEPLOYMENT_ENV
 
 from ..authentication.throttles import ErgastLongThrottle, ErgastShortThrottle
 from . import pagination, serializers
-from .status_mapping import ergast_status_details
+from .status_mapping import ERGAST_STATUS_MAPPING, is_unknown_ergast_status
+
+# Matches nothing; Django skips the DB query for an empty __in.
+NO_RESULTS_FILTER = Q(pk__in=[])
 
 CACHE_TIME_SECONDS = 10 * 60 if DEPLOYMENT_ENV == "PROD" else 15
 
@@ -121,6 +124,8 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
         pitstop_number=None,
         **kwargs,  # quali_position
     ) -> Q:
+        if ergast_status_id and is_unknown_ergast_status(ergast_status_id):
+            return NO_RESULTS_FILTER
         season_year, race_round = self.resolve_relative_filters(season_year, race_round)
 
         if fastest_lap_rank == "0":
@@ -155,7 +160,7 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
             if fastest_lap_rank:
                 filters &= Q(**{f"{self.query_session_entries}fastest_lap_rank": fastest_lap_rank})
             if ergast_status_id:
-                filters &= Q(**{f"{self.query_session_entries}detail__in": ergast_status_details(ergast_status_id)})
+                filters &= Q(**{f"{self.query_session_entries}detail": ERGAST_STATUS_MAPPING[int(ergast_status_id)]})
         return filters
 
     def validate_parameters(self):
@@ -355,7 +360,9 @@ class SprintViewSet(ResultViewSet):
 
         filters = Q()
         if ergast_status_id := self.kwargs.get("ergast_status_id", None):
-            filters &= Q(round_entry__session_entries__detail__in=ergast_status_details(ergast_status_id))
+            if is_unknown_ergast_status(ergast_status_id):
+                return qs.none()
+            filters &= Q(round_entry__session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)])
         if grid_position := self.kwargs.get("grid_position", None):
             filters &= Q(round_entry__session_entries__grid=grid_position)
         if filters:
@@ -388,6 +395,8 @@ class QualifyingViewSet(ErgastModelViewSet):
         return super().get_criteria_filters(**kwargs) & filters
 
     def get_queryset(self) -> QuerySet:
+        if (status_id := self.kwargs.get("ergast_status_id")) and is_unknown_ergast_status(status_id):
+            return super().get_queryset().none()
         # Avoid sharing the session_entries join with the status/grid filters
         has_classified_quali = Exists(
             SessionEntry.objects.filter(
@@ -402,7 +411,7 @@ class QualifyingViewSet(ErgastModelViewSet):
 
         if ergast_status_id := self.kwargs.get("ergast_status_id", None):
             ann_filters &= Q(session_entries__session__type__startswith="R") & Q(
-                session_entries__detail__in=ergast_status_details(ergast_status_id)
+                session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)]
             )
 
         qs = (
