@@ -197,6 +197,20 @@ def test_invalid_filter_or_final_filter_for_endpoint(client: APIClient, endpoint
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize("url", ["/ergast/.json", "/ergast/f1.api"])
+@pytest.mark.django_db
+def test_invalid_format_suffix_returns_404(client: APIClient, url):
+    response = client.get(url)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("url", ["/ergast/", "/ergast/f1.json"])
+@pytest.mark.django_db
+def test_valid_root_and_format_suffix_urls(client: APIClient, url):
+    response = client.get(url)
+    assert response.status_code == 200
+
+
 @pytest.mark.django_db
 def test_qualifying_with_null_position_filtered_out(client: APIClient):
     """When a qualifying session entry has a null position, it should be filtered out and return 200"""

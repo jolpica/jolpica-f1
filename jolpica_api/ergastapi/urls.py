@@ -17,12 +17,17 @@ Including another URLconf
 
 from django.urls import include, path, re_path
 from rest_framework import routers
+from rest_framework.urlpatterns import format_suffix_patterns
 
 from . import views
 
 
 class ErgastRouter(routers.DefaultRouter):
     include_root_view = False
+    include_format_suffixes = False
+
+    def get_urls(self):
+        return format_suffix_patterns(super().get_urls(), allowed=["json"])
 
 
 router = ErgastRouter()
@@ -57,20 +62,11 @@ season_round_criteria = f"({season_criteria}/({round_criteria}/)?)?"
 regex_criteria = season_round_criteria + f"({'|'.join(criteria)})*" + r"(?!$)"
 
 
-class RaceRouter(routers.DefaultRouter):
-    """
-    Router which will be used when no endpoint is specified.
-    Its API root view will just link to the f1 endpoint
-    """
-
-    def get_api_root_view(self, api_urls=None):
-        return views.api_root_view
-
-
-race_router = RaceRouter()
+race_router = ErgastRouter()
 race_router.register(f"f1(/{season_criteria}(/{round_criteria})?)?", views.RaceViewSet, basename="race")
 
 urlpatterns = [
     re_path(f"f1/{regex_criteria}/?", include(router.urls)),
     path("", include(race_router.urls)),
+    path("", views.api_root_view, name="api-root"),
 ]
