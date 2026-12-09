@@ -57,20 +57,13 @@ season_round_criteria = f"({season_criteria}/({round_criteria}/)?)?"
 regex_criteria = season_round_criteria + f"({'|'.join(criteria)})*" + r"(?!$)"
 
 
-class RaceRouter(routers.DefaultRouter):
-    """
-    Router which will be used when no endpoint is specified.
-    Its API root view will just link to the f1 endpoint
-    """
-
-    def get_api_root_view(self, api_urls=None):
-        return views.api_root_view
-
-
-race_router = RaceRouter()
+# Router used when no endpoint is specified. The API root view is routed separately below so that
+# it doesn't get format suffix patterns (e.g. "/ergast/.api"), which name no resource.
+race_router = ErgastRouter()
 race_router.register(f"f1(/{season_criteria}(/{round_criteria})?)?", views.RaceViewSet, basename="race")
 
 urlpatterns = [
     re_path(f"f1/{regex_criteria}/?", include(router.urls)),
     path("", include(race_router.urls)),
+    path("", views.api_root_view, name="api-root"),
 ]
