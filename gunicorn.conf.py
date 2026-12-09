@@ -15,6 +15,11 @@ threads = 5
 
 worker_class = "gthread"
 
+# Recycle workers periodically to bound per-process memory growth
+# (gthread's timeout does not cover request threads, so this is our only recycle).
+max_requests = 20000
+max_requests_jitter = 2000
+
 access_log_format = (
     "%({x-forwarded-for}i)s %(u)s %(M)s '%(r)s' %(s)s %(b)s %({origin}i)s '%(a)s'"
     " ||HOST:%({Host}i)s||"

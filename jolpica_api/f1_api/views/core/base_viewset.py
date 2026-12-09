@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 import pydantic
 from django.utils import timezone
 from rest_framework import permissions, response, viewsets
+from rest_framework.request import Request
 
 from jolpica_schemas.f1_api.alpha.metadata import (
     DetailMetadata,
@@ -57,7 +58,8 @@ class BaseFilterableViewSet(viewsets.ReadOnlyModelViewSet):
     def _get_validated_query_params[T: pydantic.BaseModel](self, query_params_class: type[T]) -> T:
         """Parse and validate query parameters using the query_params_class."""
         return validate_query_params(
-            query_params=self.request.query_params,  # ty: ignore[missing-union-attribute]
+            # DRF replaces self.request with a rest_framework Request in initialize_request()
+            query_params=cast(Request, self.request).query_params,
             model=query_params_class,
             pagination_class=self.pagination_class,
         )

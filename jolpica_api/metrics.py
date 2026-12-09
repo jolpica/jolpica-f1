@@ -52,11 +52,15 @@ def get_request_counter() -> Counter:
     """Get the API request counter instrument."""
     if _request_counter is None:
         _initialize_metrics()
-    return _request_counter  # ty: ignore[invalid-explicit-return]
+    if _request_counter is None:
+        raise RuntimeError("_request_counter was not initialised")
+    return _request_counter
 
 
 def get_duration_histogram() -> Histogram:
     """Get the API request duration histogram instrument."""
     if _duration_histogram is None:
         _initialize_metrics()
-    return _duration_histogram  # ty: ignore[invalid-explicit-return]
+    if _duration_histogram is None:
+        raise RuntimeError("_duration_histogram was not initialised")
+    return _duration_histogram

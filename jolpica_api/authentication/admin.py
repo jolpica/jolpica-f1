@@ -18,7 +18,10 @@ class GenerateTokenForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         user_model = get_user_model()
-        self.fields["user"].queryset = user_model.objects.all()  # ty: ignore[missing-attribute]
+        user_field = self.fields["user"]
+        if not isinstance(user_field, forms.ModelChoiceField):
+            raise TypeError("Expected 'user' to be a ModelChoiceField")
+        user_field.queryset = user_model.objects.all()
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -50,7 +53,9 @@ class AuthTokenAdmin(admin.ModelAdmin):
                         return redirect(".")
 
                 # Generate the token
-                _, token = AuthToken.objects.create(user=user, expiry=token_ttl)  # ty: ignore[not-iterable]
+                # knox's custom AuthTokenManager.create returns (instance, token)
+                created_auth: tuple[AuthToken, str] = AuthToken.objects.create(user=user, expiry=token_ttl)  # ty: ignore[invalid-assignment]
+                _, token = created_auth
 
                 # Show the token to the admin
                 context = {

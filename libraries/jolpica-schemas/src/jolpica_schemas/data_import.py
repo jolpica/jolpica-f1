@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import datetime
-from collections.abc import Sequence
 from datetime import date, timedelta
 from typing import Annotated, Any, Literal
 
@@ -20,9 +19,7 @@ from pydantic import (
 
 class F1ImportSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    object_type: str
-    foreign_keys: F1ForeignKeys
-    objects: Sequence[F1Object] = Field(min_length=1)
+    # `object_type`, `foreign_keys` and `objects` are declared (narrowly typed) on each subclass
 
 
 class F1ForeignKeysSchema(BaseModel):
@@ -134,9 +131,9 @@ class CircuitObject(F1ObjectSchema):
 
 
 class CircuitImport(F1ImportSchema):
-    object_type: Literal["Circuit"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["Circuit"]
     foreign_keys: CircuitForeignKeys
-    objects: list[CircuitObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[CircuitObject] = Field(min_length=1)
 
 
 class TeamForeignKeys(F1ForeignKeysSchema):
@@ -153,9 +150,9 @@ class TeamObject(F1ObjectSchema):
 
 
 class TeamImport(F1ImportSchema):
-    object_type: Literal["Team"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["Team"]
     foreign_keys: TeamForeignKeys
-    objects: list[TeamObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[TeamObject] = Field(min_length=1)
 
 
 class DriverForeignKeys(F1ForeignKeysSchema):
@@ -175,9 +172,9 @@ class DriverObject(F1ObjectSchema):
 
 
 class DriverImport(F1ImportSchema):
-    object_type: Literal["Driver"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["Driver"]
     foreign_keys: DriverForeignKeys
-    objects: list[DriverObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[DriverObject] = Field(min_length=1)
 
 
 class TeamDriverForeignKeys(HasSeasonForeignKey, HasTeamForeignKey, HasDriverForeignKey):
@@ -189,9 +186,9 @@ class TeamDriverObject(F1ObjectSchema):
 
 
 class TeamDriverImport(F1ImportSchema):
-    object_type: Literal["TeamDriver"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["TeamDriver"]
     foreign_keys: TeamDriverForeignKeys
-    objects: list[TeamDriverObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[TeamDriverObject] = Field(min_length=1)
 
 
 class RoundForeignKeys(HasSeasonForeignKey, HasCircuitForeignKey):
@@ -208,9 +205,9 @@ class RoundObject(F1ObjectSchema):
 
 
 class RoundImport(F1ImportSchema):
-    object_type: Literal["Round"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["Round"]
     foreign_keys: RoundForeignKeys
-    objects: list[RoundObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[RoundObject] = Field(min_length=1)
 
 
 class RoundEntryForeignKeys(HasRoundForeignKey, HasTeamDriverForeignKey):
@@ -222,9 +219,9 @@ class RoundEntryObject(F1ObjectSchema):
 
 
 class RoundEntryImport(F1ImportSchema):
-    object_type: Literal["RoundEntry"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["RoundEntry"]
     foreign_keys: RoundEntryForeignKeys
-    objects: list[RoundEntryObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[RoundEntryObject] = Field(min_length=1)
 
 
 class SessionForeignKeys(HasRoundForeignKey):
@@ -246,9 +243,9 @@ class SessionObject(F1ObjectSchema):
 
 
 class SessionImport(F1ImportSchema):
-    object_type: Literal["Session"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["Session"]
     foreign_keys: SessionForeignKeys
-    objects: list[SessionObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[SessionObject] = Field(min_length=1)
 
 
 class SessionEntryForeignKeys(HasSessionForeignKey, HasRoundEntryForeignKey):
@@ -273,9 +270,9 @@ class SessionEntryObject(F1ObjectSchema):
 
 
 class SessionEntryImport(F1ImportSchema):
-    object_type: Literal["SessionEntry"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["SessionEntry"]
     foreign_keys: SessionEntryForeignKeys
-    objects: list[SessionEntryObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[SessionEntryObject] = Field(min_length=1)
 
 
 class LapForeignKeys(HasSessionEntryForeignKey):
@@ -292,9 +289,9 @@ class LapObject(F1ObjectSchema):
 
 
 class LapImport(F1ImportSchema):
-    object_type: Literal["Lap", "lap"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["Lap", "lap"]
     foreign_keys: LapForeignKeys
-    objects: list[LapObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[LapObject] = Field(min_length=1)
 
 
 class PitStopForeignKeys(HasLapForeignKey):
@@ -308,9 +305,9 @@ class PitStopObject(F1ObjectSchema):
 
 
 class PitStopImport(F1ImportSchema):
-    object_type: Literal["PitStop", "pit_stop"]  # ty: ignore[incompatible-mutable-override]  # TODO: fix pydantic Literal override
+    object_type: Literal["PitStop", "pit_stop"]
     foreign_keys: PitStopForeignKeys
-    objects: list[PitStopObject] = Field(min_length=1)  # ty: ignore[incompatible-mutable-override]  # TODO: fix list narrowing of base Sequence[F1Object]
+    objects: list[PitStopObject] = Field(min_length=1)
 
 
 type F1Import = Annotated[

@@ -1,7 +1,7 @@
 from datetime import date
 
 import knox.auth
-from django.db.models import Count, Max, Min, Prefetch, Q
+from django.db.models import Count, Exists, Max, Min, OuterRef, Prefetch, Q
 from django.db.models.query import QuerySet
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -17,7 +17,10 @@ from jolpica_api.settings import DEPLOYMENT_ENV
 
 from ..authentication.throttles import ErgastLongThrottle, ErgastShortThrottle
 from . import pagination, serializers
-from .status_mapping import ERGAST_STATUS_MAPPING
+from .status_mapping import ERGAST_STATUS_MAPPING, is_unknown_ergast_status
+
+# Matches nothing; Django skips the DB query for an empty __in.
+NO_RESULTS_FILTER = Q(pk__in=[])
 
 CACHE_TIME_SECONDS = 10 * 60 if DEPLOYMENT_ENV == "PROD" else 15
 
@@ -121,6 +124,8 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
         pitstop_number=None,
         **kwargs,  # quali_position
     ) -> Q:
+        if ergast_status_id and is_unknown_ergast_status(ergast_status_id):
+            return NO_RESULTS_FILTER
         season_year, race_round = self.resolve_relative_filters(season_year, race_round)
 
         if fastest_lap_rank == "0":
@@ -355,6 +360,8 @@ class SprintViewSet(ResultViewSet):
 
         filters = Q()
         if ergast_status_id := self.kwargs.get("ergast_status_id", None):
+            if is_unknown_ergast_status(ergast_status_id):
+                return qs.none()
             filters &= Q(round_entry__session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)])
         if grid_position := self.kwargs.get("grid_position", None):
             filters &= Q(round_entry__session_entries__grid=grid_position)
@@ -388,9 +395,17 @@ class QualifyingViewSet(ErgastModelViewSet):
         return super().get_criteria_filters(**kwargs) & filters
 
     def get_queryset(self) -> QuerySet:
-        ann_filters = Q()
+        if (status_id := self.kwargs.get("ergast_status_id")) and is_unknown_ergast_status(status_id):
+            return super().get_queryset().none()
+        # Avoid sharing the session_entries join with the status/grid filters
+        has_classified_quali = Exists(
+            SessionEntry.objects.filter(
+                round_entry=OuterRef("pk"), session__type__startswith="Q", position__isnull=False
+            )
+        )
+        ann_filters = Q(has_classified_quali)
         if fastest_lap_rank := self.kwargs.get("fastest_lap_rank", None):
-            ann_filters = ann_filters & Q(fastest_lap_rank=fastest_lap_rank)
+            ann_filters &= Q(fastest_lap_rank=fastest_lap_rank)
         if grid_position := self.kwargs.get("grid_position", None):
             ann_filters &= Q(session_entries__session__type__startswith="R") & Q(session_entries__grid=grid_position)
 
@@ -398,14 +413,11 @@ class QualifyingViewSet(ErgastModelViewSet):
             ann_filters &= Q(session_entries__session__type__startswith="R") & Q(
                 session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)]
             )
-        else:
-            ann_filters = ann_filters & Q(driver_sess_count__gt=0)
 
         qs = (
             super()
             .get_queryset()
             .annotate(
-                driver_sess_count=Count("session_entries", filter=Q(session_entries__session__type__startswith="Q")),
                 max_position=Min("session_entries__position", filter=Q(session_entries__session__type__startswith="Q")),
                 fastest_lap_rank=Min("session_entries__fastest_lap_rank", filter=Q(session_entries__session__type="R")),
             )

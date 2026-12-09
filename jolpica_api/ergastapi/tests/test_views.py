@@ -197,6 +197,60 @@ def test_invalid_filter_or_final_filter_for_endpoint(client: APIClient, endpoint
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize("url", ["/ergast/.json", "/ergast/f1.api"])
+@pytest.mark.django_db
+def test_invalid_format_suffix_returns_404(client: APIClient, url):
+    response = client.get(url)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ["endpoint", "table_key", "list_key"],
+    [
+        ("2024/12/status/{status_id}/results.json", "RaceTable", "Races"),
+        ("2024/6/status/{status_id}/sprint.json", "RaceTable", "Races"),
+        ("2024/status/{status_id}/qualifying.json", "RaceTable", "Races"),
+    ],
+)
+@pytest.mark.parametrize("status_id", ["0", "52", "999999"])
+@pytest.mark.django_db
+def test_unknown_status_id_returns_empty_results(
+    client: APIClient, endpoint: str, table_key: str, list_key: str, status_id: str
+):
+    """An unknown status ID matches nothing, like an unknown driver/constructor ref: 200 with no results."""
+    response = client.get(f"/ergast/f1/{endpoint.format(status_id=status_id)}")
+    assert response.status_code == 200
+    data = response.json()["MRData"]
+    assert data["total"] == "0"
+    assert data[table_key][list_key] == []
+
+
+@pytest.mark.parametrize(
+    ["endpoint", "table_key", "list_key"],
+    [
+        ("2023/drivers/not_a_driver/results.json", "RaceTable", "Races"),
+        ("2023/constructors/not_a_team/drivers.json", "DriverTable", "Drivers"),
+    ],
+)
+@pytest.mark.django_db
+def test_unknown_reference_filter_returns_empty_results(
+    client: APIClient, endpoint: str, table_key: str, list_key: str
+):
+    """Documents the existing convention that unknown status IDs follow."""
+    response = client.get(f"/ergast/f1/{endpoint}")
+    assert response.status_code == 200
+    data = response.json()["MRData"]
+    assert data["total"] == "0"
+    assert data[table_key][list_key] == []
+
+
+@pytest.mark.parametrize("url", ["/ergast/", "/ergast/f1.json"])
+@pytest.mark.django_db
+def test_valid_root_and_format_suffix_urls(client: APIClient, url):
+    response = client.get(url)
+    assert response.status_code == 200
+
+
 @pytest.mark.django_db
 def test_qualifying_with_null_position_filtered_out(client: APIClient):
     """When a qualifying session entry has a null position, it should be filtered out and return 200"""
@@ -259,3 +313,23 @@ def test_qualifying_with_null_position_filtered_out(client: APIClient):
     assert None not in positions, f"Found None in positions: {qualifying_results}"
     assert "None" not in positions, f"Found 'None' string in positions: {qualifying_results}"
     assert SessionEntry.objects.filter(id=session_entry_with_null.id, position__isnull=True).exists()
+
+
+@pytest.mark.django_db
+def test_qualifying_status_filter_excludes_drivers_without_qualifying_position(client: APIClient):
+    """Filtering qualifying by status must not include drivers with no classified qualifying entry."""
+    round_obj = Season.objects.get(year=2023).rounds.get(number=1)
+    finished_entries = RoundEntry.objects.filter(
+        round=round_obj, session_entries__session__type="R", session_entries__detail="Finished"
+    ).order_by("id")
+    unclassified_entry = finished_entries[0]
+    SessionEntry.objects.filter(round_entry=unclassified_entry, session__type__startswith="Q").update(position=None)
+
+    response = client.get("/ergast/f1/2023/1/status/1/qualifying.json")
+
+    assert response.status_code == 200, response.content
+    qualifying_results = response.json()["MRData"]["RaceTable"]["Races"][0]["QualifyingResults"]
+    returned_numbers = {result["number"] for result in qualifying_results}
+    assert str(unclassified_entry.car_number) not in returned_numbers
+    assert len(qualifying_results) == finished_entries.count() - 1
+    assert all(result["position"] is not None for result in qualifying_results)

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Obtained by running dict(Status.objects.all().order_by("statusId").values_list())
 ERGAST_STATUS_MAPPING = {
     1: "Finished",
@@ -144,3 +146,7 @@ ERGAST_STATUS_MAPPING = {
 }
 
 ERGAST_REVERSE_STATUS_MAPPING = {v: k for k, v in ERGAST_STATUS_MAPPING.items()}
+
+
+def is_unknown_ergast_status(ergast_status_id: str | int) -> bool:
+    return int(ergast_status_id) not in ERGAST_STATUS_MAPPING
