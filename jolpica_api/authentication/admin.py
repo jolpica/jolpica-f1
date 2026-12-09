@@ -1,3 +1,5 @@
+from typing import cast
+
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
@@ -53,8 +55,8 @@ class AuthTokenAdmin(admin.ModelAdmin):
                         return redirect(".")
 
                 # Generate the token
-                # knox's custom AuthTokenManager.create returns (instance, token)
-                created_auth: tuple[AuthToken, str] = AuthToken.objects.create(user=user, expiry=token_ttl)  # ty: ignore[invalid-assignment]
+                # knox's custom AuthTokenManager.create returns (instance, token), but its stubs say AuthToken
+                created_auth = cast(tuple[AuthToken, str], AuthToken.objects.create(user=user, expiry=token_ttl))
                 _, token = created_auth
 
                 # Show the token to the admin

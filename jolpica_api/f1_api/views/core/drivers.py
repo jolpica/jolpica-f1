@@ -1,4 +1,4 @@
-from django.db.models import Min
+from django.db.models import Min, QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -34,7 +34,7 @@ class DriverViewSet(BaseFilterableViewSet):
     query_params_class = DriverQueryParams
     response_schema_class = DriverSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.Driver]:
         """Optimize database queries with prefetch_related and filters."""
         queryset = f1.Driver.objects.prefetch_related("team_drivers__team", "team_drivers__season")
 

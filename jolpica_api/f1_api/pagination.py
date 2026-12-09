@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.utils import timezone
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -10,7 +12,7 @@ class StandardMetadataPagination(PageNumberPagination):
     page_size = 100
     max_page_size = 100
 
-    def get_paginated_response(self, data):
+    def get_paginated_response(self, data: Any) -> Response:
         metadata = PaginationMetadata(
             timestamp=timezone.now(),
             count=self.page.paginator.count,
@@ -22,7 +24,7 @@ class StandardMetadataPagination(PageNumberPagination):
         )
         return Response(PaginatedResponse(metadata=metadata, data=data).model_dump(mode="json", exclude_none=True))
 
-    def get_paginated_response_schema(self, schema):
+    def get_paginated_response_schema(self, schema: dict[str, Any]) -> dict[str, Any]:
         return {
             "type": "object",
             "properties": {

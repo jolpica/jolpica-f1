@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -12,10 +14,6 @@ from jolpica.formula_one.importer.importer import JSONModelImporter
 from jolpica_schemas.data_import import F1Import
 
 from .models import DataImportLog
-
-
-class DryRunError(Exception):
-    pass
 
 
 class ImportDataRequestData(BaseModel):
@@ -97,15 +95,12 @@ class ImportData(APIView):
         return Response(import_stats)
 
 
-def save_deserialisation_result_to_db(result: DeserialisationResult, dry_run: bool) -> dict:
-    try:
-        with transaction.atomic():
-            import_stats = JSONModelImporter.save_deserialisation_result_to_db(result)
-
-            if dry_run:
-                raise DryRunError("Transaction should be rolled back as this is a dry run")  # noqa: TRY301
-    except DryRunError:
-        pass  # Rollback the transaction, but keep import_stats
+def save_deserialisation_result_to_db(result: DeserialisationResult, dry_run: bool) -> dict[str, Any]:
+    with transaction.atomic():
+        import_stats = JSONModelImporter.save_deserialisation_result_to_db(result)
+        if dry_run:
+            # Roll back the transaction on exit, but keep import_stats
+            transaction.set_rollback(True)
     return import_stats
 
 

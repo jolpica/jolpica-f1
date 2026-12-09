@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -31,7 +32,7 @@ class RoundViewSet(BaseFilterableViewSet):
     query_params_class = RoundQueryParams
     response_schema_class = RoundSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.Round]:
         """Optimize database queries with select_related and prefetch_related."""
         queryset = f1.Round.objects.select_related("season", "circuit").prefetch_related("sessions")
 
