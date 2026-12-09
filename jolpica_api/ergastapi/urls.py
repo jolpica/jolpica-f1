@@ -23,8 +23,6 @@ from . import views
 
 
 class ErgastRouter(routers.DefaultRouter):
-    """Router which only supports the documented `.json` format suffix (not e.g. the browsable API's `.api`)"""
-
     include_root_view = False
     include_format_suffixes = False
 
@@ -64,8 +62,6 @@ season_round_criteria = f"({season_criteria}/({round_criteria}/)?)?"
 regex_criteria = season_round_criteria + f"({'|'.join(criteria)})*" + r"(?!$)"
 
 
-# Router used when no endpoint is specified. The API root view is routed separately below so that
-# it doesn't get format suffix patterns (e.g. "/ergast/.json"), which name no resource.
 race_router = ErgastRouter()
 race_router.register(f"f1(/{season_criteria}(/{round_criteria})?)?", views.RaceViewSet, basename="race")
 
