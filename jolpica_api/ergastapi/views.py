@@ -17,7 +17,10 @@ from jolpica_api.settings import DEPLOYMENT_ENV
 
 from ..authentication.throttles import ErgastLongThrottle, ErgastShortThrottle
 from . import pagination, serializers
-from .status_mapping import ERGAST_STATUS_MAPPING
+from .status_mapping import ERGAST_STATUS_MAPPING, is_unknown_ergast_status
+
+# Matches nothing; Django skips the DB query for an empty __in.
+NO_RESULTS_FILTER = Q(pk__in=[])
 
 CACHE_TIME_SECONDS = 10 * 60 if DEPLOYMENT_ENV == "PROD" else 15
 
@@ -121,6 +124,8 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
         pitstop_number=None,
         **kwargs,  # quali_position
     ) -> Q:
+        if ergast_status_id and is_unknown_ergast_status(ergast_status_id):
+            return NO_RESULTS_FILTER
         season_year, race_round = self.resolve_relative_filters(season_year, race_round)
 
         if fastest_lap_rank == "0":
@@ -355,6 +360,8 @@ class SprintViewSet(ResultViewSet):
 
         filters = Q()
         if ergast_status_id := self.kwargs.get("ergast_status_id", None):
+            if is_unknown_ergast_status(ergast_status_id):
+                return qs.none()
             filters &= Q(round_entry__session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)])
         if grid_position := self.kwargs.get("grid_position", None):
             filters &= Q(round_entry__session_entries__grid=grid_position)
@@ -388,6 +395,8 @@ class QualifyingViewSet(ErgastModelViewSet):
         return super().get_criteria_filters(**kwargs) & filters
 
     def get_queryset(self) -> QuerySet:
+        if (status_id := self.kwargs.get("ergast_status_id")) and is_unknown_ergast_status(status_id):
+            return super().get_queryset().none()
         # Avoid sharing the session_entries join with the status/grid filters
         has_classified_quali = Exists(
             SessionEntry.objects.filter(
