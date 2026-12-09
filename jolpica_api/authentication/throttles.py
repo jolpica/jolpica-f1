@@ -52,6 +52,11 @@ class RatelimitThrottle(BaseThrottle):
         self.time_left = usage["time_left"] if usage["time_left"] >= 0 else None
         return not usage["should_limit"]
 
+    def wait(self) -> int | None:
+        if self.time_left is None:
+            return None
+        return retry_after_with_jitter(self.time_left)
+
 
 class ErgastLongThrottle(RatelimitThrottle):
     group = "ergast"
@@ -61,11 +66,6 @@ class ErgastLongThrottle(RatelimitThrottle):
             # 500 per hour
             return (500, 60 * 60)
         return None
-
-    def wait(self) -> int | None:
-        if self.time_left is None:
-            return None
-        return retry_after_with_jitter(self.time_left)
 
 
 class ErgastShortThrottle(RatelimitThrottle):
