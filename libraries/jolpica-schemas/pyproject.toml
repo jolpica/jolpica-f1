@@ -7,7 +7,7 @@
     dependencies = ["pydantic>=2.10.6,<3"]
 
 [dependency-groups]
-    dev = ["pytest>=7.1.0,<8"]
+    dev = ["pytest>=9.0,<10"]
 
 [build-system]
     requires = ["uv_build>=0.13.0,<0.14"]

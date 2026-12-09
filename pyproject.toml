@@ -31,8 +31,8 @@
 
 [dependency-groups]
     dev = [
-        "django-dbml~=0.10",
-        "django-debug-toolbar~=5.0",
+        "django-dbml~=1.2",
+        "django-debug-toolbar~=8.0",
         "django-types~=0.24",
         "pytest-django~=4.8",
         "ruff~=0.5",
@@ -41,7 +41,7 @@
         "prek>=0.2.13",
         "types-requests>=2.33.0.20260408",
 ]
-    local = ["ipykernel~=6.29"]
+    local = ["ipykernel~=7.4"]
 
 [tool.uv]
     required-version = "<0.14"
