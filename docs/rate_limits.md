@@ -4,6 +4,8 @@ We implement ratelimiting to ensure the API stays available to everyone.
 
 When using the API you may receive a `HTTP 429 Too Many Requests` error telling you that your `Request was throttled`. This means that you (or others sharing the same IP / API Token as you) are sending too many requests and have exceeded our burst or sustained rate limits.
 
+When a response includes a `Retry-After` header, wait at least that many seconds before retrying.
+
 ## Current Limits
 ### Unauthenticated Access
 Access to the API without any additional authentication are subject to these limits.
