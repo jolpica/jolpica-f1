@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import logging.config
 import re
@@ -28,12 +30,22 @@ class GunicornMetadataFilter(logging.Filter):
     METADATA_PATTERN = re.compile(r"(?:\|\|\w+:[^|]*\|\|)+$")
     PAIR_PATTERN = re.compile(r"\|\|(\w+):([^|]*)\|\|")
 
+    @staticmethod
+    def _convert_value(key: str, value: str) -> str | int:
+        """Emit STATUS as an int to match Django's request.status; other values stay strings.
+
+        Non-numeric statuses are kept as-is because a logging filter must never raise.
+        """
+        if key == "STATUS" and value.isdecimal():
+            return int(value)
+        return value
+
     def filter(self, record: logging.LogRecord) -> bool:
         message = record.getMessage()
         match = self.METADATA_PATTERN.search(message)
         if match:
             for key, value in self.PAIR_PATTERN.findall(match.group()):
-                setattr(record, f"request.{key.lower()}", value)
+                setattr(record, f"request.{key.lower()}", self._convert_value(key, value))
             # record.msg now holds the already-formatted line; clear args so a later
             # getMessage() does not attempt %-formatting against stale args.
             record.msg = message[: match.start()]
@@ -65,6 +77,9 @@ class CustomLoggingHandler(LoggingHandler):
                 attributes["request.method"] = request.method
                 attributes["request.user_agent"] = request.headers.get("User-Agent", "")
                 attributes["request.ip"] = request.META.get("X-Forwarded-For", request.META.get("REMOTE_ADDR", ""))
+            status_code = attributes.get("status_code")
+            if isinstance(status_code, int):
+                attributes["request.status"] = status_code
 
         return attributes
 

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import logging
 
+from django.test import RequestFactory
+
 from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter
 
 
@@ -90,3 +92,67 @@ def test_get_attributes_emits_request_keys() -> None:
     assert attributes["request.host"] == "prod.jolpi.ca"
     assert attributes["request.path"] == "/"
     assert attributes["request.query_string"] == ""
+
+
+def _make_django_request_record(**extra: object) -> logging.LogRecord:
+    record = logging.LogRecord(
+        name="django.request",
+        level=logging.WARNING,
+        pathname=__file__,
+        lineno=0,
+        msg="Not Found: %s",
+        args=("/missing",),
+        exc_info=None,
+    )
+    for key, value in extra.items():
+        setattr(record, key, value)
+    return record
+
+
+def test_get_attributes_adds_int_request_status_for_django_request() -> None:
+    request = RequestFactory().get("/missing")
+    record = _make_django_request_record(status_code=404, request=request)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert attributes["request.status"] == 404
+    assert isinstance(attributes["request.status"], int)
+    assert attributes["status_code"] == 404
+    assert attributes["request.path"] == "/missing"
+    assert "request" not in attributes
+
+
+def test_get_attributes_adds_request_status_without_request() -> None:
+    record = _make_django_request_record(status_code=500)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert attributes["request.status"] == 500
+    assert isinstance(attributes["request.status"], int)
+    assert attributes["status_code"] == 500
+
+
+def test_get_attributes_omits_request_status_without_status_code() -> None:
+    record = _make_django_request_record()
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert "request.status" not in attributes
+    assert "status_code" not in attributes
+
+
+def test_metadata_filter_converts_status_to_int() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||STATUS:200||||PATH:/||")
+
+    assert filter_.filter(record) is True
+    assert _request_attrs(record) == {"request.status": 200, "request.path": "/"}
+    assert isinstance(getattr(record, "request.status"), int)
+
+
+def test_metadata_filter_keeps_non_numeric_status_as_string() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' - ||STATUS:-||||PATH:/||")
+
+    assert filter_.filter(record) is True
+    assert _request_attrs(record) == {"request.status": "-", "request.path": "/"}
