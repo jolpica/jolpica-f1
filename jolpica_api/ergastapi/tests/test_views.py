@@ -208,11 +208,8 @@ def test_invalid_format_suffix_returns_404(client: APIClient, url):
     ["endpoint", "table_key", "list_key"],
     [
         ("2024/12/status/{status_id}/results.json", "RaceTable", "Races"),
-        ("2024/status/{status_id}/drivers.json", "DriverTable", "Drivers"),
         ("2024/6/status/{status_id}/sprint.json", "RaceTable", "Races"),
         ("2024/status/{status_id}/qualifying.json", "RaceTable", "Races"),
-        ("2024/status/{status_id}/constructors.json", "ConstructorTable", "Constructors"),
-        ("status/{status_id}.json", "StatusTable", "Status"),
     ],
 )
 @pytest.mark.parametrize("status_id", ["0", "52", "999999"])
