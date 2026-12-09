@@ -17,7 +17,7 @@ from jolpica_api.settings import DEPLOYMENT_ENV
 
 from ..authentication.throttles import ErgastLongThrottle, ErgastShortThrottle
 from . import pagination, serializers
-from .status_mapping import ERGAST_STATUS_MAPPING
+from .status_mapping import ergast_status_details
 
 CACHE_TIME_SECONDS = 10 * 60 if DEPLOYMENT_ENV == "PROD" else 15
 
@@ -155,7 +155,7 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
             if fastest_lap_rank:
                 filters &= Q(**{f"{self.query_session_entries}fastest_lap_rank": fastest_lap_rank})
             if ergast_status_id:
-                filters &= Q(**{f"{self.query_session_entries}detail": ERGAST_STATUS_MAPPING[int(ergast_status_id)]})
+                filters &= Q(**{f"{self.query_session_entries}detail__in": ergast_status_details(ergast_status_id)})
         return filters
 
     def validate_parameters(self):
@@ -355,7 +355,7 @@ class SprintViewSet(ResultViewSet):
 
         filters = Q()
         if ergast_status_id := self.kwargs.get("ergast_status_id", None):
-            filters &= Q(round_entry__session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)])
+            filters &= Q(round_entry__session_entries__detail__in=ergast_status_details(ergast_status_id))
         if grid_position := self.kwargs.get("grid_position", None):
             filters &= Q(round_entry__session_entries__grid=grid_position)
         if filters:
@@ -402,7 +402,7 @@ class QualifyingViewSet(ErgastModelViewSet):
 
         if ergast_status_id := self.kwargs.get("ergast_status_id", None):
             ann_filters &= Q(session_entries__session__type__startswith="R") & Q(
-                session_entries__detail=ERGAST_STATUS_MAPPING[int(ergast_status_id)]
+                session_entries__detail__in=ergast_status_details(ergast_status_id)
             )
 
         qs = (

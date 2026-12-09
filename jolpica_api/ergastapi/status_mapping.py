@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # Obtained by running dict(Status.objects.all().order_by("statusId").values_list())
 ERGAST_STATUS_MAPPING = {
     1: "Finished",
@@ -144,3 +146,12 @@ ERGAST_STATUS_MAPPING = {
 }
 
 ERGAST_REVERSE_STATUS_MAPPING = {v: k for k, v in ERGAST_STATUS_MAPPING.items()}
+
+
+def ergast_status_details(ergast_status_id: str | int) -> list[str]:
+    """Session entry details matching an ergast status ID, for use with a ``detail__in`` filter.
+
+    Unknown IDs give an empty list, so the filter matches nothing rather than raising KeyError.
+    """
+    detail = ERGAST_STATUS_MAPPING.get(int(ergast_status_id))
+    return [detail] if detail is not None else []

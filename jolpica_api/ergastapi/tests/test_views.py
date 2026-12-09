@@ -204,6 +204,49 @@ def test_invalid_format_suffix_returns_404(client: APIClient, url):
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize(
+    ["endpoint", "table_key", "list_key"],
+    [
+        ("2024/12/status/{status_id}/results.json", "RaceTable", "Races"),
+        ("2024/status/{status_id}/drivers.json", "DriverTable", "Drivers"),
+        ("2024/6/status/{status_id}/sprint.json", "RaceTable", "Races"),
+        ("2024/status/{status_id}/qualifying.json", "RaceTable", "Races"),
+        ("2024/status/{status_id}/constructors.json", "ConstructorTable", "Constructors"),
+        ("status/{status_id}.json", "StatusTable", "Status"),
+    ],
+)
+@pytest.mark.parametrize("status_id", ["0", "52", "999999"])
+@pytest.mark.django_db
+def test_unknown_status_id_returns_empty_results(
+    client: APIClient, endpoint: str, table_key: str, list_key: str, status_id: str
+):
+    """An unknown status ID matches nothing, like an unknown driver/constructor ref: 200 with no results."""
+    response = client.get(f"/ergast/f1/{endpoint.format(status_id=status_id)}")
+    assert response.status_code == 200
+    data = response.json()["MRData"]
+    assert data["total"] == "0"
+    assert data[table_key][list_key] == []
+
+
+@pytest.mark.parametrize(
+    ["endpoint", "table_key", "list_key"],
+    [
+        ("2023/drivers/not_a_driver/results.json", "RaceTable", "Races"),
+        ("2023/constructors/not_a_team/drivers.json", "DriverTable", "Drivers"),
+    ],
+)
+@pytest.mark.django_db
+def test_unknown_reference_filter_returns_empty_results(
+    client: APIClient, endpoint: str, table_key: str, list_key: str
+):
+    """Documents the existing convention that unknown status IDs follow."""
+    response = client.get(f"/ergast/f1/{endpoint}")
+    assert response.status_code == 200
+    data = response.json()["MRData"]
+    assert data["total"] == "0"
+    assert data[table_key][list_key] == []
+
+
 @pytest.mark.parametrize("url", ["/ergast/", "/ergast/f1.json"])
 @pytest.mark.django_db
 def test_valid_root_and_format_suffix_urls(client: APIClient, url):
