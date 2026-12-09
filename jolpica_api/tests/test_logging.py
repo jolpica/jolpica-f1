@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 
+import pytest
 from django.test import RequestFactory
 
 from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter
@@ -42,7 +43,7 @@ def test_metadata_filter_strips_block_with_empty_query_string() -> None:
         "request.user_agent": "Mozilla/5.0",
         "request.ip": "82.1.59.6",
         "request.user": "1",
-        "request.duration": "16",
+        "request.duration": 16,
     }
 
 
@@ -141,18 +142,20 @@ def test_get_attributes_omits_request_status_without_status_code() -> None:
     assert "status_code" not in attributes
 
 
-def test_metadata_filter_converts_status_to_int() -> None:
+@pytest.mark.parametrize(("key", "attribute"), [("STATUS", "request.status"), ("DURATION", "request.duration")])
+def test_metadata_filter_converts_numeric_value_to_int(key: str, attribute: str) -> None:
     filter_ = GunicornMetadataFilter()
-    record = _make_record("'GET / HTTP/1.1' 200 ||STATUS:200||||PATH:/||")
+    record = _make_record(f"'GET / HTTP/1.1' 200 ||{key}:200||||PATH:/||")
 
     assert filter_.filter(record) is True
-    assert _request_attrs(record) == {"request.status": 200, "request.path": "/"}
-    assert isinstance(getattr(record, "request.status"), int)
+    assert _request_attrs(record) == {attribute: 200, "request.path": "/"}
+    assert isinstance(getattr(record, attribute), int)
 
 
-def test_metadata_filter_keeps_non_numeric_status_as_string() -> None:
+@pytest.mark.parametrize(("key", "attribute"), [("STATUS", "request.status"), ("DURATION", "request.duration")])
+def test_metadata_filter_keeps_non_numeric_value_as_string(key: str, attribute: str) -> None:
     filter_ = GunicornMetadataFilter()
-    record = _make_record("'GET / HTTP/1.1' - ||STATUS:-||||PATH:/||")
+    record = _make_record(f"'GET / HTTP/1.1' - ||{key}:-||||PATH:/||")
 
     assert filter_.filter(record) is True
-    assert _request_attrs(record) == {"request.status": "-", "request.path": "/"}
+    assert _request_attrs(record) == {attribute: "-", "request.path": "/"}

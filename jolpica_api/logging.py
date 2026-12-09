@@ -16,6 +16,8 @@ logger_provider = LoggerProvider()
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
+INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
+
 
 class GunicornMetadataFilter(logging.Filter):
     """Extract metadata from gunicorn logs using delimiters.
@@ -32,11 +34,7 @@ class GunicornMetadataFilter(logging.Filter):
 
     @staticmethod
     def _convert_value(key: str, value: str) -> str | int:
-        """Emit STATUS as an int to match Django's request.status; other values stay strings.
-
-        Non-numeric statuses are kept as-is because a logging filter must never raise.
-        """
-        if key == "STATUS" and value.isdecimal():
+        if key in INTEGER_METADATA_KEYS and value.isdecimal():
             return int(value)
         return value
 
