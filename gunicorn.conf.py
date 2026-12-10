@@ -15,6 +15,9 @@ threads = 5
 
 worker_class = "gthread"
 
+# Should be longer than the reverse proxy's idle timeout.
+keepalive = 75
+
 # Recycle workers periodically to bound per-process memory growth
 # (gthread's timeout does not cover request threads, so this is our only recycle).
 max_requests = 20000
