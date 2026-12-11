@@ -20,4 +20,5 @@ class DataImportLog(models.Model):
     class Meta:
         permissions = [
             ("can_import_f1_data", "Can import Formula 1 data"),
+            ("can_dry_run_import_f1_data", "Can dry run import Formula 1 data"),
         ]

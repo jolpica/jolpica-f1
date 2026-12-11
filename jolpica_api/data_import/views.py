@@ -33,16 +33,31 @@ class ImportDataRequestData(BaseModel):
     data: list[F1Import] = Field(min_length=1)
 
 
+IMPORT_PERMISSION = "data_import.can_import_f1_data"
+DRY_RUN_IMPORT_PERMISSION = "data_import.can_dry_run_import_f1_data"
+
+
+def user_can_import(user, dry_run: bool) -> bool:
+    """Live imports need 'can_import_f1_data'; dry runs need 'can_dry_run_import_f1_data'."""
+    if not user.is_authenticated:
+        return False
+    if user.is_superuser:
+        return True
+    return user.has_perm(DRY_RUN_IMPORT_PERMISSION if dry_run else IMPORT_PERMISSION)
+
+
 class CanImportDataPermission(BasePermission):
     """
-    Allows access only to users with the 'can_import_f1_data' permission for PUT requests,
-    or if the user is a site admin (is_superuser).
+    Allows PUT requests only from users with either the 'can_import_f1_data' or
+    'can_dry_run_import_f1_data' permission, or site admins (is_superuser).
+
+    Whether the specific import mode (dry run or live) is allowed is checked by the view
+    once the request body has been validated.
     """
 
     def has_permission(self, request, view):
         if request.method == "PUT":
-            user = request.user
-            return user.is_authenticated and (user.has_perm("data_import.can_import_f1_data") or user.is_superuser)
+            return user_can_import(request.user, dry_run=True) or user_can_import(request.user, dry_run=False)
         return False
 
 
@@ -64,6 +79,10 @@ class ImportData(APIView):
                 errors=errors,
             )
             return Response({"errors": errors}, status=400)
+
+        if not user_can_import(request.user, dry_run=request_data.dry_run):
+            mode = "dry run" if request_data.dry_run else "live"
+            self.permission_denied(request, message=f"You do not have permission to perform a {mode} data import.")
 
         model_importer = JSONModelImporter(legacy_import=request_data.legacy_import)
         result = model_importer.deserialise_all(request.data["data"])
