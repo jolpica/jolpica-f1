@@ -3,9 +3,11 @@ from __future__ import annotations
 import logging
 
 import pytest
+from django.conf import settings
 from django.test import RequestFactory
+from opentelemetry.sdk.resources import SERVICE_VERSION
 
-from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter
+from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter, logger_provider
 
 
 def _make_record(message: str) -> logging.LogRecord:
@@ -159,3 +161,7 @@ def test_metadata_filter_keeps_non_numeric_value_as_string(key: str, attribute: 
 
     assert filter_.filter(record) is True
     assert _request_attrs(record) == {attribute: "-", "request.path": "/"}
+
+
+def test_logger_provider_resource_includes_application_version() -> None:
+    assert logger_provider.resource.attributes[SERVICE_VERSION] == settings.VERSION

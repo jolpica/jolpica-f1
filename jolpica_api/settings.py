@@ -17,12 +17,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .deployment_utils import get_linux_ec2_private_ip
 from .logging import LOG_CONFIG
-
-if Path("VERSION").exists():
-    with open("VERSION") as f:
-        VERSION = f.read().strip()
-else:
-    VERSION = "dev"
+from .version import VERSION
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent

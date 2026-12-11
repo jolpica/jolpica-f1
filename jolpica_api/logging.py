@@ -9,10 +9,13 @@ from django.http.request import HttpRequest
 from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
 from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.sdk.resources import SERVICE_VERSION, Resource
+
+from jolpica_api.version import VERSION
 
 # Authenticates with the OTEL_EXPORTER_OTLP_HEADERS environment variable
 # With a value of "api-key=<LICENSE KEY>"
-logger_provider = LoggerProvider()
+logger_provider = LoggerProvider(resource=Resource.create({SERVICE_VERSION: VERSION}))
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
