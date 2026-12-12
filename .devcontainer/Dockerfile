@@ -6,7 +6,7 @@ RUN rm -f /etc/apt/sources.list.d/yarn.list
 
 USER vscode
 
-ENV UV_VERSION=0.13.12
+ENV UV_VERSION=0.13.14
 ENV PYTHONUNBUFFERED=1
 
 ENV VIRTUAL_ENV=/home/vscode/.venv
