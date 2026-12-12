@@ -1,0 +1,130 @@
+name: Actions Lockfile
+
+# Keeps .github/workflows/actions.lock (https://gh.io/actions-lockfile) in sync with the workflows.
+# On pull requests, the update job regenerates the lockfile with gh actions-lock and pushes it to the PR branch
+# as a commit that changes only actions.lock. Dependabot PRs are only verified. Fork PRs are not supported.
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actions-lock-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in step with the github/gh-actions-lock@verify/ tag in the verify job.
+  GH_ACTIONS_LOCK_VERSION: v0.5.1
+  LOCKFILE: .github/workflows/actions.lock
+  COMMIT_MESSAGE: Regenerate actions.lock
+
+jobs:
+  verify:
+    name: "Verify actions.lock"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
+
+  update:
+    name: "Update actions.lock"
+    # Dependabot regenerates the lockfile in its own PRs, and its runs get a read-only token.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    # The lockfile commit is pushed with a jolpica-bot token (GITHUB_TOKEN can't get the workflows permission),
+    # so the push triggers the PR's workflows again.
+    permissions:
+      contents: read
+    env:
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+          # gh actions-lock runs without push credentials; the push step supplies the token itself.
+          persist-credentials: false
+
+      - name: Install gh-actions-lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-actions-lock --pin "$GH_ACTIONS_LOCK_VERSION"
+
+      # --no-narrow keeps partial versions such as @v4 as written, so the only file this job changes is
+      # actions.lock and it never edits a workflow on the PR author's behalf.
+      - name: Regenerate actions.lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh actions-lock --no-narrow
+
+      - name: Verify actions.lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh actions-lock --verify
+
+      - name: Check changes
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain --untracked-files=all)" ]; then
+            echo "actions.lock is up to date"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$(git status --porcelain --untracked-files=all -- . ":(exclude)$LOCKFILE")" ]; then
+            echo "::error::gh actions-lock changed files other than actions.lock. Run gh actions-lock locally and commit the workflow changes yourself."
+            git status --short
+            git diff -- . ":(exclude)$LOCKFILE"
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ] && [ "$BRANCH" = "$DEFAULT_BRANCH" ]; then
+            echo "::error::actions.lock is out of date on $DEFAULT_BRANCH. Regenerate it in a pull request."
+            git diff -- "$LOCKFILE"
+            exit 1
+          fi
+          # Regenerating an unchanged set of workflows is a no-op, so a diff right after our own commit means
+          # the output is not stable. Stop instead of pushing another commit.
+          if [ "$(git log -1 --format=%s)" = "$COMMIT_MESSAGE" ]; then
+            echo "::error::The last commit already regenerated actions.lock, but it changed again. Not pushing to avoid a loop."
+            git diff -- "$LOCKFILE"
+            exit 1
+          fi
+          git diff -- "$LOCKFILE"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # actions.lock is inside .github/workflows/, so pushing it needs the workflows permission as well as contents.
+      - name: Generate jolpica-bot token
+        id: app-token
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.JOLPICA_BOT_APP_ID }}
+          private-key: ${{ secrets.JOLPICA_BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
+
+      - name: Commit and push actions.lock
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          bot_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git add -- "$LOCKFILE"
+          git commit -m "$COMMIT_MESSAGE" -- "$LOCKFILE"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
