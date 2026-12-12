@@ -2,6 +2,7 @@
 .env
 staticfiles/
 *.tmp.json
+.tmp/
 notebook.ipynb
 scripts/dump.sql
 jolpica-f1-*.zip

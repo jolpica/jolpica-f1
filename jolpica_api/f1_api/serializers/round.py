@@ -58,7 +58,7 @@ class RoundSessionSerializer(BaseAPISerializer):
     timezone = serializers.CharField(read_only=True)
     missing_time_data = serializers.SerializerMethodField(read_only=True)
 
-    def get_missing_time_data(self, obj):
+    def get_missing_time_data(self, obj: f1.Session) -> bool | None:
         if obj.has_time_data:
             return None
         return True
@@ -85,7 +85,7 @@ class RoundSerializer(BaseAPISerializer):
     # Temp fix, revert this in 1 week
     number = serializers.SerializerMethodField(read_only=True)
 
-    def get_number(self, obj):
+    def get_number(self, obj: f1.Round) -> int:
         if obj.number:
             return obj.number
         return 0

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -43,7 +44,7 @@ class PitStopViewSet(BaseFilterableViewSet):
     query_params_class = PitStopQueryParams
     response_schema_class = PitStopSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.PitStop]:
         """Optimize database queries with select_related and prefetch_related."""
         queryset = f1.PitStop.objects.select_related(
             "session_entry__session__round__season",

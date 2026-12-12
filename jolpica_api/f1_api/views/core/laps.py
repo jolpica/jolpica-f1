@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -42,7 +43,7 @@ class LapViewSet(BaseFilterableViewSet):
     query_params_class = LapQueryParams
     response_schema_class = LapSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.Lap]:
         """Optimize database queries with select_related and prefetch_related."""
         queryset = f1.Lap.objects.select_related(
             "session_entry",

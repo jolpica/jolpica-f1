@@ -40,7 +40,7 @@ class SessionSerializer(BaseAPISerializer):
     timezone = serializers.CharField(read_only=True)
     missing_time_data = serializers.SerializerMethodField(read_only=True)
 
-    def get_missing_time_data(self, obj):
+    def get_missing_time_data(self, obj: f1.Session) -> bool | None:
         if obj.has_time_data:
             return None
         return True
