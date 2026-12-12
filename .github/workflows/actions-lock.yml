@@ -1,8 +1,8 @@
 name: Actions Lockfile
 
 # Keeps .github/workflows/actions.lock (https://gh.io/actions-lockfile) in sync with the workflows.
-# On pull requests from this repository, the update job regenerates the lockfile with gh actions-lock and
-# pushes it to the PR branch as a commit that changes only actions.lock. Fork and Dependabot PRs are only verified.
+# On pull requests, the update job regenerates the lockfile with gh actions-lock and pushes it to the PR branch
+# as a commit that changes only actions.lock. Dependabot PRs are only verified. Fork PRs are not supported.
 
 on:
   pull_request:
@@ -39,20 +39,16 @@ jobs:
 
   update:
     name: "Update actions.lock"
-    # Fork branches can't be pushed to, and Dependabot regenerates the lockfile in its own PRs
-    # with a read-only token. Both are still checked by the verify job.
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # Dependabot regenerates the lockfile in its own PRs, and its runs get a read-only token.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    # The lockfile commit is pushed with a jolpica-bot token (GITHUB_TOKEN can't get the workflows permission),
+    # so the push triggers the PR's workflows again.
     permissions:
-      # Pushes the lockfile commit with GITHUB_TOKEN, so that commit does not trigger new workflow runs.
-      contents: write
+      contents: read
     env:
       BRANCH: ${{ github.head_ref || github.ref_name }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-      BOT_NAME: github-actions[bot]
-      BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -107,13 +103,28 @@ jobs:
           git diff -- "$LOCKFILE"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
+      # actions.lock is inside .github/workflows/, so pushing it needs the workflows permission as well as contents.
+      - name: Generate jolpica-bot token
+        id: app-token
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.JOLPICA_BOT_APP_ID }}
+          private-key: ${{ secrets.JOLPICA_BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
+
       - name: Commit and push actions.lock
         if: steps.changes.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
-          git config user.name "$BOT_NAME"
-          git config user.email "$BOT_EMAIL"
+          bot_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git add -- "$LOCKFILE"
           git commit -m "$COMMIT_MESSAGE" -- "$LOCKFILE"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
