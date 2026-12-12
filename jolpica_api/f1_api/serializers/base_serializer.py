@@ -9,7 +9,7 @@ from rest_framework import serializers
 class OmitNullMixin:
     """Mixin to omit null/None values from serializer output."""
 
-    def to_representation(self, instance):
+    def to_representation(self, instance: Any) -> dict[str, Any]:
         representation = getattr(super(), "to_representation", lambda x: {})(instance)
         return {key: value for key, value in representation.items() if value is not None}
 

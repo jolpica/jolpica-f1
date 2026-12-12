@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -32,7 +33,7 @@ class CircuitViewSet(BaseFilterableViewSet):
     query_params_class = CircuitQueryParams
     response_schema_class = CircuitSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.Circuit]:
         """Optimize database queries with filters."""
         queryset = f1.Circuit.objects.all()
 

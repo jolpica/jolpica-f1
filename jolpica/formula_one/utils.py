@@ -78,6 +78,7 @@ def calculate_championship_points(
 
     splits: list[list[float]] = []
     if split_type == SplitChampionshipScheme.NONE:
+        rounds_in_first_split = total_rounds
         splits.append(list(clean_round_points.values()))
     elif split_type in (SplitChampionshipScheme.HALF_LARGER_BACK, SplitChampionshipScheme.HALF_LARGER_FRONT):
         splits = [[], []]

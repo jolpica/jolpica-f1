@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -35,7 +36,7 @@ class SessionViewSet(BaseFilterableViewSet):
     query_params_class = SessionQueryParams
     response_schema_class = SessionSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.Session]:
         """Optimize database queries with select_related and prefetch_related."""
         queryset = f1.Session.objects.select_related("round")
 

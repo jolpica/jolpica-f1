@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from jolpica.formula_one import models as f1
@@ -32,7 +33,7 @@ class SeasonViewSet(BaseFilterableViewSet):
     query_params_class = SeasonQueryParams
     response_schema_class = SeasonSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[f1.Season]:
         """Optimize database queries with filters."""
         queryset = f1.Season.objects.all()
 

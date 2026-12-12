@@ -65,6 +65,10 @@ members = [
     # Only honour ty-specific, rule-scoped `# ty: ignore[...]` comments
     respect-type-ignore-comments = false
 
+[tool.ty.rules]
+    unused-ignore-comment = "error"
+    possibly-unresolved-reference = "error"
+
 [tool.ty.src]
     exclude = ["**/tests/", "**/migrations/", "jolpica_api/ergastapi/"]
 
@@ -86,12 +90,16 @@ members = [
             "UP", # Pyupgrade - Update Old Syntax
             "N", # pep8-naming - Naming Conventions
             "TRY", # Tryceratops - Try Except Checking
+            "ANN001", "ANN201", "ANN202", # Missing type hints (enforced in typed packages only, see per-file-ignores)
         ]
 
         pydocstyle.convention = "google"
 
         [tool.ruff.lint.per-file-ignores]
             "**/tests/*.py" = ["D", "S", "E501"]
+            # Type hints are required only in these fully-annotated packages; extend as others reach zero gaps
+            "!{jolpica_api/f1_api/**,libraries/jolpica-schemas/**}" = ["ANN"]
+            "**/tests/**" = ["ANN"]
 
 [tool.pytest.ini_options]
     DJANGO_SETTINGS_MODULE = "tests.settings"
