@@ -4,7 +4,8 @@ import math
 import random
 from typing import TYPE_CHECKING
 
-from django_ratelimit.core import get_usage
+from django.http.request import HttpRequest
+from django_ratelimit.core import get_usage, user_or_ip
 from rest_framework.request import Request
 from rest_framework.throttling import BaseThrottle
 from rest_framework.views import APIView
@@ -15,6 +16,16 @@ if TYPE_CHECKING:
 # Spreads out retries from clients limited at the same time, without extending long windows by much.
 RETRY_AFTER_JITTER_FRACTION = 0.1
 RETRY_AFTER_MAX_JITTER_SECONDS = 60
+
+# Shared by all Cloudflare Workers; CF-Worker (set by Cloudflare) tells them apart.
+CLOUDFLARE_WORKERS_IP = "2a06:98c0:3600::103"
+
+
+def ratelimit_key(group: str, request: HttpRequest | Request) -> str:
+    """The user, the Cloudflare Worker zone for requests from Workers, or otherwise the client IP."""
+    if not request.user.is_authenticated and request.META["REMOTE_ADDR"] == CLOUDFLARE_WORKERS_IP:
+        return f"cf-worker:{request.headers.get('CF-Worker', '')}"
+    return user_or_ip(request)
 
 
 def retry_after_with_jitter(time_left: int) -> int:
@@ -42,7 +53,7 @@ class RatelimitThrottle(BaseThrottle):
         usage = get_usage(
             request=request,
             group=self.group,
-            key="user_or_ip",
+            key=ratelimit_key,
             rate=ratelimit,
             increment=True,
         )
