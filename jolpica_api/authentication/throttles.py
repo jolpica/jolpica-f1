@@ -17,10 +17,7 @@ if TYPE_CHECKING:
 RETRY_AFTER_JITTER_FRACTION = 0.1
 RETRY_AFTER_MAX_JITTER_SECONDS = 60
 
-# Cloudflare sends every Worker subrequest to a Cloudflare-hosted site from this one address, so on its own it
-# puts all Worker users in a single bucket. Cloudflare also sets CF-Worker to the calling Worker's zone, which
-# the Worker cannot change, so that header is trusted to tell Workers apart only when it comes from this address.
-# https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-worker
+# Shared by all Cloudflare Workers; CF-Worker (set by Cloudflare) tells them apart.
 CLOUDFLARE_WORKERS_IP = "2a06:98c0:3600::103"
 
 
