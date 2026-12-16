@@ -6,6 +6,7 @@ import re
 
 from django.core.exceptions import SuspiciousOperation
 from django.http.request import HttpRequest
+from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
 from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
@@ -54,6 +55,23 @@ class GunicornMetadataFilter(logging.Filter):
         return True
 
 
+class TraceContextFormatter(logging.Formatter):
+    """Append the current trace/span id to the message, when there is one.
+
+    Computed at format time rather than set on the record, so the ids are not also
+    exported as duplicate attributes by the OTLP handler (which reads them itself).
+    """
+
+    def formatMessage(self, record: logging.LogRecord) -> str:  # noqa: N802
+        message = super().formatMessage(record)
+        span_context = trace.get_current_span().get_span_context()
+        if not span_context.is_valid:
+            return message
+        trace_id = trace.format_trace_id(span_context.trace_id)
+        span_id = trace.format_span_id(span_context.span_id)
+        return f"{message} trace_id={trace_id} span_id={span_id}"
+
+
 class CustomLoggingHandler(LoggingHandler):
     def filter(self, record: logging.LogRecord) -> bool:
         if record.exc_info:
@@ -89,7 +107,10 @@ LOG_CONFIG = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-        "standard": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+        "standard": {
+            "()": "jolpica_api.logging.TraceContextFormatter",
+            "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+        },
     },
     "filters": {
         "gunicorn_metadata": {
