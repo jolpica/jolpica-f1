@@ -78,6 +78,8 @@ class CustomLoggingHandler(LoggingHandler):
                 attributes["request.method"] = request.method
                 attributes["request.user_agent"] = request.headers.get("User-Agent", "")
                 attributes["request.ip"] = request.META.get("X-Forwarded-For", request.META.get("REMOTE_ADDR", ""))
+                if cf_worker := request.headers.get("CF-Worker"):
+                    attributes["request.cf_worker"] = cf_worker
             status_code = attributes.get("status_code")
             if isinstance(status_code, int):
                 attributes["request.status"] = status_code

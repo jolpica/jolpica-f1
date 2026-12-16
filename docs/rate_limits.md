@@ -6,6 +6,8 @@ When using the API you may receive a `HTTP 429 Too Many Requests` error telling 
 
 When a response includes a `Retry-After` header, wait at least that many seconds before retrying.
 
+Requests sent from [Cloudflare Workers](https://developers.cloudflare.com/workers/) all reach the API from the same address, so these are limited per Worker zone (the [`CF-Worker`](https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-worker) header) instead of per IP.
+
 ## Current Limits
 ### Unauthenticated Access
 Access to the API without any additional authentication are subject to these limits.

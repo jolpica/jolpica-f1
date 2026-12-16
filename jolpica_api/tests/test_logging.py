@@ -165,3 +165,21 @@ def test_metadata_filter_keeps_non_numeric_value_as_string(key: str, attribute: 
 
 def test_logger_provider_resource_includes_application_version() -> None:
     assert logger_provider.resource.attributes[SERVICE_VERSION] == settings.VERSION
+
+
+def test_get_attributes_adds_cf_worker_for_django_request() -> None:
+    request = RequestFactory().get("/missing", headers={"CF-Worker": "example.com"})
+    record = _make_django_request_record(status_code=429, request=request)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert attributes["request.cf_worker"] == "example.com"
+
+
+def test_get_attributes_omits_cf_worker_when_absent() -> None:
+    request = RequestFactory().get("/missing")
+    record = _make_django_request_record(status_code=429, request=request)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert "request.cf_worker" not in attributes

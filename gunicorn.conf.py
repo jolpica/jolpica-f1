@@ -35,6 +35,7 @@ access_log_format = (
     "||STATUS:%(s)s||"
     "||REFERER:%({referer}i)s||"
     "||ORIGIN:%({origin}i)s||"
+    "||CF_WORKER:%({cf-worker}i)s||"
 )
 
 logconfig_dict = LOG_CONFIG
