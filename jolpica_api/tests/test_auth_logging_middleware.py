@@ -282,3 +282,20 @@ def test_authentication_classes_are_the_recording_subclasses():
     assert ErgastModelViewSet.authentication_classes == [TokenAuthentication]
     assert LoginView.authentication_classes == [BasicAuthentication]
     assert issubclass(BasicAuthentication, DRFBasicAuthentication)
+
+
+def test_openapi_schema_keeps_the_knox_security_scheme():
+    from drf_spectacular.generators import SchemaGenerator
+
+    schema = SchemaGenerator().get_schema(request=None, public=True)
+    assert "knoxApiToken" in schema["components"]["securitySchemes"]
+    security = [op["security"] for path in schema["paths"].values() for op in path.values() if "security" in op]
+    assert {"knoxApiToken": []} in [entry for ops in security for entry in ops]
+
+
+@pytest.mark.parametrize("url", ["/auth/logout/", "/auth/logoutall/"])
+def test_token_logout_is_logged(client: Client, user: User, token: str, url: str):
+    response = client.post(url, HTTP_AUTHORIZATION=f"Token {token}")
+
+    assert response.status_code == 204
+    assert_logged(response, user, "token")

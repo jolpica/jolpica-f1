@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import knox.auth
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.http import HttpRequest
+from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
 from knox.models import AuthToken
 from rest_framework import authentication
 from rest_framework.request import Request
@@ -48,3 +49,9 @@ class BasicAuthentication(authentication.BasicAuthentication):
         if result is not None:
             record_authentication(request, result[0], "basic")
         return result
+
+
+class TokenAuthenticationScheme(KnoxTokenScheme):
+    """Keep the knox security scheme in the OpenAPI schema; drf-spectacular matches the knox class exactly."""
+
+    target_class = "jolpica_api.authentication.authentication.TokenAuthentication"
