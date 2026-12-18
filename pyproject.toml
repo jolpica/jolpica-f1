@@ -31,7 +31,7 @@
 [dependency-groups]
     dev = [
         "django-dbml~=1.2",
-        "django-debug-toolbar~=8.0",
+        "django-debug-toolbar>=8.0,<10.0",
         "django-types~=0.24",
         "pytest-django~=4.8",
         "ruff~=0.5",
