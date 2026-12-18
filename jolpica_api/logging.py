@@ -20,10 +20,8 @@ exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
 INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
-# Keys emitted under their OpenTelemetry attribute names instead of ``request.<key>``.
-# user.id is from the semantic conventions (a string); user.authentication.method is our own.
 ATTRIBUTE_NAMES = {"USER_ID": "user.id", "AUTH_METHOD": "user.authentication.method"}
-# Keys left out when the value is gunicorn's "-" placeholder, rather than logged as a fake value.
+# Keys left out when the value is gunicorn's "-" placeholder.
 OMIT_IF_ABSENT_KEYS = frozenset({"USER_ID", "AUTH_METHOD"})
 
 

@@ -17,10 +17,8 @@ from rest_framework.exceptions import APIException
 from rest_framework.request import Request
 
 USER_ID_HEADER = "X-Jolpica-User-Id"
-AUTH_METHOD_HEADER = "X-Jolpica-Auth-Method"
+AUTH_METHOD_HEADER = "X-Jolpica-User-Auth-Method"
 
-# Checked in order with isinstance, so list subclasses before their bases.
-# Add a "bearer" entry when a Bearer token authenticator exists.
 AUTH_METHODS: tuple[tuple[type[BaseAuthentication], str], ...] = (
     (knox.auth.TokenAuthentication, "token"),
     (BasicAuthentication, "basic"),
@@ -63,12 +61,13 @@ def auth_logging_middleware(get_response: Callable[[HttpRequest], HttpResponseBa
     def process_request(request: HttpRequest) -> HttpResponseBase:
         response = get_response(request)
 
-        # Never pass on values from a view or a cached response.
+        # This middleware hasn't set them yet, so any values present came from a cached page.
         del response[USER_ID_HEADER]
         del response[AUTH_METHOD_HEADER]
 
-        # DRF Responses keep their Request here; responses served from cache_page do not, as the
-        # view (and so authentication) never ran. Anonymous requests get neither header.
+        # Log only who authenticated on this request. A DRF response carries the DRF request that ran
+        # authentication, so read the result from it instead of authenticating again. Other responses
+        # (non-DRF pages, cache_page hits that skipped the view) fall back to the Django session user.
         renderer_context = getattr(response, "renderer_context", None)
         drf_request = renderer_context.get("request") if isinstance(renderer_context, dict) else None
         if isinstance(drf_request, Request):
