@@ -16,7 +16,7 @@ class Lap(ApiIDMixin, models.Model):
 
     id = models.BigAutoField(primary_key=True)
     session_entry = models.ForeignKey("SessionEntry", on_delete=models.CASCADE, related_name="laps")
-    pit_stop: "PitStop | None"
+    pit_stop: PitStop | None
 
     api_id = models.CharField(max_length=64, unique=True, db_index=True)
     number = models.PositiveSmallIntegerField(null=True, blank=True)

@@ -57,7 +57,7 @@ class PointSystem(ApiIDMixin, models.Model):
     ID_PREFIX = "pointsystem"
 
     id = models.BigAutoField(primary_key=True)
-    sessions: models.QuerySet["Session"]
+    sessions: models.QuerySet[Session]
 
     api_id = models.CharField(max_length=64, unique=True, db_index=True)
     reference = models.CharField(max_length=32, unique=True, null=True, blank=True)
@@ -135,7 +135,7 @@ class ChampionshipSystem(ApiIDMixin, models.Model):
     ID_PREFIX = "championshipsystem"
 
     id = models.BigAutoField(primary_key=True)
-    seasons: models.QuerySet["Season"]
+    seasons: models.QuerySet[Season]
 
     api_id = models.CharField(max_length=64, unique=True, db_index=True)
     reference = models.CharField(max_length=32, unique=True, null=True, blank=True)

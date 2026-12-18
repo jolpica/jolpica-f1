@@ -759,7 +759,6 @@ enum formula_one.time_zone_session_timezone {
   "W-SU" [note: '''W-SU''']
   "WET" [note: '''WET''']
   "Zulu" [note: '''Zulu''']
-  "localtime" [note: '''localtime''']
 }
 
 Table formula_one.BaseTeam {
