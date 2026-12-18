@@ -17,7 +17,6 @@ from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
 from jolpica_api.authentication.middleware import (
-    ANONYMOUS,
     AUTH_METHOD_HEADER,
     USER_ID_HEADER,
     auth_logging_middleware,
@@ -44,10 +43,10 @@ def user(db) -> User:
     return User.objects.create_user(username="someone", password="secret-password")
 
 
-def test_anonymous_request_is_marked_anonymous():
+def test_anonymous_request_has_no_auth_headers():
     response = call(APIRequestFactory().get("/"))
 
-    assert response[AUTH_METHOD_HEADER] == ANONYMOUS
+    assert AUTH_METHOD_HEADER not in response
     assert USER_ID_HEADER not in response
 
 
@@ -72,11 +71,11 @@ def test_basic_auth_request_logs_user_id(user):
     assert response[USER_ID_HEADER] == str(user.pk)
 
 
-def test_invalid_token_is_marked_anonymous(db):
+def test_invalid_token_has_no_auth_headers(db):
     response = call(APIRequestFactory().get("/", HTTP_AUTHORIZATION="Token jolpnot-a-real-token"))
 
     assert response.status_code == 401
-    assert response[AUTH_METHOD_HEADER] == ANONYMOUS
+    assert AUTH_METHOD_HEADER not in response
     assert USER_ID_HEADER not in response
 
 

@@ -195,13 +195,14 @@ def test_metadata_filter_emits_user_attributes_with_otel_names() -> None:
     assert _request_attrs(record) == {}
 
 
-def test_metadata_filter_omits_user_id_when_absent() -> None:
+def test_metadata_filter_omits_user_attributes_when_absent() -> None:
     filter_ = GunicornMetadataFilter()
-    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:-||||AUTH_METHOD:anonymous||")
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:-||||AUTH_METHOD:-||||PATH:/||")
 
     assert filter_.filter(record) is True
     assert "user.id" not in vars(record)
-    assert vars(record)["user.authentication.method"] == "anonymous"
+    assert "user.authentication.method" not in vars(record)
+    assert _request_attrs(record) == {"request.path": "/"}
 
 
 def test_get_attributes_emits_user_attributes() -> None:

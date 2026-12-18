@@ -19,10 +19,6 @@ from rest_framework.request import Request
 USER_ID_HEADER = "X-Jolpica-User-Id"
 AUTH_METHOD_HEADER = "X-Jolpica-Auth-Method"
 
-# DRF authentication ran and nobody was authenticated. Without a header, gunicorn logs "-", meaning
-# authentication never ran (e.g. a cache_page hit, which skips the view and its throttles).
-ANONYMOUS = "anonymous"
-
 # Checked in order with isinstance, so list subclasses before their bases.
 # Add a "bearer" entry when a Bearer token authenticator exists.
 AUTH_METHODS: tuple[tuple[type[BaseAuthentication], str], ...] = (
@@ -39,25 +35,25 @@ def auth_method_name(authenticator: BaseAuthentication) -> str:
     return type(authenticator).__name__
 
 
-def _drf_authentication(drf_request: Request) -> tuple[int | None, str | None]:
+def _drf_authentication(drf_request: Request) -> tuple[int, str] | None:
     try:
         # Already resolved by APIView.initial() unless the view failed before authenticating.
         authenticator = drf_request.successful_authenticator
     except APIException:
-        return None, None
+        return None
     if authenticator is None:
-        return None, ANONYMOUS
+        return None
     return drf_request.user.pk, auth_method_name(authenticator)
 
 
-def _session_authentication(request: HttpRequest) -> tuple[int | None, str | None]:
+def _session_authentication(request: HttpRequest) -> tuple[int, str] | None:
     # Reading request.user loads the session, which makes SessionMiddleware add "Vary: Cookie",
     # so only look when a session cookie was sent.
     if settings.SESSION_COOKIE_NAME not in request.COOKIES:
-        return None, None
+        return None
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
-        return None, None
+        return None
     return user.pk, "session"
 
 
@@ -71,17 +67,18 @@ def auth_logging_middleware(get_response: Callable[[HttpRequest], HttpResponseBa
         del response[USER_ID_HEADER]
         del response[AUTH_METHOD_HEADER]
 
-        # DRF Responses keep their Request here; responses served from cache_page do not.
+        # DRF Responses keep their Request here; responses served from cache_page do not, as the
+        # view (and so authentication) never ran. Anonymous requests get neither header.
         renderer_context = getattr(response, "renderer_context", None)
         drf_request = renderer_context.get("request") if isinstance(renderer_context, dict) else None
         if isinstance(drf_request, Request):
-            user_id, auth_method = _drf_authentication(drf_request)
+            authenticated = _drf_authentication(drf_request)
         else:
-            user_id, auth_method = _session_authentication(request)
+            authenticated = _session_authentication(request)
 
-        if user_id is not None:
+        if authenticated is not None:
+            user_id, auth_method = authenticated
             response[USER_ID_HEADER] = str(user_id)
-        if auth_method is not None:
             response[AUTH_METHOD_HEADER] = auth_method
         return response
 

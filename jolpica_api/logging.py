@@ -24,7 +24,7 @@ INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
 # user.id is from the semantic conventions (a string); user.authentication.method is our own.
 ATTRIBUTE_NAMES = {"USER_ID": "user.id", "AUTH_METHOD": "user.authentication.method"}
 # Keys left out when the value is gunicorn's "-" placeholder, rather than logged as a fake value.
-OMIT_IF_ABSENT_KEYS = frozenset({"USER_ID"})
+OMIT_IF_ABSENT_KEYS = frozenset({"USER_ID", "AUTH_METHOD"})
 
 
 class GunicornMetadataFilter(logging.Filter):
