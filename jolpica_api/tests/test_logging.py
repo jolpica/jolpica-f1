@@ -185,17 +185,31 @@ def test_get_attributes_omits_cf_worker_when_absent() -> None:
     assert "request.cf_worker" not in attributes
 
 
-def test_metadata_filter_extracts_user_id_and_auth_method() -> None:
+def test_metadata_filter_emits_user_attributes_with_otel_names() -> None:
     filter_ = GunicornMetadataFilter()
     record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
 
     assert filter_.filter(record) is True
-    assert _request_attrs(record) == {"request.user_id": 42, "request.auth_method": "token"}
+    assert vars(record)["user.id"] == "42"
+    assert vars(record)["user.authentication.method"] == "token"
+    assert _request_attrs(record) == {}
 
 
-def test_metadata_filter_keeps_missing_user_id_as_dash() -> None:
+def test_metadata_filter_omits_user_id_when_absent() -> None:
     filter_ = GunicornMetadataFilter()
     record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:-||||AUTH_METHOD:anonymous||")
 
     assert filter_.filter(record) is True
-    assert _request_attrs(record) == {"request.user_id": "-", "request.auth_method": "anonymous"}
+    assert "user.id" not in vars(record)
+    assert vars(record)["user.authentication.method"] == "anonymous"
+
+
+def test_get_attributes_emits_user_attributes() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
+    filter_.filter(record)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert attributes["user.id"] == "42"
+    assert attributes["user.authentication.method"] == "token"
