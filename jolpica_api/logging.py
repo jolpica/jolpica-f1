@@ -56,11 +56,7 @@ class GunicornMetadataFilter(logging.Filter):
 
 
 class TraceContextFormatter(logging.Formatter):
-    """Append the current trace/span id to the message, when there is one.
-
-    Computed at format time rather than set on the record, so the ids are not also
-    exported as duplicate attributes by the OTLP handler (which reads them itself).
-    """
+    # Not set on the record, or the OTLP handler would export the ids again as attributes.
 
     def formatMessage(self, record: logging.LogRecord) -> str:  # noqa: N802
         message = super().formatMessage(record)

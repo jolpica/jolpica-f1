@@ -1,10 +1,4 @@
-"""Per-request trace context, so all logs from one request share a trace and span id.
-
-No spans are exported: the tracer provider has no span processors, so spans exist only
-to give log records (via the OTel LoggingHandler, which reads the current context) a
-trace_id/span_id. The trace id is continued from the reverse proxy's ``traceparent``
-header when present, so proxy and API logs for the same request share a trace id.
-"""
+"""Per-request spans that give logs shared trace/span ids. Nothing is exported (no span processors)."""
 
 from __future__ import annotations
 
@@ -26,7 +20,6 @@ class RequestSpan:
 
 
 def start_request_span(headers: Iterable[tuple[str, str]]) -> RequestSpan:
-    """Start a span for a request and make it current until ``end_request_span``."""
     carrier = {name.lower(): value for name, value in headers}
     span = _tracer.start_span("request", context=_propagator.extract(carrier), kind=trace.SpanKind.SERVER)
     token = context.attach(trace.set_span_in_context(span))

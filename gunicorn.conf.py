@@ -49,8 +49,7 @@ logconfig_dict = LOG_CONFIG
 REQUEST_SPAN_ATTR = "jolpica_request_span"
 
 
-# Make a span current for the whole request (including the access log line, which is
-# written after the WSGI app returns) so every log record carries the same trace/span id.
+# Hooks, not middleware, so the span also covers the access log written after the app returns.
 def pre_request(worker: Worker, req: Request) -> None:
     setattr(req, REQUEST_SPAN_ATTR, start_request_span(req.headers))
 
