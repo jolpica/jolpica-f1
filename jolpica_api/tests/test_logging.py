@@ -165,3 +165,52 @@ def test_metadata_filter_keeps_non_numeric_value_as_string(key: str, attribute: 
 
 def test_logger_provider_resource_includes_application_version() -> None:
     assert logger_provider.resource.attributes[SERVICE_VERSION] == settings.VERSION
+
+
+def test_get_attributes_adds_cf_worker_for_django_request() -> None:
+    request = RequestFactory().get("/missing", headers={"CF-Worker": "example.com"})
+    record = _make_django_request_record(status_code=429, request=request)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert attributes["request.cf_worker"] == "example.com"
+
+
+def test_get_attributes_omits_cf_worker_when_absent() -> None:
+    request = RequestFactory().get("/missing")
+    record = _make_django_request_record(status_code=429, request=request)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert "request.cf_worker" not in attributes
+
+
+def test_metadata_filter_emits_user_attributes_with_otel_names() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
+
+    assert filter_.filter(record) is True
+    assert vars(record)["user.id"] == "42"
+    assert vars(record)["user.authentication.method"] == "token"
+    assert _request_attrs(record) == {}
+
+
+def test_metadata_filter_omits_user_attributes_when_absent() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:-||||AUTH_METHOD:-||||PATH:/||")
+
+    assert filter_.filter(record) is True
+    assert "user.id" not in vars(record)
+    assert "user.authentication.method" not in vars(record)
+    assert _request_attrs(record) == {"request.path": "/"}
+
+
+def test_get_attributes_emits_user_attributes() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
+    filter_.filter(record)
+
+    attributes = CustomLoggingHandler._get_attributes(record)
+
+    assert attributes["user.id"] == "42"
+    assert attributes["user.authentication.method"] == "token"

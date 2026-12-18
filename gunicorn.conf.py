@@ -41,6 +41,9 @@ access_log_format = (
     "||STATUS:%(s)s||"
     "||REFERER:%({referer}i)s||"
     "||ORIGIN:%({origin}i)s||"
+    "||CF_WORKER:%({cf-worker}i)s||"
+    "||USER_ID:%({x-jolpica-user-id}o)s||"
+    "||AUTH_METHOD:%({x-jolpica-user-auth-method}o)s||"
 )
 
 logconfig_dict = LOG_CONFIG
