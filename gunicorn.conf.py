@@ -36,6 +36,9 @@ access_log_format = (
     "||REFERER:%({referer}i)s||"
     "||ORIGIN:%({origin}i)s||"
     "||CF_WORKER:%({cf-worker}i)s||"
+    # Set by jolpica_api.authentication.middleware; the proxy strips them from responses.
+    "||USER_ID:%({x-jolpica-user-id}o)s||"
+    "||AUTH_METHOD:%({x-jolpica-auth-method}o)s||"
 )
 
 logconfig_dict = LOG_CONFIG

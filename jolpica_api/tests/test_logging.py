@@ -183,3 +183,19 @@ def test_get_attributes_omits_cf_worker_when_absent() -> None:
     attributes = CustomLoggingHandler._get_attributes(record)
 
     assert "request.cf_worker" not in attributes
+
+
+def test_metadata_filter_extracts_user_id_and_auth_method() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
+
+    assert filter_.filter(record) is True
+    assert _request_attrs(record) == {"request.user_id": 42, "request.auth_method": "token"}
+
+
+def test_metadata_filter_keeps_missing_user_id_as_dash() -> None:
+    filter_ = GunicornMetadataFilter()
+    record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:-||||AUTH_METHOD:anonymous||")
+
+    assert filter_.filter(record) is True
+    assert _request_attrs(record) == {"request.user_id": "-", "request.auth_method": "anonymous"}

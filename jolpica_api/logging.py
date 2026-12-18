@@ -19,7 +19,7 @@ logger_provider = LoggerProvider(resource=Resource.create({SERVICE_VERSION: VERS
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
-INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
+INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION", "USER_ID"})
 
 
 class GunicornMetadataFilter(logging.Filter):
