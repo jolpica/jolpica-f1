@@ -20,13 +20,17 @@ exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
 INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
+ATTRIBUTE_NAMES = {"USER_ID": "user.id", "AUTH_METHOD": "user.authentication.method"}
+# Keys left out when the value is gunicorn's "-" placeholder.
+OMIT_IF_ABSENT_KEYS = frozenset({"USER_ID", "AUTH_METHOD"})
 
 
 class GunicornMetadataFilter(logging.Filter):
     """Extract metadata from gunicorn logs using delimiters.
 
     Expected format: <log message> ||KEY1:value1||KEY2:value2||
-    Each pair is set on the record as a ``request.<key>`` attribute, which
+    Each pair is set on the record as a ``request.<key>`` attribute (or the name in
+    ``ATTRIBUTE_NAMES``), which
     LoggingHandler emits directly as an OTel attribute, and removed from the
     message for clean output.
     """
@@ -46,7 +50,10 @@ class GunicornMetadataFilter(logging.Filter):
         match = self.METADATA_PATTERN.search(message)
         if match:
             for key, value in self.PAIR_PATTERN.findall(match.group()):
-                setattr(record, f"request.{key.lower()}", self._convert_value(key, value))
+                if key in OMIT_IF_ABSENT_KEYS and value == "-":
+                    continue
+                name = ATTRIBUTE_NAMES.get(key, f"request.{key.lower()}")
+                setattr(record, name, self._convert_value(key, value))
             # record.msg now holds the already-formatted line; clear args so a later
             # getMessage() does not attempt %-formatting against stale args.
             record.msg = message[: match.start()]
