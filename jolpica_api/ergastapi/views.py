@@ -63,8 +63,7 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
     @property
     def default_response_headers(self) -> dict[str, str]:
         headers = super().default_response_headers
-        # A ".json" suffix already selects the JSON renderer, so the Accept header can't change the response.
-        # Dropping Vary: Accept stops each client's Accept string getting its own cache entry.
+        # Only drops DRF's Vary: Accept; middleware (e.g. CORS, sessions) adds other Vary values later.
         if self.kwargs.get("format"):
             headers.pop("Vary", None)
         return headers
