@@ -214,3 +214,11 @@ def test_get_attributes_emits_user_attributes() -> None:
 
     assert attributes["user.id"] == "42"
     assert attributes["user.authentication.method"] == "token"
+
+
+def test_metadata_filter_maps_accept_and_vary() -> None:
+    record = _make_record("'GET / HTTP/1.1' 200 ||ACCEPT:application/json||||VARY:Accept, Origin||")
+
+    assert GunicornMetadataFilter().filter(record) is True
+    assert vars(record)["request.accept"] == "application/json"
+    assert vars(record)["response.vary"] == "Accept, Origin"
