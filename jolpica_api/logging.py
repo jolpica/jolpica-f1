@@ -20,7 +20,11 @@ exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
 INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
-ATTRIBUTE_NAMES = {"USER_ID": "user.id", "AUTH_METHOD": "user.authentication.method"}
+ATTRIBUTE_NAMES = {
+    "USER_ID": "user.id",
+    "AUTH_METHOD": "user.authentication.method",
+    "VARY": "response.vary",
+}
 # Keys left out when the value is gunicorn's "-" placeholder.
 OMIT_IF_ABSENT_KEYS = frozenset({"USER_ID", "AUTH_METHOD"})
 
