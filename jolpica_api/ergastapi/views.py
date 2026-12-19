@@ -60,6 +60,15 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = pagination.ErgastAPIPagination
     lookup_field: str | None = None
 
+    @property
+    def default_response_headers(self) -> dict[str, str]:
+        headers = super().default_response_headers
+        # A ".json" suffix already selects the JSON renderer, so the Accept header can't change the response.
+        # Dropping Vary: Accept stops each client's Accept string getting its own cache entry.
+        if self.kwargs.get("format"):
+            headers.pop("Vary", None)
+        return headers
+
     query_session_entries = None
     query_team = None
     query_driver = None
