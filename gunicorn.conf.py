@@ -3,7 +3,13 @@
 https://docs.gunicorn.org/en/latest/settings.html
 """
 
+from typing import Any
+
+from gunicorn.http.message import Request
+from gunicorn.workers.base import Worker
+
 from jolpica_api.logging import LOG_CONFIG
+from jolpica_api.tracing import end_request_span, start_request_span
 
 wsgi_app = "jolpica_api.wsgi:application"
 
@@ -41,3 +47,17 @@ access_log_format = (
 )
 
 logconfig_dict = LOG_CONFIG
+
+
+REQUEST_SPAN_ATTR = "jolpica_request_span"
+
+
+# Hooks, not middleware, so the span also covers the access log written after the app returns.
+def pre_request(worker: Worker, req: Request) -> None:
+    setattr(req, REQUEST_SPAN_ATTR, start_request_span(req.headers))
+
+
+def post_request(worker: Worker, req: Request, environ: dict[str, Any], resp: Any) -> None:
+    request_span = getattr(req, REQUEST_SPAN_ATTR, None)
+    if request_span is not None:
+        end_request_span(request_span)
