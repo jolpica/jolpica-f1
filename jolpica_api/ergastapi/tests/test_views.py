@@ -333,3 +333,17 @@ def test_qualifying_status_filter_excludes_drivers_without_qualifying_position(c
     assert str(unclassified_entry.car_number) not in returned_numbers
     assert len(qualifying_results) == finished_entries.count() - 1
     assert all(result["position"] is not None for result in qualifying_results)
+
+
+@pytest.mark.django_db
+def test_json_suffix_response_does_not_vary_on_accept(client: APIClient):
+    response = client.get("/ergast/f1/seasons.json", headers={"Accept": "application/json"})
+    assert response.status_code == 200
+    assert "Accept" not in response.get("Vary", "")
+
+
+@pytest.mark.django_db
+def test_no_suffix_response_varies_on_accept(client: APIClient):
+    response = client.get("/ergast/f1/seasons/", headers={"Accept": "application/json"})
+    assert response.status_code == 200
+    assert "Accept" in response.get("Vary", "")
