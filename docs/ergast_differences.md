@@ -15,6 +15,7 @@ These issues are intentional and there are no plans to resolve them.
 - `positionText` no longer has `N` as a possible value, `R` is used instead.
 - `Time.time` will always contain 3 digits after decimal points (using trailing zeros).
 - `status` see Status heading below for details on changed possible values.
+- `grid` is always a numeric string from `1` onwards; the Ergast `0` value for pit lane starters is not used. Pit lane starters are numbered after the drivers starting from the grid, in the order they were listed. The Ergast response has no pit lane field, so use the `is_pit_lane_start` field of the [f1/alpha results and session entries endpoints](./endpoints/results.md#pit-lane-starts) to tell them apart.
 
 #### Standings
 - `jolpica-f1` requires a year to be specified.

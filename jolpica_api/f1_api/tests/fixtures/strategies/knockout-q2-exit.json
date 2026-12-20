@@ -30,6 +30,7 @@
   "points": null,
   "laps": null,
   "car_number": 77,
+  "is_pit_lane_start": false,
   "driver_of_the_day_percentage": null,
   "driver_of_the_day_winner": null,
   "components": {

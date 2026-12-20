@@ -260,6 +260,9 @@ class SessionEntryObject(F1ObjectSchema):
     points: NonNegativeFloat | None = None
     is_eligible_for_points: bool | None = None
     grid: PositiveInt | None = None
+    is_pit_lane_start: bool | None = Field(
+        None, description="True if the entry started from the pit lane; grid remains the ordinal among all starters"
+    )
     time: Annotated[timedelta | None, BeforeValidator(mutate_timedelta_from_dict)] = None
     fastest_lap_rank: PositiveInt | None = None
     laps_completed: NonNegativeInt | None = None

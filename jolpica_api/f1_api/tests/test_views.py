@@ -219,3 +219,19 @@ def test_circuits_filter_combined(api_client: APIClient, sample_season_data: f1.
         assert f1.Circuit.objects.filter(
             api_id=circuit_data["id"], rounds__season__year=sample_season_data.year
         ).exists()
+
+
+@pytest.mark.django_db
+def test_session_entry_exposes_is_pit_lane_start(api_client: APIClient) -> None:
+    entry = f1.SessionEntry.objects.filter(session__type="R", grid__isnull=False).first()
+    assert entry is not None
+    entry.grid = 20
+    entry.is_pit_lane_start = True
+    entry.save()
+
+    response = api_client.get(reverse("core-session-entries-detail", kwargs={"api_id": entry.api_id}))
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["grid"] == 20
+    assert data["is_pit_lane_start"] is True

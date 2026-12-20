@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl
 
 from . import shared
 from .metadata import DetailResponse
@@ -24,6 +24,9 @@ class ResultItem(BaseModel):
     points: float | None
     laps: int | None
     car_number: int | None = None
+    is_pit_lane_start: bool | None = Field(
+        None, description="True if the driver started the race from the pit lane. The GRID component is the ordinal"
+    )
     driver_of_the_day_percentage: float | None = None
     driver_of_the_day_winner: bool | None = None
     components: dict[str, ResultComponent]
