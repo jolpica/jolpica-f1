@@ -1,13 +1,28 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 
 import pytest
 from django.conf import settings
 from django.test import RequestFactory
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
 from opentelemetry.sdk.resources import SERVICE_VERSION
 
 from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter, logger_provider
+
+
+def _attributes(record: logging.LogRecord) -> Mapping[str, object]:
+    """Emit the record through CustomLoggingHandler and return the exported OTel attributes."""
+    exporter = InMemoryLogRecordExporter()
+    provider = LoggerProvider()
+    provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
+    handler = CustomLoggingHandler(logger_provider=provider)
+    if handler.filter(record):
+        handler.emit(record)
+    (log,) = exporter.get_finished_logs()
+    return log.log_record.attributes or {}
 
 
 def _make_record(message: str) -> logging.LogRecord:
@@ -83,14 +98,14 @@ def test_metadata_filter_leaves_plain_message_unchanged() -> None:
     assert _request_attrs(record) == {}
 
 
-def test_get_attributes_emits_request_keys() -> None:
+def test_emitted_attributes_emits_request_keys() -> None:
     filter_ = GunicornMetadataFilter()
     record = _make_record(
         "82.1.59.6 - 1 'GET / HTTP/1.1' 200 16 - 'Mozilla/5.0' ||HOST:prod.jolpi.ca||||PATH:/||||QUERY_STRING:||"
     )
     filter_.filter(record)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert attributes["request.host"] == "prod.jolpi.ca"
     assert attributes["request.path"] == "/"
@@ -112,11 +127,11 @@ def _make_django_request_record(**extra: object) -> logging.LogRecord:
     return record
 
 
-def test_get_attributes_adds_int_request_status_for_django_request() -> None:
+def test_emitted_attributes_adds_int_request_status_for_django_request() -> None:
     request = RequestFactory().get("/missing")
     record = _make_django_request_record(status_code=404, request=request)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert attributes["request.status"] == 404
     assert isinstance(attributes["request.status"], int)
@@ -125,20 +140,20 @@ def test_get_attributes_adds_int_request_status_for_django_request() -> None:
     assert "request" not in attributes
 
 
-def test_get_attributes_adds_request_status_without_request() -> None:
+def test_emitted_attributes_adds_request_status_without_request() -> None:
     record = _make_django_request_record(status_code=500)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert attributes["request.status"] == 500
     assert isinstance(attributes["request.status"], int)
     assert attributes["status_code"] == 500
 
 
-def test_get_attributes_omits_request_status_without_status_code() -> None:
+def test_emitted_attributes_omits_request_status_without_status_code() -> None:
     record = _make_django_request_record()
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert "request.status" not in attributes
     assert "status_code" not in attributes
@@ -167,20 +182,20 @@ def test_logger_provider_resource_includes_application_version() -> None:
     assert logger_provider.resource.attributes[SERVICE_VERSION] == settings.VERSION
 
 
-def test_get_attributes_adds_cf_worker_for_django_request() -> None:
+def test_emitted_attributes_adds_cf_worker_for_django_request() -> None:
     request = RequestFactory().get("/missing", headers={"CF-Worker": "example.com"})
     record = _make_django_request_record(status_code=429, request=request)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert attributes["request.cf_worker"] == "example.com"
 
 
-def test_get_attributes_omits_cf_worker_when_absent() -> None:
+def test_emitted_attributes_omits_cf_worker_when_absent() -> None:
     request = RequestFactory().get("/missing")
     record = _make_django_request_record(status_code=429, request=request)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert "request.cf_worker" not in attributes
 
@@ -205,12 +220,12 @@ def test_metadata_filter_omits_user_attributes_when_absent() -> None:
     assert _request_attrs(record) == {"request.path": "/"}
 
 
-def test_get_attributes_emits_user_attributes() -> None:
+def test_emitted_attributes_emits_user_attributes() -> None:
     filter_ = GunicornMetadataFilter()
     record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
     filter_.filter(record)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes = _attributes(record)
 
     assert attributes["user.id"] == "42"
     assert attributes["user.authentication.method"] == "token"
