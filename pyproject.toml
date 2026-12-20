@@ -32,8 +32,8 @@
 [dependency-groups]
     dev = [
         "django-dbml~=1.2",
-        "django-debug-toolbar~=8.0",
-        "django-types~=0.24",
+        "django-debug-toolbar>=8.0,<10.0",
+        "django-types>=0.24,<0.25",  # 0.25 introduces ty errors in models/admin
         "pytest-django~=4.8",
         "ruff~=0.5",
         "ty~=1.0",
