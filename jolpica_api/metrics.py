@@ -5,6 +5,8 @@ from opentelemetry.metrics import Counter, Histogram
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 
+from jolpica_api.logging import RESOURCE
+
 # Global variables for lazy initialization
 _meter_provider: MeterProvider | None = None
 _request_counter: Counter | None = None
@@ -29,7 +31,7 @@ def _initialize_metrics() -> None:
     reader = PeriodicExportingMetricReader(exporter, export_interval_millis=60000)
 
     # Create meter provider
-    _meter_provider = MeterProvider(metric_readers=[reader])
+    _meter_provider = MeterProvider(metric_readers=[reader], resource=RESOURCE)
 
     # Get meter for creating instruments
     meter = _meter_provider.get_meter("jolpica.api")

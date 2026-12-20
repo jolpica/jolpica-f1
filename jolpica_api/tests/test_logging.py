@@ -8,7 +8,7 @@ from django.conf import settings
 from django.test import RequestFactory
 from opentelemetry.sdk.logs import LoggerProvider
 from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
-from opentelemetry.sdk.resources import SERVICE_VERSION
+from opentelemetry.sdk.resources import DEPLOYMENT_ENVIRONMENT, SERVICE_VERSION
 
 from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter, logger_provider
 
@@ -180,6 +180,35 @@ def test_metadata_filter_keeps_non_numeric_value_as_string(key: str, attribute: 
 
 def test_logger_provider_resource_includes_application_version() -> None:
     assert logger_provider.resource.attributes[SERVICE_VERSION] == settings.VERSION
+
+
+def test_logger_provider_resource_includes_deployment_environment() -> None:
+    assert logger_provider.resource.attributes[DEPLOYMENT_ENVIRONMENT] == settings.DEPLOYMENT_ENV
+
+
+def test_metadata_filter_extracts_cf_ray() -> None:
+    record = _make_record("'GET / HTTP/1.1' 200 ||CF_RAY:8f1a2b3c4d5e6f70-LHR||")
+
+    assert GunicornMetadataFilter().filter(record) is True
+    assert _request_attrs(record) == {"request.cf_ray": "8f1a2b3c4d5e6f70-LHR"}
+
+
+def test_emitted_attributes_adds_cf_ray_for_django_request() -> None:
+    request = RequestFactory().get("/missing", headers={"CF-Ray": "8f1a2b3c4d5e6f70-LHR"})
+    record = _make_django_request_record(status_code=404, request=request)
+
+    attributes = _attributes(record)
+
+    assert attributes["request.cf_ray"] == "8f1a2b3c4d5e6f70-LHR"
+
+
+def test_emitted_attributes_omits_cf_ray_when_absent() -> None:
+    request = RequestFactory().get("/missing")
+    record = _make_django_request_record(status_code=404, request=request)
+
+    attributes = _attributes(record)
+
+    assert "request.cf_ray" not in attributes
 
 
 def test_emitted_attributes_adds_cf_worker_for_django_request() -> None:

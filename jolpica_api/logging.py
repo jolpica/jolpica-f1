@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import logging.config
+import os
 import re
 
 from django.core.exceptions import SuspiciousOperation
@@ -10,13 +11,21 @@ from opentelemetry.exporter.otlp.proto.grpc.log_exporter import OTLPLogExporter
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
 from opentelemetry.sdk.logs import LoggerProvider
 from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
-from opentelemetry.sdk.resources import SERVICE_VERSION, Resource
+from opentelemetry.sdk.resources import DEPLOYMENT_ENVIRONMENT, SERVICE_VERSION, Resource
 
 from jolpica_api.version import VERSION
 
+# Same attributes as the Caddy access logs (see otel/config.yaml in jolpica-f1-deploy).
+RESOURCE = Resource.create(
+    {
+        SERVICE_VERSION: VERSION,
+        # Read directly, as settings imports this module. Default matches settings.DEPLOYMENT_ENV.
+        DEPLOYMENT_ENVIRONMENT: os.environ.get("DEPLOYMENT_ENV", "LOCAL"),
+    }
+)
+logger_provider = LoggerProvider(resource=RESOURCE)
 # Authenticates with the OTEL_EXPORTER_OTLP_HEADERS environment variable
 # With a value of "api-key=<LICENSE KEY>"
-logger_provider = LoggerProvider(resource=Resource.create({SERVICE_VERSION: VERSION}))
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
@@ -94,6 +103,8 @@ class CustomLoggingHandler(LoggingHandler):
             setattr(record, "request.ip", request.META.get("X-Forwarded-For", request.META.get("REMOTE_ADDR", "")))
             if cf_worker := request.headers.get("CF-Worker"):
                 setattr(record, "request.cf_worker", cf_worker)
+            if cf_ray := request.headers.get("CF-Ray"):
+                setattr(record, "request.cf_ray", cf_ray)
         status_code = getattr(record, "status_code", None)
         if isinstance(status_code, int):
             setattr(record, "request.status", status_code)
