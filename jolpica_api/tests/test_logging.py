@@ -10,6 +10,10 @@ from opentelemetry.sdk.resources import SERVICE_VERSION
 from jolpica_api.logging import CustomLoggingHandler, GunicornMetadataFilter, logger_provider
 
 
+def _handler() -> CustomLoggingHandler:
+    return CustomLoggingHandler(logger_provider=logger_provider)
+
+
 def _make_record(message: str) -> logging.LogRecord:
     return logging.LogRecord(
         name="gunicorn.access",
@@ -90,7 +94,7 @@ def test_get_attributes_emits_request_keys() -> None:
     )
     filter_.filter(record)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert attributes["request.host"] == "prod.jolpi.ca"
     assert attributes["request.path"] == "/"
@@ -116,7 +120,7 @@ def test_get_attributes_adds_int_request_status_for_django_request() -> None:
     request = RequestFactory().get("/missing")
     record = _make_django_request_record(status_code=404, request=request)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert attributes["request.status"] == 404
     assert isinstance(attributes["request.status"], int)
@@ -128,7 +132,7 @@ def test_get_attributes_adds_int_request_status_for_django_request() -> None:
 def test_get_attributes_adds_request_status_without_request() -> None:
     record = _make_django_request_record(status_code=500)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert attributes["request.status"] == 500
     assert isinstance(attributes["request.status"], int)
@@ -138,7 +142,7 @@ def test_get_attributes_adds_request_status_without_request() -> None:
 def test_get_attributes_omits_request_status_without_status_code() -> None:
     record = _make_django_request_record()
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert "request.status" not in attributes
     assert "status_code" not in attributes
@@ -171,7 +175,7 @@ def test_get_attributes_adds_cf_worker_for_django_request() -> None:
     request = RequestFactory().get("/missing", headers={"CF-Worker": "example.com"})
     record = _make_django_request_record(status_code=429, request=request)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert attributes["request.cf_worker"] == "example.com"
 
@@ -180,7 +184,7 @@ def test_get_attributes_omits_cf_worker_when_absent() -> None:
     request = RequestFactory().get("/missing")
     record = _make_django_request_record(status_code=429, request=request)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert "request.cf_worker" not in attributes
 
@@ -210,7 +214,7 @@ def test_get_attributes_emits_user_attributes() -> None:
     record = _make_record("'GET / HTTP/1.1' 200 ||USER_ID:42||||AUTH_METHOD:token||")
     filter_.filter(record)
 
-    attributes = CustomLoggingHandler._get_attributes(record)
+    attributes, _ = _handler()._get_attributes(record)
 
     assert attributes["user.id"] == "42"
     assert attributes["user.authentication.method"] == "token"

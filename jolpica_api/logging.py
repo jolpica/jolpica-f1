@@ -6,10 +6,12 @@ import re
 
 from django.core.exceptions import SuspiciousOperation
 from django.http.request import HttpRequest
-from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.exporter.otlp.proto.grpc.log_exporter import OTLPLogExporter
+from opentelemetry.instrumentation.logging.handler import LoggingHandler
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import SERVICE_VERSION, Resource
+from opentelemetry.util.types import AnyValue
 
 from jolpica_api.version import VERSION
 
@@ -73,29 +75,27 @@ class CustomLoggingHandler(LoggingHandler):
                 return False
         return True
 
-    @staticmethod
-    def _get_attributes(record: logging.LogRecord):
-        attributes = LoggingHandler._get_attributes(record)
-        if isinstance(attributes, dict):
-            request = attributes.get("request")
-            if isinstance(request, HttpRequest):
-                # opentelemetry.attributes.BoundedAttributes does not support HttpRequest
-                # Split request into compatible types if present
-                # This occurs when getting "Not Found" error
-                del attributes["request"]
-                attributes["request.host"] = request.headers.get("Host", "")
-                attributes["request.path"] = request.path
-                attributes["request.query_string"] = request.META.get("QUERY_STRING", "")
-                attributes["request.method"] = request.method
-                attributes["request.user_agent"] = request.headers.get("User-Agent", "")
-                attributes["request.ip"] = request.META.get("X-Forwarded-For", request.META.get("REMOTE_ADDR", ""))
-                if cf_worker := request.headers.get("CF-Worker"):
-                    attributes["request.cf_worker"] = cf_worker
-            status_code = attributes.get("status_code")
-            if isinstance(status_code, int):
-                attributes["request.status"] = status_code
+    def _get_attributes(self, record: logging.LogRecord) -> tuple[dict[str, AnyValue], str | None]:
+        attributes, event_name = super()._get_attributes(record)
+        request = attributes.get("request")
+        if isinstance(request, HttpRequest):
+            # opentelemetry.attributes.BoundedAttributes does not support HttpRequest
+            # Split request into compatible types if present
+            # This occurs when getting "Not Found" error
+            del attributes["request"]
+            attributes["request.host"] = request.headers.get("Host", "")
+            attributes["request.path"] = request.path
+            attributes["request.query_string"] = request.META.get("QUERY_STRING", "")
+            attributes["request.method"] = request.method
+            attributes["request.user_agent"] = request.headers.get("User-Agent", "")
+            attributes["request.ip"] = request.META.get("X-Forwarded-For", request.META.get("REMOTE_ADDR", ""))
+            if cf_worker := request.headers.get("CF-Worker"):
+                attributes["request.cf_worker"] = cf_worker
+        status_code = attributes.get("status_code")
+        if isinstance(status_code, int):
+            attributes["request.status"] = status_code
 
-        return attributes
+        return attributes, event_name
 
 
 LOG_CONFIG = {

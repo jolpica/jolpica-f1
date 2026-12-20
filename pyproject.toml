@@ -22,8 +22,9 @@
         "gunicorn>=27,<28",
         "psycopg[binary]~=3.3.10",
         "requests~=2.32",
-        "opentelemetry-sdk~=1.26",
-        "opentelemetry-exporter-otlp~=1.26",
+        "opentelemetry-sdk~=1.46",
+        "opentelemetry-exporter-otlp~=1.46",
+        "opentelemetry-instrumentation-logging~=0.67b0",
         "tzdata>=2025.2,<2027.0",
         "countryinfo>=1.0.1",
 ]
