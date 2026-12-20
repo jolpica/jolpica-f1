@@ -1,6 +1,5 @@
 from datetime import date
 
-import knox.auth
 from django.db.models import Count, Exists, Max, Min, OuterRef, Prefetch, Q
 from django.db.models.query import QuerySet
 from django.utils.decorators import method_decorator
@@ -15,6 +14,7 @@ from jolpica.formula_one.models import Lap, Season, Session, SessionEntry, Sessi
 from jolpica.formula_one.models.managed_views import DriverChampionship, TeamChampionship
 from jolpica_api.settings import DEPLOYMENT_ENV
 
+from ..authentication.authentication import TokenAuthentication
 from ..authentication.throttles import ErgastLongThrottle, ErgastShortThrottle
 from . import pagination, serializers
 from .status_mapping import ERGAST_STATUS_MAPPING, is_unknown_ergast_status
@@ -55,10 +55,18 @@ def api_root_view(request: Request) -> Response:
     name="dispatch",
 )
 class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
-    authentication_classes = [knox.auth.TokenAuthentication]
+    authentication_classes = [TokenAuthentication]
     throttle_classes = [ErgastLongThrottle, ErgastShortThrottle]
     pagination_class = pagination.ErgastAPIPagination
     lookup_field: str | None = None
+
+    @property
+    def default_response_headers(self) -> dict[str, str]:
+        headers = super().default_response_headers
+        # Only drops DRF's Vary: Accept; middleware (e.g. CORS, sessions) adds other Vary values later.
+        if self.kwargs.get("format"):
+            headers.pop("Vary", None)
+        return headers
 
     query_session_entries = None
     query_team = None

@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.15"
 # dependencies = [
 #     "psycopg[binary]>=3.1.12",
 # ]
@@ -484,7 +484,7 @@ def main() -> None:
     except subprocess.CalledProcessError as e:
         logger.exception(f"pg_dump failed (exit code {e.returncode}): {e.stderr}")
         sys.exit(1)
-    except (RuntimeError, ValueError):
+    except RuntimeError, ValueError:
         logger.exception("Dump generation failed")
         sys.exit(1)
     except Exception:

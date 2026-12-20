@@ -14,7 +14,7 @@ class Circuit(ApiIDMixin, models.Model):
     ID_PREFIX = "circuit"
 
     id = models.BigAutoField(primary_key=True)
-    rounds: models.QuerySet["Round"]
+    rounds: models.QuerySet[Round]
 
     api_id = models.CharField(max_length=64, unique=True, db_index=True)
     reference = models.CharField(max_length=32, unique=True, null=True, blank=True)

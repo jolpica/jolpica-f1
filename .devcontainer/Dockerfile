@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
+FROM mcr.microsoft.com/devcontainers/python:3-3.15-bookworm
 
 # Remove outdated Yarn repository to prevent GPG errors
 USER root
