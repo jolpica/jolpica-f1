@@ -124,7 +124,7 @@ Filters for only race results of a driver who finished the race with a specific 
 |points|✅|Points the driver earned for this result|String
 |Driver|✅|Driver information (driverId, permanentNumber, code, url, givenName, familyName, dateOfBirth, nationality)|Object
 |Constructor|🟡|Driver information (constructorId, url, name, nationality)|Object
-|grid|🟡|The driver's grid position, always numeric from `1` (pit lane starters are numbered after the grid starters, see [Pit lane starts](#pit-lane-starts))|String
+|grid|🟡|The driver's grid position|String
 |laps|🟡|The laps this driver completed|String
 |status|🟡|The drivers finishing status in long form|String
 |FastestLap|🟡|The fastest lap information for this driver (rank, lap, Time, AverageSpeed)|Object
@@ -397,12 +397,3 @@ Filters for only race results of a driver who finished the race with a specific 
   }
 }
 ```
-
-### Pit lane starts
-
-Pit lane starters are not distinguishable from back-of-grid starters in the Ergast-compatible response: `grid` is always a numeric string from `1` onwards, and pit lane starters are numbered after the drivers who started from the grid (they are ordered among themselves).
-
-The distinction is available in the database dumps and the upcoming `f1/v1` endpoints through the `is_pit_lane_start` field. It is also exposed in the `f1/alpha` API:
-
-- Session entries (`/f1/alpha/core/session-entries/`): `grid` is the ordinal among all starters, and `is_pit_lane_start` (boolean, default `false`) is `true` for entries that started from the pit lane.
-- Results (`/f1/alpha/results/`): each result item has a top-level `is_pit_lane_start` field (alongside `driver_of_the_day_*`). The `GRID` component only contains the grid position as `position`.
