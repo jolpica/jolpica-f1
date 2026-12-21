@@ -213,6 +213,46 @@ def race_winner_data() -> ResultRowData:
 
 
 @pytest.fixture
+def race_pit_lane_start_data() -> ResultRowData:
+    """Driver starts the race from the pit lane; grid orders them after the grid starters."""
+    return ResultRowData(
+        row_key=(18, "Lance", "entry_stroll_2024"),
+        session_entries=[
+            ResultRowSessionEntryData(
+                session_type="R",
+                session_api_id="session_race_2024_monza",
+                session_order_number=1,
+                position=12,
+                grid_position=20,
+                is_pit_lane_start=True,
+                is_classified=True,
+                is_eligible_for_points=True,
+                status=None,
+                points=0.0,
+                laps_completed=53,
+                time=timedelta(hours=1, minutes=21, seconds=30, milliseconds=100),
+                fastest_lap_time=None,
+                fastest_lap_rank=None,
+            )
+        ],
+        car_number=18,
+        driver=shared.Driver(
+            id="stroll",
+            given_name="Lance",
+            family_name="Stroll",
+            url=HttpUrl("http://api.example.com/drivers/stroll"),
+            abbreviation="STR",
+        ),
+        team=shared.Team(
+            id="aston_martin",
+            name="Aston Martin",
+            url=HttpUrl("http://api.example.com/teams/aston_martin"),
+            primary_color="#229971",
+        ),
+    )
+
+
+@pytest.fixture
 def race_retired_data() -> ResultRowData:
     """Fernando Alonso retires from the race with engine failure."""
     return ResultRowData(
@@ -687,6 +727,7 @@ def practice_multiple_sessions_data() -> ResultRowData:
     [
         pytest.param("race_winner_data", "R", "race-winner", id="race-winner"),
         pytest.param("race_retired_data", "R", "race-retired-nc", id="race-retired-nc"),
+        pytest.param("race_pit_lane_start_data", "R", "race-pit-lane-start", id="race-pit-lane-start"),
         pytest.param("sprint_winner_data", "SR", "sprint-race-winner", id="sprint-race-winner"),
     ],
 )
@@ -807,3 +848,12 @@ def test_practice_result_strategy_render(
     strategy = PracticeResultStrategy(sessions, "FP")
     result = strategy.render(result_data)
     assert_result_matches_snapshot(result, snapshot_name)
+
+
+def test_pit_lane_start_flag_is_top_level_and_grid_component_is_position_only(
+    race_pit_lane_start_data: ResultRowData,
+) -> None:
+    result = RaceResultStrategy("R").render(race_pit_lane_start_data)
+
+    assert result.is_pit_lane_start is True
+    assert result.components["GRID"].position == 20

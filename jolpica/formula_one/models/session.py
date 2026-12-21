@@ -129,6 +129,11 @@ class SessionEntry(ApiIDMixin, models.Model):
     points = models.FloatField(null=True, blank=True)
     is_eligible_for_points = models.BooleanField(default=True)
     grid = models.PositiveSmallIntegerField(null=True, blank=True)
+    is_pit_lane_start = models.BooleanField(
+        default=False,
+        db_default=False,
+        db_comment="True if the entry started from the pit lane",
+    )
     time = models.DurationField(null=True, blank=True)
     fastest_lap_rank = models.PositiveSmallIntegerField(null=True, blank=True)
     laps_completed = models.PositiveSmallIntegerField(null=True, blank=True)

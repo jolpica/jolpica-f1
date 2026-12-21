@@ -1173,6 +1173,10 @@ All information for a round entry for the session
   points float [note: '''*points*''', null]
   is_eligible_for_points boolean [note: '''*is eligible for points*''', default:`True`, not null]
   grid positive_small_integer [note: '''*grid*''', null]
+  is_pit_lane_start boolean [note: '''
+True if the entry started from the pit lane
+*is pit lane start*
+''', default:`False`, not null]
   time duration [note: '''*time*''', null]
   fastest_lap_rank positive_small_integer [note: '''*fastest lap rank*''', null]
   laps_completed positive_small_integer [note: '''*laps completed*''', null]

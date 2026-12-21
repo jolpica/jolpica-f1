@@ -30,6 +30,7 @@ class ResultRowSessionEntryData:
     time: timedelta | None
     fastest_lap_time: timedelta | None
     fastest_lap_rank: int | None
+    is_pit_lane_start: bool = False
     driver_of_the_day_percentage: float | None = None
     driver_of_the_day_winner: bool | None = None
 
@@ -197,6 +198,7 @@ class ResultDataLoader:
                     session_api_id=se.session.api_id,
                     position=se.position,
                     grid_position=se.grid,
+                    is_pit_lane_start=se.is_pit_lane_start,
                     is_classified=se.is_classified,
                     is_eligible_for_points=se.is_eligible_for_points,
                     status=f1.SessionStatus(se.status).name if se.status is not None else None,

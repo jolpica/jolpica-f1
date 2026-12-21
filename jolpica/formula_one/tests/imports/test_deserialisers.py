@@ -74,6 +74,14 @@ from jolpica.formula_one.importer.deserialisers import (
         ),
         pytest.param(
             {
+                "object_type": "SessionEntry",
+                "foreign_keys": {"year": 2023, "round": 18, "session": "R", "car_number": 1},
+                "objects": [{"grid": 20, "is_pit_lane_start": True}],
+            },
+            id="Session Entry pit lane start",
+        ),
+        pytest.param(
+            {
                 "object_type": "Session",
                 "foreign_keys": {"year": 2023, "round": 18},
                 "objects": [{"type": "R", "completed_laps": 56, "completed_distance": 305.354}],

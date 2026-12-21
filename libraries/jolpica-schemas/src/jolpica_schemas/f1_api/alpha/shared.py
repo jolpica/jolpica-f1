@@ -93,7 +93,12 @@ class SessionEntry(BasicSessionEntry):
     status: int | None = Field(None, description="Session status code")
     status_display: str | None = Field(None, description="Display name for the session status")
     points: float | None = None
-    grid: int | None = Field(None, description="Grid position at session start")
+    grid: int | None = Field(
+        None,
+        description="Grid position at session start: the ordinal among all starters, "
+        "including pit lane starters (who are ordered after the grid starters)",
+    )
+    is_pit_lane_start: bool = Field(False, description="True if the entry started the session from the pit lane")
     time: timedelta | None = Field(
         None, description="Finishing time in ISO 8601 duration format (e.g., PT1H32M15.123S)"
     )
