@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='sessionentry',
             name='is_pit_lane_start',
-            field=models.BooleanField(db_comment='True if the entry started from the pit lane. grid is still the ordinal among all starters.', default=False),
+            field=models.BooleanField(db_comment='True if the entry started from the pit lane', db_default=False, default=False),
         ),
     ]

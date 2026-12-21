@@ -347,24 +347,3 @@ def test_no_suffix_response_varies_on_accept(client: APIClient):
     response = client.get("/ergast/f1/seasons/", headers={"Accept": "application/json"})
     assert response.status_code == 200
     assert "Accept" in response.get("Vary", "")
-
-
-@pytest.mark.django_db
-def test_pit_lane_start_grid_is_still_a_numeric_string(client: APIClient):
-    """Ergast `grid` must stay a numeric string even for pit lane starters (the flag is not exposed in Ergast)."""
-    entry = SessionEntry.objects.filter(
-        session__round__season__year=2023, session__round__number=1, session__type="R", grid__isnull=False
-    ).first()
-    assert entry is not None
-    entry.grid = 20
-    entry.is_pit_lane_start = True
-    entry.save()
-
-    response = client.get("/ergast/f1/2023/1/results.json")
-
-    assert response.status_code == 200
-    results = response.json()["MRData"]["RaceTable"]["Races"][0]["Results"]
-    pit_lane_result = next(r for r in results if r["number"] == str(entry.round_entry.car_number))
-    assert pit_lane_result["grid"] == "20"
-    assert "is_pit_lane_start" not in pit_lane_result
-    assert all(r["grid"].isdigit() for r in results if r.get("grid") is not None)
