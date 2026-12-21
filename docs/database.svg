@@ -636,7 +636,7 @@
 <title>formula_one.ChampionshipAdjustment:e&#45;&gt;formula_one.Driver:w</title>
 <path fill="none" stroke="#29235c" stroke-width="3" d="M6972.58,-1569.96C7528.79,-1569.96 7301.47,-2454.07 7848.11,-2464.86"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="7848.23,-2468.36 7858.27,-2464.96 7848.3,-2461.36 7848.23,-2468.36"/>
-<text text-anchor="middle" x="7867.16" y="-2464.96" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="7849.37" y="-2436.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 <text text-anchor="middle" x="6966.36" y="-1541.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.Season -->
@@ -1013,7 +1013,7 @@
 <title>formula_one.DriverChampionship:e&#45;&gt;formula_one.Driver:w</title>
 <path fill="none" stroke="#29235c" stroke-width="3" d="M3250.89,-4898.96C3399.49,-4898.96 3426.87,-4964.91 3574.24,-4983.96 3626,-4990.65 7295.25,-5020.58 7332.45,-4983.96 7422.26,-4895.56 7301.88,-2822.96 7368.45,-2715.96 7495.84,-2511.2 7610.36,-2466.22 7847.95,-2464.99"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="7848.28,-2468.49 7858.27,-2464.96 7848.26,-2461.49 7848.28,-2468.49"/>
-<text text-anchor="middle" x="7849.37" y="-2436.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="7867.16" y="-2436.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 <text text-anchor="middle" x="3257.12" y="-4908.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.Round -->
@@ -1083,7 +1083,7 @@
 <!-- formula_one.DriverChampionship&#45;&gt;formula_one.Round -->
 <g id="edge14" class="edge">
 <title>formula_one.DriverChampionship:e&#45;&gt;formula_one.Round:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M3250.89,-4238.96C3576.54,-4238.96 3452.74,-3879.18 3538.24,-3564.96 3554.65,-3504.64 3527.29,-3327.24 3574.24,-3285.96 3645.1,-3223.65 5178.47,-3281.17 5272.71,-3285.96 5610.91,-3303.14 5694.72,-3362.72 6028.13,-3363.94"/>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M3250.89,-4238.96C3541.76,-4238.96 3458.85,-3930.79 3538.24,-3650.96 3560.48,-3572.55 3513.84,-3340.69 3574.24,-3285.96 3644.16,-3222.6 5178.47,-3281.17 5272.71,-3285.96 5610.91,-3303.14 5694.72,-3362.72 6028.13,-3363.94"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="6028.57,-3367.44 6038.58,-3363.96 6028.58,-3360.44 6028.57,-3367.44"/>
 <text text-anchor="middle" x="6029.68" y="-3373.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 <text text-anchor="middle" x="3257.12" y="-4248.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
@@ -1189,58 +1189,58 @@
 <g id="formula_one.Lap" class="node">
 <title>formula_one.Lap</title>
 <g id="a_formula_one.Lap"><a xlink:title="formula_one.Lap&#10;&#10;Information on a driven Lap of Race, Qualifying, or any other session for a driver&#10;&#10;*table: public.formula_one_lap*&#10;">
-<ellipse fill="none" stroke="black" stroke-width="0" cx="1133.43" cy="-3901.96" rx="352.28" ry="427.19"/>
-<polygon fill="#1d71b8" stroke="transparent" points="886.43,-4141.96 886.43,-4201.96 1380.43,-4201.96 1380.43,-4141.96 886.43,-4141.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-4141.96 886.43,-4201.96 1380.43,-4201.96 1380.43,-4141.96 886.43,-4141.96"/>
-<text text-anchor="start" x="951.14" y="-4163.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.Lap &#160;&#160;&#160;&#160;&#160;&#160;</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-4081.96 886.43,-4141.96 1380.43,-4141.96 1380.43,-4081.96 886.43,-4081.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-4081.96 886.43,-4141.96 1380.43,-4141.96 1380.43,-4081.96 886.43,-4081.96"/>
-<text text-anchor="start" x="897.43" y="-4103.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
-<text text-anchor="start" x="922.32" y="-4103.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1207.61" y="-4103.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="1330.34" y="-4103.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1339.23" y="-4103.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-4021.96 886.43,-4081.96 1380.43,-4081.96 1380.43,-4021.96 886.43,-4021.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-4021.96 886.43,-4081.96 1380.43,-4081.96 1380.43,-4021.96 886.43,-4021.96"/>
-<text text-anchor="start" x="897.43" y="-4042.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">session_entry_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1207.61" y="-4043.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="1330.34" y="-4043.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1339.23" y="-4043.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3961.96 886.43,-4021.96 1380.43,-4021.96 1380.43,-3961.96 886.43,-3961.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3961.96 886.43,-4021.96 1380.43,-4021.96 1380.43,-3961.96 886.43,-3961.96"/>
-<text text-anchor="start" x="897.43" y="-3982.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1268.11" y="-3983.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
-<text text-anchor="start" x="1330.34" y="-3983.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1339.23" y="-3983.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3901.96 886.43,-3961.96 1380.43,-3961.96 1380.43,-3901.96 886.43,-3901.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3901.96 886.43,-3961.96 1380.43,-3961.96 1380.43,-3901.96 886.43,-3901.96"/>
-<text text-anchor="start" x="897.43" y="-3922.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">number &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1052.95" y="-3923.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3841.96 886.43,-3901.96 1380.43,-3901.96 1380.43,-3841.96 886.43,-3841.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3841.96 886.43,-3901.96 1380.43,-3901.96 1380.43,-3841.96 886.43,-3841.96"/>
-<text text-anchor="start" x="897.43" y="-3862.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">position &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1052.95" y="-3863.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3781.96 886.43,-3841.96 1380.43,-3841.96 1380.43,-3781.96 886.43,-3781.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3781.96 886.43,-3841.96 1380.43,-3841.96 1380.43,-3781.96 886.43,-3781.96"/>
-<text text-anchor="start" x="897.43" y="-3802.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">time &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1253.84" y="-3803.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3721.96 886.43,-3781.96 1380.43,-3781.96 1380.43,-3721.96 886.43,-3721.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3721.96 886.43,-3781.96 1380.43,-3781.96 1380.43,-3721.96 886.43,-3721.96"/>
-<text text-anchor="start" x="897.43" y="-3742.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">average_speed &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1308.97" y="-3743.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">float</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3661.96 886.43,-3721.96 1380.43,-3721.96 1380.43,-3661.96 886.43,-3661.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3661.96 886.43,-3721.96 1380.43,-3721.96 1380.43,-3661.96 886.43,-3661.96"/>
-<text text-anchor="start" x="897.38" y="-3682.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_entry_fastest_lap &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1216.97" y="-3683.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
-<text text-anchor="start" x="1330.8" y="-3683.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1339.69" y="-3683.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3601.96 886.43,-3661.96 1380.43,-3661.96 1380.43,-3601.96 886.43,-3601.96"/>
-<polygon fill="none" stroke="#29235c" points="886.43,-3601.96 886.43,-3661.96 1380.43,-3661.96 1380.43,-3601.96 886.43,-3601.96"/>
-<text text-anchor="start" x="897.43" y="-3622.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_deleted &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1216.5" y="-3623.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
-<text text-anchor="start" x="1330.34" y="-3623.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1339.23" y="-3623.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="none" stroke="#29235c" stroke-width="2" points="885.43,-3600.96 885.43,-4202.96 1381.43,-4202.96 1381.43,-3600.96 885.43,-3600.96"/>
+<ellipse fill="none" stroke="black" stroke-width="0" cx="1133.43" cy="-3974.96" rx="352.28" ry="427.19"/>
+<polygon fill="#1d71b8" stroke="transparent" points="886.43,-4214.96 886.43,-4274.96 1380.43,-4274.96 1380.43,-4214.96 886.43,-4214.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-4214.96 886.43,-4274.96 1380.43,-4274.96 1380.43,-4214.96 886.43,-4214.96"/>
+<text text-anchor="start" x="951.14" y="-4236.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.Lap &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-4154.96 886.43,-4214.96 1380.43,-4214.96 1380.43,-4154.96 886.43,-4154.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-4154.96 886.43,-4214.96 1380.43,-4214.96 1380.43,-4154.96 886.43,-4154.96"/>
+<text text-anchor="start" x="897.43" y="-4176.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
+<text text-anchor="start" x="922.32" y="-4176.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1207.61" y="-4176.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="1330.34" y="-4176.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1339.23" y="-4176.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-4094.96 886.43,-4154.96 1380.43,-4154.96 1380.43,-4094.96 886.43,-4094.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-4094.96 886.43,-4154.96 1380.43,-4154.96 1380.43,-4094.96 886.43,-4094.96"/>
+<text text-anchor="start" x="897.43" y="-4115.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">session_entry_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1207.61" y="-4116.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="1330.34" y="-4116.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1339.23" y="-4116.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-4034.96 886.43,-4094.96 1380.43,-4094.96 1380.43,-4034.96 886.43,-4034.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-4034.96 886.43,-4094.96 1380.43,-4094.96 1380.43,-4034.96 886.43,-4034.96"/>
+<text text-anchor="start" x="897.43" y="-4055.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1268.11" y="-4056.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
+<text text-anchor="start" x="1330.34" y="-4056.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1339.23" y="-4056.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3974.96 886.43,-4034.96 1380.43,-4034.96 1380.43,-3974.96 886.43,-3974.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-3974.96 886.43,-4034.96 1380.43,-4034.96 1380.43,-3974.96 886.43,-3974.96"/>
+<text text-anchor="start" x="897.43" y="-3995.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">number &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1052.95" y="-3996.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3914.96 886.43,-3974.96 1380.43,-3974.96 1380.43,-3914.96 886.43,-3914.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-3914.96 886.43,-3974.96 1380.43,-3974.96 1380.43,-3914.96 886.43,-3914.96"/>
+<text text-anchor="start" x="897.43" y="-3935.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">position &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1052.95" y="-3936.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3854.96 886.43,-3914.96 1380.43,-3914.96 1380.43,-3854.96 886.43,-3854.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-3854.96 886.43,-3914.96 1380.43,-3914.96 1380.43,-3854.96 886.43,-3854.96"/>
+<text text-anchor="start" x="897.43" y="-3875.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">time &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1253.84" y="-3876.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3794.96 886.43,-3854.96 1380.43,-3854.96 1380.43,-3794.96 886.43,-3794.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-3794.96 886.43,-3854.96 1380.43,-3854.96 1380.43,-3794.96 886.43,-3794.96"/>
+<text text-anchor="start" x="897.43" y="-3815.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">average_speed &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1308.97" y="-3816.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">float</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3734.96 886.43,-3794.96 1380.43,-3794.96 1380.43,-3734.96 886.43,-3734.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-3734.96 886.43,-3794.96 1380.43,-3794.96 1380.43,-3734.96 886.43,-3734.96"/>
+<text text-anchor="start" x="897.38" y="-3755.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_entry_fastest_lap &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1216.97" y="-3756.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<text text-anchor="start" x="1330.8" y="-3756.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1339.69" y="-3756.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="886.43,-3674.96 886.43,-3734.96 1380.43,-3734.96 1380.43,-3674.96 886.43,-3674.96"/>
+<polygon fill="none" stroke="#29235c" points="886.43,-3674.96 886.43,-3734.96 1380.43,-3734.96 1380.43,-3674.96 886.43,-3674.96"/>
+<text text-anchor="start" x="897.43" y="-3695.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_deleted &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1216.5" y="-3696.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<text text-anchor="start" x="1330.34" y="-3696.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1339.23" y="-3696.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="none" stroke="#29235c" stroke-width="2" points="885.43,-3673.96 885.43,-4275.96 1381.43,-4275.96 1381.43,-3673.96 885.43,-3673.96"/>
 </a>
 </g>
 </g>
@@ -1248,86 +1248,92 @@
 <g id="formula_one.SessionEntry" class="node">
 <title>formula_one.SessionEntry</title>
 <g id="a_formula_one.SessionEntry"><a xlink:title="formula_one.SessionEntry&#10;&#10;All information for a round entry for the session&#10;&#10;*table: public.formula_one_sessionentry*&#10;">
-<ellipse fill="none" stroke="black" stroke-width="0" cx="2558.89" cy="-2831.96" rx="671.09" ry="724.15"/>
-<polygon fill="#1d71b8" stroke="transparent" points="2086.89,-3281.96 2086.89,-3341.96 3031.89,-3341.96 3031.89,-3281.96 2086.89,-3281.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-3281.96 2086.89,-3341.96 3031.89,-3341.96 3031.89,-3281.96 2086.89,-3281.96"/>
-<text text-anchor="start" x="2309.55" y="-3303.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.SessionEntry &#160;&#160;&#160;&#160;&#160;&#160;</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3221.96 2086.89,-3281.96 3031.89,-3281.96 3031.89,-3221.96 2086.89,-3221.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-3221.96 2086.89,-3281.96 3031.89,-3281.96 3031.89,-3221.96 2086.89,-3221.96"/>
-<text text-anchor="start" x="2097.89" y="-3243.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
-<text text-anchor="start" x="2122.78" y="-3243.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2859.08" y="-3243.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="2981.8" y="-3243.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="2990.7" y="-3243.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3161.96 2086.89,-3221.96 3031.89,-3221.96 3031.89,-3161.96 2086.89,-3161.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-3161.96 2086.89,-3221.96 3031.89,-3221.96 3031.89,-3161.96 2086.89,-3161.96"/>
-<text text-anchor="start" x="2097.89" y="-3182.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">session_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2859.08" y="-3183.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="2981.8" y="-3183.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="2990.7" y="-3183.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3101.96 2086.89,-3161.96 3031.89,-3161.96 3031.89,-3101.96 2086.89,-3101.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-3101.96 2086.89,-3161.96 3031.89,-3161.96 3031.89,-3101.96 2086.89,-3101.96"/>
-<text text-anchor="start" x="2097.89" y="-3122.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">round_entry_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2859.08" y="-3123.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="2981.8" y="-3123.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="2990.7" y="-3123.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3041.96 2086.89,-3101.96 3031.89,-3101.96 3031.89,-3041.96 2086.89,-3041.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-3041.96 2086.89,-3101.96 3031.89,-3101.96 3031.89,-3041.96 2086.89,-3041.96"/>
-<text text-anchor="start" x="2097.89" y="-3062.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2919.57" y="-3063.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
-<text text-anchor="start" x="2981.8" y="-3063.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="2990.7" y="-3063.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2981.96 2086.89,-3041.96 3031.89,-3041.96 3031.89,-2981.96 2086.89,-2981.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2981.96 2086.89,-3041.96 3031.89,-3041.96 3031.89,-2981.96 2086.89,-2981.96"/>
-<text text-anchor="start" x="2097.89" y="-3002.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">position &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2704.41" y="-3003.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2921.96 2086.89,-2981.96 3031.89,-2981.96 3031.89,-2921.96 2086.89,-2921.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2921.96 2086.89,-2981.96 3031.89,-2981.96 3031.89,-2921.96 2086.89,-2921.96"/>
-<text text-anchor="start" x="2097.89" y="-2942.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_classified &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2907.06" y="-2943.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2861.96 2086.89,-2921.96 3031.89,-2921.96 3031.89,-2861.96 2086.89,-2861.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2861.96 2086.89,-2921.96 3031.89,-2921.96 3031.89,-2861.96 2086.89,-2861.96"/>
-<text text-anchor="start" x="2097.43" y="-2882.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">status &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2217.53" y="-2883.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">formula_one.positive_small_integer_sessionentry_status</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2801.96 2086.89,-2861.96 3031.89,-2861.96 3031.89,-2801.96 2086.89,-2801.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2801.96 2086.89,-2861.96 3031.89,-2861.96 3031.89,-2801.96 2086.89,-2801.96"/>
-<text text-anchor="start" x="2097.89" y="-2822.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">detail &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2958.66" y="-2823.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2741.96 2086.89,-2801.96 3031.89,-2801.96 3031.89,-2741.96 2086.89,-2741.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2741.96 2086.89,-2801.96 3031.89,-2801.96 3031.89,-2741.96 2086.89,-2741.96"/>
-<text text-anchor="start" x="2097.89" y="-2762.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">points &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2960.43" y="-2763.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">float</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2681.96 2086.89,-2741.96 3031.89,-2741.96 3031.89,-2681.96 2086.89,-2681.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2681.96 2086.89,-2741.96 3031.89,-2741.96 3031.89,-2681.96 2086.89,-2681.96"/>
-<text text-anchor="start" x="2097.89" y="-2702.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_eligible_for_points &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2867.97" y="-2703.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
-<text text-anchor="start" x="2981.8" y="-2703.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="2990.7" y="-2703.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2621.96 2086.89,-2681.96 3031.89,-2681.96 3031.89,-2621.96 2086.89,-2621.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2621.96 2086.89,-2681.96 3031.89,-2681.96 3031.89,-2621.96 2086.89,-2621.96"/>
-<text text-anchor="start" x="2097.89" y="-2642.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">grid &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2704.41" y="-2643.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2561.96 2086.89,-2621.96 3031.89,-2621.96 3031.89,-2561.96 2086.89,-2561.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2561.96 2086.89,-2621.96 3031.89,-2621.96 3031.89,-2561.96 2086.89,-2561.96"/>
-<text text-anchor="start" x="2097.89" y="-2582.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">time &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2905.3" y="-2583.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2501.96 2086.89,-2561.96 3031.89,-2561.96 3031.89,-2501.96 2086.89,-2501.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2501.96 2086.89,-2561.96 3031.89,-2561.96 3031.89,-2501.96 2086.89,-2501.96"/>
-<text text-anchor="start" x="2097.89" y="-2522.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">fastest_lap_rank &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2704.41" y="-2523.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2441.96 2086.89,-2501.96 3031.89,-2501.96 3031.89,-2441.96 2086.89,-2441.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2441.96 2086.89,-2501.96 3031.89,-2501.96 3031.89,-2441.96 2086.89,-2441.96"/>
-<text text-anchor="start" x="2097.89" y="-2462.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">laps_completed &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2704.41" y="-2463.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2381.96 2086.89,-2441.96 3031.89,-2441.96 3031.89,-2381.96 2086.89,-2381.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2381.96 2086.89,-2441.96 3031.89,-2441.96 3031.89,-2381.96 2086.89,-2381.96"/>
-<text text-anchor="start" x="2097.89" y="-2402.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">driver_of_the_day_percentage &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2960.43" y="-2403.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">float</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2321.96 2086.89,-2381.96 3031.89,-2381.96 3031.89,-2321.96 2086.89,-2321.96"/>
-<polygon fill="none" stroke="#29235c" points="2086.89,-2321.96 2086.89,-2381.96 3031.89,-2381.96 3031.89,-2321.96 2086.89,-2321.96"/>
-<text text-anchor="start" x="2097.89" y="-2342.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">driver_of_the_day_winner &#160;&#160;&#160;</text>
-<text text-anchor="start" x="2907.06" y="-2343.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
-<polygon fill="none" stroke="#29235c" stroke-width="2" points="2085.39,-2320.96 2085.39,-3342.96 3032.39,-3342.96 3032.39,-2320.96 2085.39,-2320.96"/>
+<ellipse fill="none" stroke="black" stroke-width="0" cx="2558.89" cy="-2874.96" rx="671.09" ry="766.51"/>
+<polygon fill="#1d71b8" stroke="transparent" points="2086.89,-3354.96 2086.89,-3414.96 3031.89,-3414.96 3031.89,-3354.96 2086.89,-3354.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-3354.96 2086.89,-3414.96 3031.89,-3414.96 3031.89,-3354.96 2086.89,-3354.96"/>
+<text text-anchor="start" x="2309.55" y="-3376.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.SessionEntry &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3294.96 2086.89,-3354.96 3031.89,-3354.96 3031.89,-3294.96 2086.89,-3294.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-3294.96 2086.89,-3354.96 3031.89,-3354.96 3031.89,-3294.96 2086.89,-3294.96"/>
+<text text-anchor="start" x="2097.89" y="-3316.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
+<text text-anchor="start" x="2122.78" y="-3316.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2859.08" y="-3316.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="2981.8" y="-3316.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="2990.7" y="-3316.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3234.96 2086.89,-3294.96 3031.89,-3294.96 3031.89,-3234.96 2086.89,-3234.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-3234.96 2086.89,-3294.96 3031.89,-3294.96 3031.89,-3234.96 2086.89,-3234.96"/>
+<text text-anchor="start" x="2097.89" y="-3255.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">session_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2859.08" y="-3256.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="2981.8" y="-3256.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="2990.7" y="-3256.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3174.96 2086.89,-3234.96 3031.89,-3234.96 3031.89,-3174.96 2086.89,-3174.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-3174.96 2086.89,-3234.96 3031.89,-3234.96 3031.89,-3174.96 2086.89,-3174.96"/>
+<text text-anchor="start" x="2097.89" y="-3195.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">round_entry_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2859.08" y="-3196.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="2981.8" y="-3196.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="2990.7" y="-3196.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3114.96 2086.89,-3174.96 3031.89,-3174.96 3031.89,-3114.96 2086.89,-3114.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-3114.96 2086.89,-3174.96 3031.89,-3174.96 3031.89,-3114.96 2086.89,-3114.96"/>
+<text text-anchor="start" x="2097.89" y="-3135.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2919.57" y="-3136.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
+<text text-anchor="start" x="2981.8" y="-3136.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="2990.7" y="-3136.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-3054.96 2086.89,-3114.96 3031.89,-3114.96 3031.89,-3054.96 2086.89,-3054.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-3054.96 2086.89,-3114.96 3031.89,-3114.96 3031.89,-3054.96 2086.89,-3054.96"/>
+<text text-anchor="start" x="2097.89" y="-3075.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">position &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2704.41" y="-3076.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2994.96 2086.89,-3054.96 3031.89,-3054.96 3031.89,-2994.96 2086.89,-2994.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2994.96 2086.89,-3054.96 3031.89,-3054.96 3031.89,-2994.96 2086.89,-2994.96"/>
+<text text-anchor="start" x="2097.89" y="-3015.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_classified &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2907.06" y="-3016.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2934.96 2086.89,-2994.96 3031.89,-2994.96 3031.89,-2934.96 2086.89,-2934.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2934.96 2086.89,-2994.96 3031.89,-2994.96 3031.89,-2934.96 2086.89,-2934.96"/>
+<text text-anchor="start" x="2097.43" y="-2955.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">status &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2217.53" y="-2956.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">formula_one.positive_small_integer_sessionentry_status</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2874.96 2086.89,-2934.96 3031.89,-2934.96 3031.89,-2874.96 2086.89,-2874.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2874.96 2086.89,-2934.96 3031.89,-2934.96 3031.89,-2874.96 2086.89,-2874.96"/>
+<text text-anchor="start" x="2097.89" y="-2895.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">detail &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2958.66" y="-2896.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2814.96 2086.89,-2874.96 3031.89,-2874.96 3031.89,-2814.96 2086.89,-2814.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2814.96 2086.89,-2874.96 3031.89,-2874.96 3031.89,-2814.96 2086.89,-2814.96"/>
+<text text-anchor="start" x="2097.89" y="-2835.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">points &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2960.43" y="-2836.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">float</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2754.96 2086.89,-2814.96 3031.89,-2814.96 3031.89,-2754.96 2086.89,-2754.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2754.96 2086.89,-2814.96 3031.89,-2814.96 3031.89,-2754.96 2086.89,-2754.96"/>
+<text text-anchor="start" x="2097.89" y="-2775.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_eligible_for_points &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2867.97" y="-2776.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<text text-anchor="start" x="2981.8" y="-2776.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="2990.7" y="-2776.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2694.96 2086.89,-2754.96 3031.89,-2754.96 3031.89,-2694.96 2086.89,-2694.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2694.96 2086.89,-2754.96 3031.89,-2754.96 3031.89,-2694.96 2086.89,-2694.96"/>
+<text text-anchor="start" x="2097.89" y="-2715.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">grid &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2704.41" y="-2716.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2634.96 2086.89,-2694.96 3031.89,-2694.96 3031.89,-2634.96 2086.89,-2634.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2634.96 2086.89,-2694.96 3031.89,-2694.96 3031.89,-2634.96 2086.89,-2634.96"/>
+<text text-anchor="start" x="2097.89" y="-2655.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_pit_lane_start &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2867.97" y="-2656.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<text text-anchor="start" x="2981.8" y="-2656.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="2990.7" y="-2656.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2574.96 2086.89,-2634.96 3031.89,-2634.96 3031.89,-2574.96 2086.89,-2574.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2574.96 2086.89,-2634.96 3031.89,-2634.96 3031.89,-2574.96 2086.89,-2574.96"/>
+<text text-anchor="start" x="2097.89" y="-2595.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">time &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2905.3" y="-2596.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2514.96 2086.89,-2574.96 3031.89,-2574.96 3031.89,-2514.96 2086.89,-2514.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2514.96 2086.89,-2574.96 3031.89,-2574.96 3031.89,-2514.96 2086.89,-2514.96"/>
+<text text-anchor="start" x="2097.89" y="-2535.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">fastest_lap_rank &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2704.41" y="-2536.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2454.96 2086.89,-2514.96 3031.89,-2514.96 3031.89,-2454.96 2086.89,-2454.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2454.96 2086.89,-2514.96 3031.89,-2514.96 3031.89,-2454.96 2086.89,-2454.96"/>
+<text text-anchor="start" x="2097.89" y="-2475.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">laps_completed &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2704.41" y="-2476.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2394.96 2086.89,-2454.96 3031.89,-2454.96 3031.89,-2394.96 2086.89,-2394.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2394.96 2086.89,-2454.96 3031.89,-2454.96 3031.89,-2394.96 2086.89,-2394.96"/>
+<text text-anchor="start" x="2097.89" y="-2415.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">driver_of_the_day_percentage &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2960.43" y="-2416.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">float</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="2086.89,-2334.96 2086.89,-2394.96 3031.89,-2394.96 3031.89,-2334.96 2086.89,-2334.96"/>
+<polygon fill="none" stroke="#29235c" points="2086.89,-2334.96 2086.89,-2394.96 3031.89,-2394.96 3031.89,-2334.96 2086.89,-2334.96"/>
+<text text-anchor="start" x="2097.89" y="-2355.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">driver_of_the_day_winner &#160;&#160;&#160;</text>
+<text text-anchor="start" x="2907.06" y="-2356.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<polygon fill="none" stroke="#29235c" stroke-width="2" points="2085.39,-2333.96 2085.39,-3415.96 3032.39,-3415.96 3032.39,-2333.96 2085.39,-2333.96"/>
 </a>
 </g>
 </g>
@@ -1335,57 +1341,57 @@
 <!-- formula_one.Lap&#45;&gt;formula_one.SessionEntry -->
 <g id="edge16" class="edge">
 <title>formula_one.Lap:e&#45;&gt;formula_one.SessionEntry:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M1381.43,-4051.96C1851.72,-4051.96 1615.66,-3263.64 2075.6,-3252.09"/>
-<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.94,-3255.58 2085.89,-3251.96 2075.85,-3248.59 2075.94,-3255.58"/>
-<text text-anchor="middle" x="2077" y="-3261.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="1375.21" y="-4061.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M1381.43,-4124.96C1614.96,-4124.96 1842.48,-3347.46 2075.84,-3325.44"/>
+<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2076.07,-3328.93 2085.89,-3324.96 2075.74,-3321.94 2076.07,-3328.93"/>
+<text text-anchor="middle" x="2077" y="-3334.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="1375.21" y="-4134.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.Penalty -->
 <g id="formula_one.Penalty" class="node">
 <title>formula_one.Penalty</title>
 <g id="a_formula_one.Penalty"><a xlink:title="formula_one.Penalty&#10;&#10;Penalty given/served in an entry&#39;s session&#10;&#10;*table: public.formula_one_penalty*&#10;">
-<ellipse fill="none" stroke="black" stroke-width="0" cx="1133.43" cy="-3071.96" rx="410.24" ry="384.83"/>
-<polygon fill="#1d71b8" stroke="transparent" points="845.43,-3281.96 845.43,-3341.96 1421.43,-3341.96 1421.43,-3281.96 845.43,-3281.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-3281.96 845.43,-3341.96 1421.43,-3341.96 1421.43,-3281.96 845.43,-3281.96"/>
-<text text-anchor="start" x="924.47" y="-3303.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.Penalty &#160;&#160;&#160;&#160;&#160;&#160;</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3221.96 845.43,-3281.96 1421.43,-3281.96 1421.43,-3221.96 845.43,-3221.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-3221.96 845.43,-3281.96 1421.43,-3281.96 1421.43,-3221.96 845.43,-3221.96"/>
-<text text-anchor="start" x="856.43" y="-3243.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
-<text text-anchor="start" x="881.32" y="-3243.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1248.61" y="-3243.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="1371.34" y="-3243.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1380.23" y="-3243.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3161.96 845.43,-3221.96 1421.43,-3221.96 1421.43,-3161.96 845.43,-3161.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-3161.96 845.43,-3221.96 1421.43,-3221.96 1421.43,-3161.96 845.43,-3161.96"/>
-<text text-anchor="start" x="856.43" y="-3182.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">earned_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1287.7" y="-3183.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3101.96 845.43,-3161.96 1421.43,-3161.96 1421.43,-3101.96 845.43,-3101.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-3101.96 845.43,-3161.96 1421.43,-3161.96 1421.43,-3101.96 845.43,-3101.96"/>
-<text text-anchor="start" x="856.43" y="-3122.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">served_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1287.7" y="-3123.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3041.96 845.43,-3101.96 1421.43,-3101.96 1421.43,-3041.96 845.43,-3041.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-3041.96 845.43,-3101.96 1421.43,-3101.96 1421.43,-3041.96 845.43,-3041.96"/>
-<text text-anchor="start" x="856.43" y="-3062.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1309.11" y="-3063.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
-<text text-anchor="start" x="1371.34" y="-3063.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1380.23" y="-3063.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2981.96 845.43,-3041.96 1421.43,-3041.96 1421.43,-2981.96 845.43,-2981.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-2981.96 845.43,-3041.96 1421.43,-3041.96 1421.43,-2981.96 845.43,-2981.96"/>
-<text text-anchor="start" x="856.29" y="-3002.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">license_points &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1094.19" y="-3003.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2921.96 845.43,-2981.96 1421.43,-2981.96 1421.43,-2921.96 845.43,-2921.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-2921.96 845.43,-2981.96 1421.43,-2981.96 1421.43,-2921.96 845.43,-2921.96"/>
-<text text-anchor="start" x="856.43" y="-2942.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">position &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1093.95" y="-2943.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2861.96 845.43,-2921.96 1421.43,-2921.96 1421.43,-2861.96 845.43,-2861.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-2861.96 845.43,-2921.96 1421.43,-2921.96 1421.43,-2861.96 845.43,-2861.96"/>
-<text text-anchor="start" x="856.43" y="-2882.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">time &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1294.84" y="-2883.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2801.96 845.43,-2861.96 1421.43,-2861.96 1421.43,-2801.96 845.43,-2801.96"/>
-<polygon fill="none" stroke="#29235c" points="845.43,-2801.96 845.43,-2861.96 1421.43,-2861.96 1421.43,-2801.96 845.43,-2801.96"/>
-<text text-anchor="start" x="856.43" y="-2822.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_time_served_in_pit &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1296.6" y="-2823.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
-<polygon fill="none" stroke="#29235c" stroke-width="2" points="844.43,-2800.96 844.43,-3342.96 1422.43,-3342.96 1422.43,-2800.96 844.43,-2800.96"/>
+<ellipse fill="none" stroke="black" stroke-width="0" cx="1133.43" cy="-3144.96" rx="410.24" ry="384.83"/>
+<polygon fill="#1d71b8" stroke="transparent" points="845.43,-3354.96 845.43,-3414.96 1421.43,-3414.96 1421.43,-3354.96 845.43,-3354.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-3354.96 845.43,-3414.96 1421.43,-3414.96 1421.43,-3354.96 845.43,-3354.96"/>
+<text text-anchor="start" x="924.47" y="-3376.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.Penalty &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3294.96 845.43,-3354.96 1421.43,-3354.96 1421.43,-3294.96 845.43,-3294.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-3294.96 845.43,-3354.96 1421.43,-3354.96 1421.43,-3294.96 845.43,-3294.96"/>
+<text text-anchor="start" x="856.43" y="-3316.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
+<text text-anchor="start" x="881.32" y="-3316.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1248.61" y="-3316.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="1371.34" y="-3316.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1380.23" y="-3316.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3234.96 845.43,-3294.96 1421.43,-3294.96 1421.43,-3234.96 845.43,-3234.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-3234.96 845.43,-3294.96 1421.43,-3294.96 1421.43,-3234.96 845.43,-3234.96"/>
+<text text-anchor="start" x="856.43" y="-3255.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">earned_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1287.7" y="-3256.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3174.96 845.43,-3234.96 1421.43,-3234.96 1421.43,-3174.96 845.43,-3174.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-3174.96 845.43,-3234.96 1421.43,-3234.96 1421.43,-3174.96 845.43,-3174.96"/>
+<text text-anchor="start" x="856.43" y="-3195.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">served_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1287.7" y="-3196.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3114.96 845.43,-3174.96 1421.43,-3174.96 1421.43,-3114.96 845.43,-3114.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-3114.96 845.43,-3174.96 1421.43,-3174.96 1421.43,-3114.96 845.43,-3114.96"/>
+<text text-anchor="start" x="856.43" y="-3135.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1309.11" y="-3136.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
+<text text-anchor="start" x="1371.34" y="-3136.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1380.23" y="-3136.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-3054.96 845.43,-3114.96 1421.43,-3114.96 1421.43,-3054.96 845.43,-3054.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-3054.96 845.43,-3114.96 1421.43,-3114.96 1421.43,-3054.96 845.43,-3054.96"/>
+<text text-anchor="start" x="856.29" y="-3075.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">license_points &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1094.19" y="-3076.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2994.96 845.43,-3054.96 1421.43,-3054.96 1421.43,-2994.96 845.43,-2994.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-2994.96 845.43,-3054.96 1421.43,-3054.96 1421.43,-2994.96 845.43,-2994.96"/>
+<text text-anchor="start" x="856.43" y="-3015.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">position &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1093.95" y="-3016.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2934.96 845.43,-2994.96 1421.43,-2994.96 1421.43,-2934.96 845.43,-2934.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-2934.96 845.43,-2994.96 1421.43,-2994.96 1421.43,-2934.96 845.43,-2934.96"/>
+<text text-anchor="start" x="856.43" y="-2955.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">time &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1294.84" y="-2956.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="845.43,-2874.96 845.43,-2934.96 1421.43,-2934.96 1421.43,-2874.96 845.43,-2874.96"/>
+<polygon fill="none" stroke="#29235c" points="845.43,-2874.96 845.43,-2934.96 1421.43,-2934.96 1421.43,-2874.96 845.43,-2874.96"/>
+<text text-anchor="start" x="856.43" y="-2895.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">is_time_served_in_pit &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1296.6" y="-2896.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">boolean</text>
+<polygon fill="none" stroke="#29235c" stroke-width="2" points="844.43,-2873.96 844.43,-3415.96 1422.43,-3415.96 1422.43,-2873.96 844.43,-2873.96"/>
 </a>
 </g>
 </g>
@@ -1393,64 +1399,64 @@
 <!-- formula_one.Penalty&#45;&gt;formula_one.SessionEntry -->
 <g id="edge18" class="edge">
 <title>formula_one.Penalty:e&#45;&gt;formula_one.SessionEntry:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M1422.43,-3191.96C1715.04,-3191.96 1788.12,-3250.56 2075.58,-3251.94"/>
-<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.89,-3255.44 2085.89,-3251.96 2075.9,-3248.44 2075.89,-3255.44"/>
-<text text-anchor="middle" x="2094.79" y="-3261.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="1416.21" y="-3201.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M1422.43,-3264.96C1715.04,-3264.96 1788.12,-3323.56 2075.58,-3324.94"/>
+<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.89,-3328.44 2085.89,-3324.96 2075.9,-3321.44 2075.89,-3328.44"/>
+<text text-anchor="middle" x="2094.79" y="-3334.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="1416.21" y="-3274.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.Penalty&#45;&gt;formula_one.SessionEntry -->
 <!-- formula_one.Penalty&#45;&gt;formula_one.SessionEntry -->
 <g id="edge20" class="edge">
 <title>formula_one.Penalty:e&#45;&gt;formula_one.SessionEntry:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M1422.43,-3131.96C1718.72,-3131.96 1784.77,-3249.28 2075.89,-3251.92"/>
-<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.88,-3255.42 2085.89,-3251.96 2075.91,-3248.42 2075.88,-3255.42"/>
-<text text-anchor="middle" x="2077" y="-3223.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="1416.21" y="-3141.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M1422.43,-3204.96C1718.72,-3204.96 1784.77,-3322.28 2075.89,-3324.92"/>
+<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.88,-3328.42 2085.89,-3324.96 2075.91,-3321.42 2075.88,-3328.42"/>
+<text text-anchor="middle" x="2077" y="-3296.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="1416.21" y="-3214.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.PitStop -->
 <g id="formula_one.PitStop" class="node">
 <title>formula_one.PitStop</title>
 <g id="a_formula_one.PitStop"><a xlink:title="formula_one.PitStop&#10;&#10;Pit Stop information for a session&#10;&#10;*table: public.formula_one_pitstop*&#10;">
-<ellipse fill="none" stroke="black" stroke-width="0" cx="343.65" cy="-4021.96" rx="343.81" ry="342.48"/>
-<polygon fill="#1d71b8" stroke="transparent" points="102.65,-4201.96 102.65,-4261.96 584.65,-4261.96 584.65,-4201.96 102.65,-4201.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-4201.96 102.65,-4261.96 584.65,-4261.96 584.65,-4201.96 102.65,-4201.96"/>
-<text text-anchor="start" x="136.47" y="-4223.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.PitStop &#160;&#160;&#160;&#160;&#160;&#160;</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4141.96 102.65,-4201.96 584.65,-4201.96 584.65,-4141.96 102.65,-4141.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-4141.96 102.65,-4201.96 584.65,-4201.96 584.65,-4141.96 102.65,-4141.96"/>
-<text text-anchor="start" x="113.65" y="-4163.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
-<text text-anchor="start" x="138.54" y="-4163.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
-<text text-anchor="start" x="411.84" y="-4163.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="534.56" y="-4163.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="543.46" y="-4163.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4081.96 102.65,-4141.96 584.65,-4141.96 584.65,-4081.96 102.65,-4081.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-4081.96 102.65,-4141.96 584.65,-4141.96 584.65,-4081.96 102.65,-4081.96"/>
-<text text-anchor="start" x="113.65" y="-4102.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">session_entry_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="411.84" y="-4103.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<text text-anchor="start" x="534.56" y="-4103.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="543.46" y="-4103.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4021.96 102.65,-4081.96 584.65,-4081.96 584.65,-4021.96 102.65,-4021.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-4021.96 102.65,-4081.96 584.65,-4081.96 584.65,-4021.96 102.65,-4021.96"/>
-<text text-anchor="start" x="113.65" y="-4042.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">lap_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="450.93" y="-4043.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3961.96 102.65,-4021.96 584.65,-4021.96 584.65,-3961.96 102.65,-3961.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-3961.96 102.65,-4021.96 584.65,-4021.96 584.65,-3961.96 102.65,-3961.96"/>
-<text text-anchor="start" x="113.65" y="-3982.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
-<text text-anchor="start" x="472.33" y="-3983.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
-<text text-anchor="start" x="534.56" y="-3983.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="543.46" y="-3983.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3901.96 102.65,-3961.96 584.65,-3961.96 584.65,-3901.96 102.65,-3901.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-3901.96 102.65,-3961.96 584.65,-3961.96 584.65,-3901.96 102.65,-3901.96"/>
-<text text-anchor="start" x="113.64" y="-3922.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">number &#160;&#160;&#160;</text>
-<text text-anchor="start" x="257.41" y="-3923.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3841.96 102.65,-3901.96 584.65,-3901.96 584.65,-3841.96 102.65,-3841.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-3841.96 102.65,-3901.96 584.65,-3901.96 584.65,-3841.96 102.65,-3841.96"/>
-<text text-anchor="start" x="113.65" y="-3862.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">duration &#160;&#160;&#160;</text>
-<text text-anchor="start" x="458.06" y="-3863.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3781.96 102.65,-3841.96 584.65,-3841.96 584.65,-3781.96 102.65,-3781.96"/>
-<polygon fill="none" stroke="#29235c" points="102.65,-3781.96 102.65,-3841.96 584.65,-3841.96 584.65,-3781.96 102.65,-3781.96"/>
-<text text-anchor="start" x="113.65" y="-3802.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">local_timestamp &#160;&#160;&#160;</text>
-<text text-anchor="start" x="511.42" y="-3803.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
-<polygon fill="none" stroke="#29235c" stroke-width="2" points="101.65,-3780.96 101.65,-4262.96 585.65,-4262.96 585.65,-3780.96 101.65,-3780.96"/>
+<ellipse fill="none" stroke="black" stroke-width="0" cx="343.65" cy="-4094.96" rx="343.81" ry="342.48"/>
+<polygon fill="#1d71b8" stroke="transparent" points="102.65,-4274.96 102.65,-4334.96 584.65,-4334.96 584.65,-4274.96 102.65,-4274.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-4274.96 102.65,-4334.96 584.65,-4334.96 584.65,-4274.96 102.65,-4274.96"/>
+<text text-anchor="start" x="136.47" y="-4296.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;formula_one.PitStop &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4214.96 102.65,-4274.96 584.65,-4274.96 584.65,-4214.96 102.65,-4214.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-4214.96 102.65,-4274.96 584.65,-4274.96 584.65,-4214.96 102.65,-4214.96"/>
+<text text-anchor="start" x="113.65" y="-4236.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
+<text text-anchor="start" x="138.54" y="-4236.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
+<text text-anchor="start" x="411.84" y="-4236.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="534.56" y="-4236.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="543.46" y="-4236.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4154.96 102.65,-4214.96 584.65,-4214.96 584.65,-4154.96 102.65,-4154.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-4154.96 102.65,-4214.96 584.65,-4214.96 584.65,-4154.96 102.65,-4154.96"/>
+<text text-anchor="start" x="113.65" y="-4175.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">session_entry_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="411.84" y="-4176.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<text text-anchor="start" x="534.56" y="-4176.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="543.46" y="-4176.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4094.96 102.65,-4154.96 584.65,-4154.96 584.65,-4094.96 102.65,-4094.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-4094.96 102.65,-4154.96 584.65,-4154.96 584.65,-4094.96 102.65,-4094.96"/>
+<text text-anchor="start" x="113.65" y="-4115.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">lap_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="450.93" y="-4116.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">big_auto</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-4034.96 102.65,-4094.96 584.65,-4094.96 584.65,-4034.96 102.65,-4034.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-4034.96 102.65,-4094.96 584.65,-4094.96 584.65,-4034.96 102.65,-4034.96"/>
+<text text-anchor="start" x="113.65" y="-4055.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">api_id &#160;&#160;&#160;</text>
+<text text-anchor="start" x="472.33" y="-4056.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
+<text text-anchor="start" x="534.56" y="-4056.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="543.46" y="-4056.16" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3974.96 102.65,-4034.96 584.65,-4034.96 584.65,-3974.96 102.65,-3974.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-3974.96 102.65,-4034.96 584.65,-4034.96 584.65,-3974.96 102.65,-3974.96"/>
+<text text-anchor="start" x="113.64" y="-3995.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">number &#160;&#160;&#160;</text>
+<text text-anchor="start" x="257.41" y="-3996.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">positive_small_integer</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3914.96 102.65,-3974.96 584.65,-3974.96 584.65,-3914.96 102.65,-3914.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-3914.96 102.65,-3974.96 584.65,-3974.96 584.65,-3914.96 102.65,-3914.96"/>
+<text text-anchor="start" x="113.65" y="-3935.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">duration &#160;&#160;&#160;</text>
+<text text-anchor="start" x="458.06" y="-3936.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">duration</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="102.65,-3854.96 102.65,-3914.96 584.65,-3914.96 584.65,-3854.96 102.65,-3854.96"/>
+<polygon fill="none" stroke="#29235c" points="102.65,-3854.96 102.65,-3914.96 584.65,-3914.96 584.65,-3854.96 102.65,-3854.96"/>
+<text text-anchor="start" x="113.65" y="-3875.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">local_timestamp &#160;&#160;&#160;</text>
+<text text-anchor="start" x="511.42" y="-3876.16" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">char</text>
+<polygon fill="none" stroke="#29235c" stroke-width="2" points="101.65,-3853.96 101.65,-4335.96 585.65,-4335.96 585.65,-3853.96 101.65,-3853.96"/>
 </a>
 </g>
 </g>
@@ -1458,19 +1464,19 @@
 <!-- formula_one.PitStop&#45;&gt;formula_one.Lap -->
 <g id="edge24" class="edge">
 <title>formula_one.PitStop:e&#45;&gt;formula_one.Lap:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M585.65,-4051.96C718.08,-4051.96 748.06,-4108.95 875.28,-4111.85"/>
-<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="875.39,-4115.35 885.43,-4111.96 875.47,-4108.35 875.39,-4115.35"/>
-<text text-anchor="middle" x="876.54" y="-4121.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="594.55" y="-4061.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M585.65,-4124.96C718.08,-4124.96 748.06,-4181.95 875.28,-4184.85"/>
+<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="875.39,-4188.35 885.43,-4184.96 875.47,-4181.35 875.39,-4188.35"/>
+<text text-anchor="middle" x="876.54" y="-4194.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="594.55" y="-4134.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
 <!-- formula_one.PitStop&#45;&gt;formula_one.SessionEntry -->
 <!-- formula_one.PitStop&#45;&gt;formula_one.SessionEntry -->
 <g id="edge22" class="edge">
 <title>formula_one.PitStop:e&#45;&gt;formula_one.SessionEntry:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M585.65,-4111.96C905.79,-4111.96 486.37,-2893.24 723.31,-2677.96 993.12,-2432.81 1208.76,-2533.69 1543.55,-2677.96 1862.73,-2815.5 1737.44,-3243.49 2075.75,-3251.84"/>
-<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.85,-3255.34 2085.89,-3251.96 2075.94,-3248.34 2075.85,-3255.34"/>
-<text text-anchor="middle" x="2094.79" y="-3223.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="591.88" y="-4121.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M585.65,-4184.96C905.79,-4184.96 486.37,-2966.24 723.31,-2750.96 993.12,-2505.81 1208.76,-2606.69 1543.55,-2750.96 1862.73,-2888.5 1737.44,-3316.49 2075.75,-3324.84"/>
+<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="2075.85,-3328.34 2085.89,-3324.96 2075.94,-3321.34 2075.85,-3328.34"/>
+<text text-anchor="middle" x="2094.79" y="-3296.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="591.88" y="-4194.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.PointSystem -->
 <g id="formula_one.PointSystem" class="node">
@@ -1736,25 +1742,25 @@
 <!-- formula_one.SessionEntry&#45;&gt;formula_one.positive_small_integer_sessionentry_status -->
 <g id="edge74" class="edge">
 <title>formula_one.SessionEntry:e&#45;&gt;formula_one.positive_small_integer_sessionentry_status:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M3032.89,-2891.96C3465.02,-2891.96 3515.34,-2561.96 3947.47,-2561.96"/>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M3032.89,-2964.96C3477.09,-2964.96 3503.28,-2561.96 3947.47,-2561.96"/>
 </g>
 <!-- formula_one.SessionEntry&#45;&gt;formula_one.RoundEntry -->
 <!-- formula_one.SessionEntry&#45;&gt;formula_one.RoundEntry -->
 <g id="edge42" class="edge">
 <title>formula_one.SessionEntry:e&#45;&gt;formula_one.RoundEntry:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M3032.89,-3131.96C3526.91,-3131.96 3651.36,-3072.78 4140.32,-3071.97"/>
-<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="4140.48,-3075.47 4150.47,-3071.96 4140.47,-3068.47 4140.48,-3075.47"/>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M3032.89,-3204.96C3529.68,-3204.96 3648.65,-3073.77 4140.27,-3071.98"/>
+<polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="4140.48,-3075.48 4150.47,-3071.96 4140.47,-3068.48 4140.48,-3075.48"/>
 <text text-anchor="middle" x="4141.58" y="-3081.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="3039.12" y="-3141.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<text text-anchor="middle" x="3039.12" y="-3214.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.SessionEntry&#45;&gt;formula_one.Session -->
 <!-- formula_one.SessionEntry&#45;&gt;formula_one.Session -->
 <g id="edge40" class="edge">
 <title>formula_one.SessionEntry:e&#45;&gt;formula_one.Session:w</title>
-<path fill="none" stroke="#29235c" stroke-width="3" d="M3032.89,-3191.96C3665.22,-3191.96 3392.7,-4210.93 4015.31,-4221.87"/>
+<path fill="none" stroke="#29235c" stroke-width="3" d="M3032.89,-3264.96C3642.25,-3264.96 3415.27,-4211.24 4015.23,-4221.87"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="4015.44,-4225.37 4025.47,-4221.96 4015.5,-4218.37 4015.44,-4225.37"/>
 <text text-anchor="middle" x="4016.58" y="-4193.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
-<text text-anchor="middle" x="3039.12" y="-3201.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<text text-anchor="middle" x="3039.12" y="-3274.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.Team&#45;&gt;formula_one.BaseTeam -->
 <!-- formula_one.Team&#45;&gt;formula_one.BaseTeam -->
@@ -1906,7 +1912,7 @@
 <title>formula_one.TeamDriver:e&#45;&gt;formula_one.Driver:w</title>
 <path fill="none" stroke="#29235c" stroke-width="3" d="M6748.58,-2259.96C7246.69,-2259.96 7355.25,-2462.17 7848.04,-2464.93"/>
 <polygon fill="#29235c" stroke="#29235c" stroke-width="3" points="7848.26,-2468.43 7858.27,-2464.96 7848.28,-2461.43 7848.26,-2468.43"/>
-<text text-anchor="middle" x="7867.16" y="-2464.96" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
+<text text-anchor="middle" x="7849.37" y="-2474.56" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 <text text-anchor="middle" x="6742.36" y="-2231.16" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 </g>
 <!-- formula_one.TeamDriver&#45;&gt;formula_one.Season -->
