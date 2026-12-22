@@ -7,8 +7,8 @@ import re
 
 from django.core.exceptions import SuspiciousOperation
 from django.http.request import HttpRequest
-from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.log_exporter import OTLPLogExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
 from opentelemetry.sdk.logs import LoggerProvider
 from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
@@ -29,6 +29,15 @@ logger_provider = LoggerProvider(resource=RESOURCE)
 # With a value of "api-key=<LICENSE KEY>"
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+
+# Adds otelTraceID/otelSpanID to every record for the console format; the OTLP handler leaves them
+# out of attributes, as OTLP logs carry trace context in their own fields. Handler auto-setup is off
+# (CustomLoggingHandler is configured in LOG_CONFIG) and so is basicConfig, so logs aren't duplicated.
+LoggingInstrumentor().instrument(
+    inject_trace_context=True,
+    set_logging_format=False,
+    enable_log_auto_instrumentation=False,
+)
 
 INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
 ATTRIBUTE_NAMES = {
@@ -76,19 +85,6 @@ class GunicornMetadataFilter(logging.Filter):
         return True
 
 
-class TraceContextFormatter(logging.Formatter):
-    # Not set on the record, or the OTLP handler would export the ids again as attributes.
-
-    def formatMessage(self, record: logging.LogRecord) -> str:  # noqa: N802
-        message = super().formatMessage(record)
-        span_context = trace.get_current_span().get_span_context()
-        if not span_context.is_valid:
-            return message
-        trace_id = trace.format_trace_id(span_context.trace_id)
-        span_id = trace.format_span_id(span_context.span_id)
-        return f"{message} trace_id={trace_id} span_id={span_id}"
-
-
 class CustomLoggingHandler(LoggingHandler):
     def filter(self, record: logging.LogRecord) -> bool:
         if record.exc_info:
@@ -129,8 +125,11 @@ LOG_CONFIG = {
     "disable_existing_loggers": False,
     "formatters": {
         "standard": {
-            "()": "jolpica_api.logging.TraceContextFormatter",
-            "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+            "format": (
+                "%(asctime)s %(levelname)s %(name)s [trace_id=%(otelTraceID)s span_id=%(otelSpanID)s] %(message)s"
+            ),
+            # For records created before LoggingInstrumentor added its record factory.
+            "defaults": {"otelTraceID": "0", "otelSpanID": "0"},
         },
     },
     "filters": {

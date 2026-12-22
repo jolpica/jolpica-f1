@@ -52,15 +52,10 @@ access_log_format = (
 logconfig_dict = LOG_CONFIG
 
 
-REQUEST_SPAN_ATTR = "jolpica_request_span"
-
-
 # Hooks, not middleware, so the span also covers the access log written after the app returns.
 def pre_request(worker: Worker, req: Request) -> None:
-    setattr(req, REQUEST_SPAN_ATTR, start_request_span(req.headers))
+    start_request_span(req.headers)
 
 
 def post_request(worker: Worker, req: Request, environ: dict[str, Any], resp: Any) -> None:
-    request_span = getattr(req, REQUEST_SPAN_ATTR, None)
-    if request_span is not None:
-        end_request_span(request_span)
+    end_request_span()
