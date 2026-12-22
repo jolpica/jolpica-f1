@@ -60,6 +60,14 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = pagination.ErgastAPIPagination
     lookup_field: str | None = None
 
+    @property
+    def default_response_headers(self) -> dict[str, str]:
+        headers = super().default_response_headers
+        # Only drops DRF's Vary: Accept; middleware (e.g. CORS, sessions) adds other Vary values later.
+        if self.kwargs.get("format"):
+            headers.pop("Vary", None)
+        return headers
+
     query_session_entries = None
     query_team = None
     query_driver = None

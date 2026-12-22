@@ -82,6 +82,7 @@
         "points": 26.0,
         "laps": 52,
         "car_number": 1,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -128,6 +129,7 @@
         "points": 18.0,
         "laps": 52,
         "car_number": 4,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -174,6 +176,7 @@
         "points": 15.0,
         "laps": 52,
         "car_number": 44,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -220,6 +223,7 @@
         "points": 12.0,
         "laps": 52,
         "car_number": 81,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -266,6 +270,7 @@
         "points": 10.0,
         "laps": 52,
         "car_number": 63,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -312,6 +317,7 @@
         "points": 8.0,
         "laps": 52,
         "car_number": 11,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -358,6 +364,7 @@
         "points": 6.0,
         "laps": 52,
         "car_number": 14,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -404,6 +411,7 @@
         "points": 4.0,
         "laps": 52,
         "car_number": 23,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -450,6 +458,7 @@
         "points": 2.0,
         "laps": 52,
         "car_number": 16,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -496,6 +505,7 @@
         "points": 1.0,
         "laps": 52,
         "car_number": 55,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -542,6 +552,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 2,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -587,6 +598,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 77,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -633,6 +645,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 27,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -679,6 +692,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 18,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -724,6 +738,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 24,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -769,6 +784,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 22,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -814,6 +830,7 @@
         "points": 0.0,
         "laps": 52,
         "car_number": 21,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -860,6 +877,7 @@
         "points": 0.0,
         "laps": 46,
         "car_number": 10,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -906,6 +924,7 @@
         "points": 0.0,
         "laps": 31,
         "car_number": 20,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",
@@ -952,6 +971,7 @@
         "points": 0.0,
         "laps": 9,
         "car_number": 31,
+        "is_pit_lane_start": false,
         "components": {
           "GRID": {
             "key": "GRID",

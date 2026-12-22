@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
+FROM mcr.microsoft.com/devcontainers/python:3-3.15-bookworm
 
 # Remove outdated Yarn repository to prevent GPG errors
 USER root
@@ -6,7 +6,7 @@ RUN rm -f /etc/apt/sources.list.d/yarn.list
 
 USER vscode
 
-ENV UV_VERSION=0.13.14
+ENV UV_VERSION=0.13.17
 ENV PYTHONUNBUFFERED=1
 
 ENV VIRTUAL_ENV=/home/vscode/.venv

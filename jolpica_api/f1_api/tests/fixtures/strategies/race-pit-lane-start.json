@@ -1,0 +1,44 @@
+{
+  "driver": {
+    "id": "stroll",
+    "url": "http://api.example.com/drivers/stroll",
+    "abbreviation": "STR",
+    "given_name": "Lance",
+    "family_name": "Stroll",
+    "nationality": null,
+    "country_code": null,
+    "country_flag": null,
+    "permanent_car_number": null,
+    "date_of_birth": null,
+    "wikipedia": null
+  },
+  "team": {
+    "id": "aston_martin",
+    "url": "http://api.example.com/teams/aston_martin",
+    "name": "Aston Martin",
+    "primary_color": "#229971",
+    "nationality": null,
+    "country_code": null,
+    "country_flag": null,
+    "wikipedia": null
+  },
+  "position": 12,
+  "position_text": "12",
+  "time": "1:21:30.100",
+  "is_classified": true,
+  "status": null,
+  "points": 0.0,
+  "laps": 53,
+  "car_number": 18,
+  "is_pit_lane_start": true,
+  "driver_of_the_day_percentage": null,
+  "driver_of_the_day_winner": null,
+  "components": {
+    "GRID": {
+      "key": "GRID",
+      "name": "Grid Position",
+      "position": 20,
+      "time": null
+    }
+  }
+}

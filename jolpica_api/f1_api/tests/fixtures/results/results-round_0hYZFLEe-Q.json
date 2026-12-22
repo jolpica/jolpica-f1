@@ -97,6 +97,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 1,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -148,6 +149,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 4,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -199,6 +201,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 81,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -250,6 +253,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 16,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -301,6 +305,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 55,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -352,6 +357,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 63,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -403,6 +409,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 44,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -454,6 +461,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 23,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -505,6 +513,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 14,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -556,6 +565,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 10,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -607,6 +617,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 27,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -652,6 +663,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 18,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -697,6 +709,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 31,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -742,6 +755,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 2,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -787,6 +801,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 11,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -824,6 +839,7 @@
         "is_classified": false,
         "status": "DISQUALIFIED",
         "car_number": 77,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -867,6 +883,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 22,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -905,6 +922,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 24,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -943,6 +961,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 21,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",
@@ -982,6 +1001,7 @@
         "is_classified": true,
         "status": "FINISHED",
         "car_number": 20,
+        "is_pit_lane_start": false,
         "components": {
           "Q1": {
             "key": "Q1",

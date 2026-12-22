@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from jolpica.formula_one.models import Session
 
 
-def normalize_pit_stop_timestamp(local_time: str | None, session: "Session") -> str | None:
+def normalize_pit_stop_timestamp(local_time: str | None, session: Session) -> str | None:
     """Ensure a pit stop timestamp includes a date.
 
     current records store only a time (e.g. '17:59:17'). When that happens
