@@ -126,7 +126,6 @@ LOG_CONFIG = {
             "format": (
                 "%(asctime)s %(levelname)s %(name)s [trace_id=%(otelTraceID)s span_id=%(otelSpanID)s] %(message)s"
             ),
-            # Records created before instrument() runs lack the ids.
             "defaults": {"otelTraceID": "0", "otelSpanID": "0"},
         },
     },

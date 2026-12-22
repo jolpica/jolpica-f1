@@ -1,6 +1,6 @@
 """Gunicorn Configuration
 
-https://docs.gunicorn.org/en/latest/settings.html
+https://gunicorn.org/reference/settings/
 """
 
 from typing import Any
@@ -52,10 +52,14 @@ access_log_format = (
 logconfig_dict = LOG_CONFIG
 
 
-# Hooks, not middleware, so the span also covers the access log written after the app returns.
 def pre_request(worker: Worker, req: Request) -> None:
+    """Gunicorn server hook: https://gunicorn.org/reference/settings/#pre_request
+
+    A hook rather than middleware, so the span also covers the access log written after the app returns.
+    """
     start_request_span(req.headers)
 
 
 def post_request(worker: Worker, req: Request, environ: dict[str, Any], resp: Any) -> None:
+    """Gunicorn server hook: https://gunicorn.org/reference/settings/#post_request"""
     end_request_span()
