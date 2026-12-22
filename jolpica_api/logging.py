@@ -8,6 +8,7 @@ import re
 from django.core.exceptions import SuspiciousOperation
 from django.http.request import HttpRequest
 from opentelemetry.exporter.otlp.proto.grpc.log_exporter import OTLPLogExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
 from opentelemetry.sdk.logs import LoggerProvider
 from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
@@ -28,6 +29,13 @@ logger_provider = LoggerProvider(resource=RESOURCE)
 # With a value of "api-key=<LICENSE KEY>"
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+
+# CustomLoggingHandler is configured in LOG_CONFIG, so the instrumentor must not add its own handler.
+LoggingInstrumentor().instrument(
+    inject_trace_context=True,
+    set_logging_format=False,
+    enable_log_auto_instrumentation=False,
+)
 
 INTEGER_METADATA_KEYS = frozenset({"STATUS", "DURATION"})
 ATTRIBUTE_NAMES = {
@@ -114,7 +122,12 @@ LOG_CONFIG = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-        "standard": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+        "standard": {
+            "format": (
+                "%(asctime)s %(levelname)s %(name)s [trace_id=%(otelTraceID)s span_id=%(otelSpanID)s] %(message)s"
+            ),
+            "defaults": {"otelTraceID": "0", "otelSpanID": "0"},
+        },
     },
     "filters": {
         "gunicorn_metadata": {

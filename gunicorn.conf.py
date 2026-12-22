@@ -1,9 +1,15 @@
 """Gunicorn Configuration
 
-https://docs.gunicorn.org/en/latest/settings.html
+https://gunicorn.org/reference/settings/
 """
 
+from typing import Any
+
+from gunicorn.http.message import Request
+from gunicorn.workers.base import Worker
+
 from jolpica_api.logging import LOG_CONFIG
+from jolpica_api.tracing import end_request_span, start_request_span
 
 wsgi_app = "jolpica_api.wsgi:application"
 
@@ -44,3 +50,16 @@ access_log_format = (
 )
 
 logconfig_dict = LOG_CONFIG
+
+
+def pre_request(worker: Worker, req: Request) -> None:
+    """Gunicorn server hook: https://gunicorn.org/reference/settings/#pre_request
+
+    A hook rather than middleware, so the span also covers the access log written after the app returns.
+    """
+    start_request_span(req.headers)
+
+
+def post_request(worker: Worker, req: Request, environ: dict[str, Any], resp: Any) -> None:
+    """Gunicorn server hook: https://gunicorn.org/reference/settings/#post_request"""
+    end_request_span()
