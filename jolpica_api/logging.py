@@ -30,9 +30,7 @@ logger_provider = LoggerProvider(resource=RESOURCE)
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
-# Adds otelTraceID/otelSpanID to every record for the console format; the OTLP handler leaves them
-# out of attributes, as OTLP logs carry trace context in their own fields. Handler auto-setup is off
-# (CustomLoggingHandler is configured in LOG_CONFIG) and so is basicConfig, so logs aren't duplicated.
+# CustomLoggingHandler is configured in LOG_CONFIG, so the instrumentor must not add its own handler.
 LoggingInstrumentor().instrument(
     inject_trace_context=True,
     set_logging_format=False,
@@ -128,7 +126,7 @@ LOG_CONFIG = {
             "format": (
                 "%(asctime)s %(levelname)s %(name)s [trace_id=%(otelTraceID)s span_id=%(otelSpanID)s] %(message)s"
             ),
-            # For records created before LoggingInstrumentor added its record factory.
+            # Records created before instrument() runs lack the ids.
             "defaults": {"otelTraceID": "0", "otelSpanID": "0"},
         },
     },

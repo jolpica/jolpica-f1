@@ -31,7 +31,6 @@ def _current_ids() -> tuple[str, str]:
 
 
 def _record(message: str) -> logging.LogRecord:
-    """Create a record through the installed record factory, as loggers do."""
     return logging.getLogRecordFactory()("test", logging.INFO, __file__, 0, message, None, None)
 
 
