@@ -90,6 +90,7 @@ if DEPLOYMENT_ENV in ("LOCAL", "SANDBOX"):
 # Middleware
 
 MIDDLEWARE = [
+    "jolpica_api.deployment_utils.opentelemetry_metrics_middleware",
     "jolpica_api.deployment_utils.client_ip_middleware",
     "jolpica_api.deployment_utils.ip_blocks_middleware",
     "jolpica_api.deployment_utils.queryparam_blocks_middleware",
@@ -102,7 +103,6 @@ MIDDLEWARE = [
     "jolpica_api.authentication.middleware.auth_logging_middleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "jolpica_api.deployment_utils.opentelemetry_metrics_middleware",
     "django_ratelimit.middleware.RatelimitMiddleware",
 ]
 if DEPLOYMENT_ENV in ("LOCAL", "SANDBOX"):
