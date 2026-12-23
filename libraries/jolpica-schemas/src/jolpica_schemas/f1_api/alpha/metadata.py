@@ -29,6 +29,19 @@ class PaginationMetadata(DetailMetadata):
     previous_url: HttpUrl | None = None
 
 
+class CursorPaginationMetadata(DetailMetadata):
+    """Metadata for keyset (cursor) paginated lists. No total count: counting is what makes deep offset pages slow."""
+
+    page_size: int
+    next_url: HttpUrl | None = None
+    previous_url: HttpUrl | None = None
+
+
+class CursorPaginatedResponse[T](BaseModel):
+    metadata: CursorPaginationMetadata
+    data: T
+
+
 class PaginatedResponse[T](BaseModel):
     metadata: PaginationMetadata
     data: T

@@ -182,8 +182,13 @@ def get_pagination_param_names(pagination_class: type | None) -> set[str]:
 
     param_names: set[str] = set()
 
+    # Cursor pagination uses a single opaque cursor parameter
+    if hasattr(pagination_class, "cursor_query_param"):
+        cursor_param = pagination_class.cursor_query_param
+        if isinstance(cursor_param, str) and cursor_param:
+            param_names.add(cursor_param)
     # Check for page parameter (default is 'page')
-    if hasattr(pagination_class, "page_query_param"):
+    elif hasattr(pagination_class, "page_query_param"):
         page_param = pagination_class.page_query_param
         if isinstance(page_param, str) and page_param:
             param_names.add(page_param)

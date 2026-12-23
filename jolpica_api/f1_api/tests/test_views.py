@@ -235,3 +235,47 @@ def test_session_entry_exposes_is_pit_lane_start(api_client: APIClient) -> None:
     data = response.json()["data"]
     assert data["grid"] == 20
     assert data["is_pit_lane_start"] is True
+
+
+@pytest.mark.django_db
+def test_laps_cursor_pagination(
+    api_client: APIClient, sample_season_data: f1.Season, django_assert_max_num_queries
+) -> None:
+    """Laps use keyset pagination: ordered by id, no count, stable cursors, no offset."""
+    url = reverse("core-laps-list")
+
+    with django_assert_max_num_queries(10):
+        first = api_client.get(url)
+    assert first.status_code == 200
+    body = first.json()
+    assert "count" not in body["metadata"]
+    assert body["metadata"]["page_size"] == 100
+    assert body["metadata"]["next_url"] is not None
+    assert body["metadata"].get("previous_url") is None
+    first_ids = [lap["id"] for lap in body["data"]]
+    assert first_ids == list(f1.Lap.objects.order_by("id").values_list("api_id", flat=True)[:100])
+
+    second = api_client.get(body["metadata"]["next_url"])
+    assert second.status_code == 200
+    second_body = second.json()
+    second_ids = [lap["id"] for lap in second_body["data"]]
+    assert second_ids == list(f1.Lap.objects.order_by("id").values_list("api_id", flat=True)[100:200])
+
+    # Adding a row must not change an already-issued page or its cursor URL.
+    session_entry = f1.SessionEntry.objects.first()
+    assert session_entry is not None
+    f1.Lap.objects.create(session_entry=session_entry, number=9999, api_id="lap_cache_stability_test")
+    again = api_client.get(body["metadata"]["next_url"]).json()
+    assert [lap["id"] for lap in again["data"]] == second_ids
+
+    # Going back from page two returns page one.
+    back = api_client.get(second_body["metadata"]["previous_url"]).json()
+    assert [lap["id"] for lap in back["data"]] == first_ids
+
+
+@pytest.mark.django_db
+def test_laps_rejects_legacy_page_param(api_client: APIClient, sample_season_data: f1.Season) -> None:
+    """Offset ?page= is gone; a clear 400 beats silently serving page one to clients walking pages."""
+    response = api_client.get(reverse("core-laps-list"), {"page": 7000})
+    assert response.status_code == 400
+    assert "page" in response.json()

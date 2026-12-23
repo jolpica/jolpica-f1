@@ -141,6 +141,9 @@ DATABASES = {
     ),
 }
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
+# Abort any single query running longer than this, so a pathological request can't tie up a worker for minutes.
+DB_STATEMENT_TIMEOUT_MS = env.int("DB_STATEMENT_TIMEOUT_MS", default=30_000)
+DATABASES["default"].setdefault("OPTIONS", {})["options"] = f"-c statement_timeout={DB_STATEMENT_TIMEOUT_MS}"
 DATABASES["default"]["CONN_MAX_AGE"] = 60  # Interim solution to avoid connection errors with psycopg2
 
 # Cache
