@@ -10,7 +10,7 @@ from jolpica_schemas.f1_api.alpha.core.lap import (
     RetrievedLapDetail,
 )
 
-from ...pagination import StandardMetadataCursorPagination
+from ...lap_pagination import LapChronologicalCursorPagination
 from ...serializers.lap import LapSerializer
 from ...utils import pydantic_to_open_api_parameters
 from .base_viewset import BaseFilterableViewSet
@@ -37,12 +37,12 @@ from .base_viewset import BaseFilterableViewSet
 class LapViewSet(BaseFilterableViewSet):
     """
     API endpoint for viewing F1 laps with timing and pit stop data.
-    Uses standard metadata/data response format with cursor pagination, ordered by id. (Alpha Version)
+    Uses standard metadata/data response format with chronological cursor pagination. (Alpha Version)
     """
 
     serializer_class = LapSerializer
-    # ~750k rows: offset pagination made deep pages take minutes. See StandardMetadataCursorPagination.
-    pagination_class = StandardMetadataCursorPagination
+    # ~750k rows: offset pagination made deep pages take minutes. See lap_pagination.py.
+    pagination_class = LapChronologicalCursorPagination
     query_params_class = LapQueryParams
     response_schema_class = LapSummary
 
@@ -86,5 +86,5 @@ class LapViewSet(BaseFilterableViewSet):
             else:
                 queryset = queryset.filter(pit_stop__isnull=True)
 
-        # Ordering (by id) is applied by the cursor pagination class
+        # Chronological ordering is applied by the cursor pagination class
         return queryset

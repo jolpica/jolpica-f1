@@ -237,40 +237,108 @@ def test_session_entry_exposes_is_pit_lane_start(api_client: APIClient) -> None:
     assert data["is_pit_lane_start"] is True
 
 
+def _expected_lap_order(year: int, driver_api_id: str) -> list[str]:
+    """Reference chronological order computed independently of the pagination code."""
+    laps = f1.Lap.objects.filter(
+        session_entry__session__round__season__year=year,
+        session_entry__round_entry__team_driver__driver__api_id=driver_api_id,
+    ).select_related("session_entry__session")
+    return [
+        lap.api_id
+        for lap in sorted(
+            laps,
+            key=lambda lap: (
+                lap.session_entry.session.timestamp,
+                lap.session_entry.session_id,
+                lap.number if lap.number is not None else float("inf"),
+                lap.id,
+            ),
+        )
+    ]
+
+
+def _walk(api_client: APIClient, url: str, key: str) -> tuple[list[str], int]:
+    ids: list[str] = []
+    pages = 0
+    while url:
+        body = api_client.get(url).json()
+        ids += [lap["id"] for lap in body["data"]]
+        url = body["metadata"].get(key)
+        pages += 1
+    return ids, pages
+
+
 @pytest.mark.django_db
-def test_laps_cursor_pagination(
+def test_laps_cursor_pagination_is_chronological(
     api_client: APIClient, sample_season_data: f1.Season, django_assert_max_num_queries
 ) -> None:
-    """Laps use keyset pagination: ordered by id, no count, stable cursors, no offset."""
-    url = reverse("core-laps-list")
+    """Laps are in session-chronological order regardless of lap id, with no gaps/duplicates, forward and back."""
+    # A lap with the newest id but belonging to the oldest session must still be listed first-session-first.
+    year = sample_season_data.year
+    oldest_entry = (
+        f1.SessionEntry.objects.filter(session__round__season__year=year)
+        .order_by("session__timestamp", "session_id")
+        .first()
+    )
+    assert oldest_entry is not None
+    driver_api_id = oldest_entry.round_entry.team_driver.driver.api_id
+    f1.Lap.objects.create(session_entry=oldest_entry, number=9999, api_id="lap_newer_id_older_session")
 
-    with django_assert_max_num_queries(10):
+    url = f"{reverse('core-laps-list')}?year={year}&driver_id={driver_api_id}"
+    with django_assert_max_num_queries(12):
         first = api_client.get(url)
     assert first.status_code == 200
-    body = first.json()
-    assert "count" not in body["metadata"]
-    assert body["metadata"]["page_size"] == 100
-    assert body["metadata"]["next_url"] is not None
-    assert body["metadata"].get("previous_url") is None
-    first_ids = [lap["id"] for lap in body["data"]]
-    assert first_ids == list(f1.Lap.objects.order_by("id").values_list("api_id", flat=True)[:100])
+    metadata = first.json()["metadata"]
+    assert "count" not in metadata
+    assert metadata["page_size"] == 100
+    assert metadata.get("previous_url") is None
 
-    second = api_client.get(body["metadata"]["next_url"])
-    assert second.status_code == 200
-    second_body = second.json()
-    second_ids = [lap["id"] for lap in second_body["data"]]
-    assert second_ids == list(f1.Lap.objects.order_by("id").values_list("api_id", flat=True)[100:200])
+    expected = _expected_lap_order(year, driver_api_id)
+    forward, pages = _walk(api_client, url, "next_url")
+    assert pages > 1, "fixture should span several pages"
+    assert forward == expected
+    assert forward.index("lap_newer_id_older_session") < len(forward) - 1  # not at the end despite newest id
 
-    # Adding a row must not change an already-issued page or its cursor URL.
-    session_entry = f1.SessionEntry.objects.first()
-    assert session_entry is not None
-    f1.Lap.objects.create(session_entry=session_entry, number=9999, api_id="lap_cache_stability_test")
-    again = api_client.get(body["metadata"]["next_url"]).json()
-    assert [lap["id"] for lap in again["data"]] == second_ids
+    # Walk backwards from the last page.
+    last_url = url
+    while (nxt := api_client.get(last_url).json()["metadata"].get("next_url")) is not None:
+        last_url = nxt
+    backward_pages: list[list[str]] = []
+    cursor: str | None = last_url
+    while cursor:
+        body = api_client.get(cursor).json()
+        backward_pages.append([lap["id"] for lap in body["data"]])
+        cursor = body["metadata"].get("previous_url")
+    assert [lap for page in reversed(backward_pages) for lap in page] == expected
 
-    # Going back from page two returns page one.
-    back = api_client.get(second_body["metadata"]["previous_url"]).json()
-    assert [lap["id"] for lap in back["data"]] == first_ids
+
+@pytest.mark.django_db
+def test_laps_cursor_pages_stable_when_laps_appended(api_client: APIClient, sample_season_data: f1.Season) -> None:
+    """Adding a lap to a later session leaves earlier pages (and their cursor URLs) unchanged."""
+    url = reverse("core-laps-list")
+    page_one = api_client.get(url).json()
+    second_url = page_one["metadata"]["next_url"]
+    before = api_client.get(second_url).json()["data"]
+
+    newest_entry = f1.SessionEntry.objects.order_by("-session__timestamp", "-session_id").first()
+    assert newest_entry is not None
+    f1.Lap.objects.create(session_entry=newest_entry, number=9998, api_id="lap_appended_later")
+
+    assert api_client.get(url).json()["data"] == page_one["data"]
+    assert api_client.get(second_url).json()["data"] == before
+
+
+@pytest.mark.django_db
+def test_laps_cursor_with_filter_and_bad_cursor(api_client: APIClient, sample_season_data: f1.Season) -> None:
+    url = reverse("core-laps-list")
+    fastest = api_client.get(url, {"is_fastest_lap": "true"})
+    assert fastest.status_code == 200
+    assert fastest.json()["data"]
+    assert all(lap["is_entry_fastest_lap"] for lap in fastest.json()["data"])
+
+    bad = api_client.get(url, {"cursor": "not-a-cursor"})
+    assert bad.status_code == 400
+    assert "cursor" in bad.json()
 
 
 @pytest.mark.django_db
