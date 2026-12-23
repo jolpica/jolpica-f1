@@ -141,8 +141,6 @@ DATABASES = {
     ),
 }
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
-# Django refuses a connection pool when CONN_MAX_AGE != 0: the pool owns connection lifetime.
-DATABASES["default"]["CONN_MAX_AGE"] = 0
 # psycopg connection pool, shared by the threads of a gunicorn worker (total connections <= workers * max_size).
 # No CONN_HEALTH_CHECKS: it adds a check query, i.e. one extra DB round trip, to every request.
 _db_pool_options: dict[str, Any] = {
