@@ -568,7 +568,7 @@ dependencies = [
     { name = "opentelemetry-exporter-otlp" },
     { name = "opentelemetry-instrumentation-logging" },
     { name = "opentelemetry-sdk" },
-    { name = "psycopg", extra = ["binary"] },
+    { name = "psycopg", extra = ["binary", "pool"] },
     { name = "requests" },
     { name = "tzdata" },
 ]
@@ -608,7 +608,7 @@ requires-dist = [
     { name = "opentelemetry-exporter-otlp", specifier = "~=1.46" },
     { name = "opentelemetry-instrumentation-logging", specifier = "~=0.67b0" },
     { name = "opentelemetry-sdk", specifier = "~=1.46" },
-    { name = "psycopg", extras = ["binary"], specifier = "~=3.3.10" },
+    { name = "psycopg", extras = ["binary", "pool"], specifier = "~=3.3.10" },
     { name = "requests", specifier = "~=2.32" },
     { name = "tzdata", specifier = ">=2025.2,<2027.0" },
 ]
@@ -1022,6 +1022,9 @@ wheels = [
 binary = [
     { name = "psycopg-binary", marker = "implementation_name != 'pypy'" },
 ]
+pool = [
+    { name = "psycopg-pool" },
+]
 
 [[package]]
 name = "psycopg-binary"
@@ -1039,6 +1042,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/32/eb/867ffc880140176f805f78a5f62c33477ceee0ee796111ffc5d8fe18c43d/psycopg_binary-3.3.10-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:0337fd690ffd6f1ed4086b4f5325cc93079f477ebf802321f41df5a84843745d", size = 3328157, upload-time = "2026-12-08T10:26:55.157Z" },
     { url = "https://files.pythonhosted.org/packages/68/4d/34d5b95671af2318abb776476be489de9a9764ab035e8f067e823d98044f/psycopg_binary-3.3.10-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:3c7927d2790f22c86e81087ba35a6ded7b39ef48a6c37754b06760c7ac46132e", size = 3634731, upload-time = "2026-12-08T10:26:59.541Z" },
     { url = "https://files.pythonhosted.org/packages/cb/59/268546abf05975f4e7979589669474a3d663d0d3c5fb947718c8f97d7562/psycopg_binary-3.3.10-cp315-cp315-win_amd64.whl", hash = "sha256:bb52a7f5b5c62f624c8d644a9bbbbbd67b1440c7aec9acf3db85174e508ac35d", size = 3011522, upload-time = "2026-12-08T10:27:03.58Z" },
+]
+
+[[package]]
+name = "psycopg-pool"
+version = "3.3.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ec/f4/bc762708d6dafd1038b15bd4c933cfa4ed9074af3fae9c79991db4858856/psycopg_pool-3.3.4.tar.gz", hash = "sha256:ef1db57fb80c10f7a9bd378fc076a528daf16c1bc6175ca2dedf938ccf05b01f", size = 33892, upload-time = "2026-12-08T10:27:08.997Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/e4/1f7849571176e45c606c1ee06d9a47963a21ec32bf6e1d9e1bbddcb2fc29/psycopg_pool-3.3.4-py3-none-any.whl", hash = "sha256:be97c68ac0bf7c9eb95cd9640a5844e0eff3c5151df8805894d8873f30a8cecd", size = 42507, upload-time = "2026-12-08T10:27:04.944Z" },
 ]
 
 [[package]]

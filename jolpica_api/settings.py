@@ -10,7 +10,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
-from typing import Literal, cast, get_args
+from typing import Any, Literal, cast, get_args
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
@@ -141,7 +141,19 @@ DATABASES = {
     ),
 }
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
-DATABASES["default"]["CONN_MAX_AGE"] = 60  # Interim solution to avoid connection errors with psycopg2
+# Django refuses a connection pool when CONN_MAX_AGE != 0: the pool owns connection lifetime.
+DATABASES["default"]["CONN_MAX_AGE"] = 0
+# psycopg connection pool (shared by all threads of a gunicorn worker). Total connections <= workers * max_size.
+# Keep max_size >= gunicorn `threads` so a request thread never waits for a connection
+# (max_size may be set lower than `threads`: threads then share connections and queue up to `timeout`).
+# Deliberately no CONN_HEALTH_CHECKS: Django would then run a check query on every checkout, costing one extra
+# DB round trip per request (+~25 ms at 20 ms RTT, measured).
+_db_pool_options: dict[str, Any] = {
+    "min_size": env.int("DB_POOL_MIN_SIZE", default=2),
+    "max_size": env.int("DB_POOL_MAX_SIZE", default=5),
+    "timeout": env.float("DB_POOL_TIMEOUT", default=10.0),
+}
+DATABASES["default"].setdefault("OPTIONS", {})["pool"] = _db_pool_options
 
 # Cache
 # https://docs.djangoproject.com/en/4.2/topics/cache/#redis
