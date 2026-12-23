@@ -143,15 +143,15 @@ DATABASES = {
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
 # Django refuses a connection pool when CONN_MAX_AGE != 0: the pool owns connection lifetime.
 DATABASES["default"]["CONN_MAX_AGE"] = 0
-# psycopg connection pool (shared by all threads of a gunicorn worker). Total connections <= workers * max_size.
-# Keep the default max_size equal to gunicorn.conf.py `threads` (enforced by test_db_pool_settings.py), so a
-# request thread never waits for a connection
-# (max_size may be set lower than `threads`: threads then share connections and queue up to `timeout`).
-# Deliberately no CONN_HEALTH_CHECKS: Django would then run a check query on every checkout, costing one extra
-# DB round trip per request (+~25 ms at 20 ms RTT, measured).
+# psycopg connection pool, shared by the threads of a gunicorn worker (total connections <= workers * max_size).
+# No CONN_HEALTH_CHECKS: it adds a check query, i.e. one extra DB round trip, to every request.
 _db_pool_options: dict[str, Any] = {
+    # Connections kept open when idle, so requests rarely pay for a new (remote, TLS) connection.
     "min_size": env.int("DB_POOL_MIN_SIZE", default=2),
+    # Hard cap per worker. Keep it equal to gunicorn `threads` (checked by a test) so no request waits;
+    # lower makes threads share connections.
     "max_size": env.int("DB_POOL_MAX_SIZE", default=5),
+    # Seconds a request waits for a free connection before failing.
     "timeout": env.float("DB_POOL_TIMEOUT", default=10.0),
 }
 DATABASES["default"].setdefault("OPTIONS", {})["pool"] = _db_pool_options
