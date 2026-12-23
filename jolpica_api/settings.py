@@ -147,12 +147,12 @@ DATABASES["default"]["CONN_MAX_AGE"] = 0
 # No CONN_HEALTH_CHECKS: it adds a check query, i.e. one extra DB round trip, to every request.
 _db_pool_options: dict[str, Any] = {
     # Connections kept open when idle, so requests rarely pay for a new (remote, TLS) connection.
-    "min_size": env.int("DB_POOL_MIN_SIZE", default=2),
+    "min_size": 2,
     # Hard cap per worker. Keep it equal to gunicorn `threads` (checked by a test) so no request waits;
     # lower makes threads share connections.
-    "max_size": env.int("DB_POOL_MAX_SIZE", default=5),
+    "max_size": 5,
     # Seconds a request waits for a free connection before failing.
-    "timeout": env.float("DB_POOL_TIMEOUT", default=10.0),
+    "timeout": 10,
 }
 DATABASES["default"].setdefault("OPTIONS", {})["pool"] = _db_pool_options
 
