@@ -10,7 +10,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
-from typing import Literal, cast, get_args
+from typing import Any, Literal, cast, get_args
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
@@ -141,7 +141,16 @@ DATABASES = {
     ),
 }
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
-DATABASES["default"]["CONN_MAX_AGE"] = 60  # Interim solution to avoid connection errors with psycopg2
+# psycopg connection pool, shared by the threads of a gunicorn worker (total connections <= workers * max_size).
+_db_pool_options: dict[str, Any] = {
+    # min_size / max_size are connections per Gunicorn worker (size * workers = total connections).
+    "min_size": 2,
+    # Equal to Gunicorn worker `threads` to avoid sharing connections.
+    "max_size": 5,
+    # Seconds a request waits for a free connection before failing.
+    "timeout": 10,
+}
+DATABASES["default"].setdefault("OPTIONS", {})["pool"] = _db_pool_options
 
 # Cache
 # https://docs.djangoproject.com/en/4.2/topics/cache/#redis
