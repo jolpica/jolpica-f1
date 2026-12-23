@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..metadata import CursorPaginatedResponse, DetailResponse
+from ..metadata import DetailResponse, PaginatedResponse
 from ..shared import BasicSessionEntry, Lap, PitStop
 
 
@@ -19,7 +19,7 @@ class LapSummary(Lap):
     pit_stop: LapPitStop | None = None
 
 
-PaginatedLapSummary = CursorPaginatedResponse[list[LapSummary]]
+PaginatedLapSummary = PaginatedResponse[list[LapSummary]]
 RetrievedLapDetail = DetailResponse[LapSummary]
 
 
