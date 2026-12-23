@@ -144,7 +144,8 @@ DATABASES["default"]["ATOMIC_REQUESTS"] = False
 # Django refuses a connection pool when CONN_MAX_AGE != 0: the pool owns connection lifetime.
 DATABASES["default"]["CONN_MAX_AGE"] = 0
 # psycopg connection pool (shared by all threads of a gunicorn worker). Total connections <= workers * max_size.
-# Keep max_size >= gunicorn `threads` so a request thread never waits for a connection
+# Keep the default max_size equal to gunicorn.conf.py `threads` (enforced by test_db_pool_settings.py), so a
+# request thread never waits for a connection
 # (max_size may be set lower than `threads`: threads then share connections and queue up to `timeout`).
 # Deliberately no CONN_HEALTH_CHECKS: Django would then run a check query on every checkout, costing one extra
 # DB round trip per request (+~25 ms at 20 ms RTT, measured).
