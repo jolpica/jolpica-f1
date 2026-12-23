@@ -151,6 +151,7 @@ _db_pool_options: dict[str, Any] = {
     "timeout": 10,
 }
 DATABASES["default"].setdefault("OPTIONS", {})["pool"] = _db_pool_options
+DATABASES["default"]["OPTIONS"]["options"] = "-c statement_timeout=30000"  # ms
 
 # Cache
 # https://docs.djangoproject.com/en/4.2/topics/cache/#redis

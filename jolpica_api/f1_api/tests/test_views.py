@@ -235,3 +235,19 @@ def test_session_entry_exposes_is_pit_lane_start(api_client: APIClient) -> None:
     data = response.json()["data"]
     assert data["grid"] == 20
     assert data["is_pit_lane_start"] is True
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("params", [{}, {"is_fastest_lap": "true"}, {"session_type": "R"}, {"page": 7000}])
+def test_laps_list_requires_a_filter(api_client: APIClient, params: dict[str, Any]) -> None:
+    response = api_client.get(reverse("core-laps-list"), params)
+    assert response.status_code == 400
+    assert "filter" in response.json()
+
+
+@pytest.mark.django_db
+def test_laps_list_with_filter_and_detail_without(api_client: APIClient, sample_season_data: f1.Season) -> None:
+    assert api_client.get(reverse("core-laps-list"), {"year": sample_season_data.year}).status_code == 200
+    lap = f1.Lap.objects.first()
+    assert lap is not None
+    assert api_client.get(reverse("core-laps-detail", kwargs={"api_id": lap.api_id})).status_code == 200

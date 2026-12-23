@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.exceptions import ValidationError
 
 from jolpica.formula_one import models as f1
 from jolpica_schemas.f1_api.alpha.core.lap import (
@@ -14,13 +15,17 @@ from ...serializers.lap import LapSerializer
 from ...utils import pydantic_to_open_api_parameters
 from .base_viewset import BaseFilterableViewSet
 
+# The unfiltered list is ~750k rows; deep offset pages over it take minutes, so listing requires one of these.
+REQUIRED_FILTERS = ("year", "session_id", "session_entry_id", "driver_id", "team_id")
+
 
 @extend_schema_view(
     list=extend_schema(
         summary="List all F1 Laps",
         description=(
             "Provides a paginated list of all F1 laps with session entry and pit stop information. "
-            "Includes lap times in three formats: ISO 8601 duration, human-readable string, and milliseconds."
+            "Includes lap times in three formats: ISO 8601 duration, human-readable string, and milliseconds. "
+            "At least one of year, session_id, session_entry_id, driver_id or team_id is required."
         ),
         parameters=pydantic_to_open_api_parameters(LapQueryParams),
         responses={200: LapSummary},
@@ -54,6 +59,11 @@ class LapViewSet(BaseFilterableViewSet):
 
         # Get validated query parameters
         params = self._get_validated_query_params(self.query_params_class)
+
+        if self.action == "list" and all(getattr(params, name) is None for name in REQUIRED_FILTERS):
+            raise ValidationError(
+                {"filter": f"At least one of these filters is required: {', '.join(REQUIRED_FILTERS)}"}
+            )
 
         # Apply filters
         if params.year is not None:

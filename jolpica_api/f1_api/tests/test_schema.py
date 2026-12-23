@@ -256,7 +256,7 @@ def test_laps_list_schema_conformance(api_client, sample_season_data):
     """Verify the laps list response conforms to PaginatedLapSummary."""
 
     url = reverse("core-laps-list")
-    response = api_client.get(url)
+    response = api_client.get(url, {"year": sample_season_data.year})
 
     assert response.status_code == 200
     response_data = response.json()
