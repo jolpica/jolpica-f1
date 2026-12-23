@@ -142,12 +142,10 @@ DATABASES = {
 }
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
 # psycopg connection pool, shared by the threads of a gunicorn worker (total connections <= workers * max_size).
-# No CONN_HEALTH_CHECKS: it adds a check query, i.e. one extra DB round trip, to every request.
 _db_pool_options: dict[str, Any] = {
-    # Connections kept open when idle, so requests rarely pay for a new (remote, TLS) connection.
+    # min_size / max_size are connections per Gunicorn worker (size * workers = total connections).
     "min_size": 2,
-    # Hard cap per worker. Keep it equal to gunicorn `threads` (checked by a test) so no request waits;
-    # lower makes threads share connections.
+    # Equal to Gunicorn worker `threads` to avoid sharing connections.
     "max_size": 5,
     # Seconds a request waits for a free connection before failing.
     "timeout": 10,
