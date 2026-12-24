@@ -29,33 +29,14 @@ keepalive = 75
 max_requests = 20000
 max_requests_jitter = 2000
 
-access_log_format = (
-    "%({x-forwarded-for}i)s %(u)s %(M)s '%(r)s' %(s)s %(b)s %({origin}i)s '%(a)s'"
-    " ||HOST:%({Host}i)s||"
-    "||PATH:%(U)s||"
-    "||QUERY_STRING:%(q)s||"
-    "||METHOD:%(m)s||"
-    "||USER_AGENT:%(a)s||"
-    "||IP:%({x-forwarded-for}i)s||"
-    "||DURATION:%(M)s||"
-    "||STATUS:%(s)s||"
-    "||REFERER:%({referer}i)s||"
-    "||ORIGIN:%({origin}i)s||"
-    "||ACCEPT:%({accept}i)s||"
-    "||VARY:%({vary}o)s||"
-    "||CF_WORKER:%({cf-worker}i)s||"
-    "||CF_RAY:%({cf-ray}i)s||"
-    "||USER_ID:%({x-jolpica-user-id}o)s||"
-    "||AUTH_METHOD:%({x-jolpica-user-auth-method}o)s||"
-)
-
+# Requests are logged by the reverse proxy (Caddy); gunicorn.access is silenced in LOG_CONFIG.
 logconfig_dict = LOG_CONFIG
 
 
 def pre_request(worker: Worker, req: Request) -> None:
     """Gunicorn server hook: https://gunicorn.org/reference/settings/#pre_request
 
-    A hook rather than middleware, so the span also covers the access log written after the app returns.
+    A hook rather than middleware, so the span also covers response handling after the app returns.
     """
     start_request_span(req.headers)
 

@@ -1,7 +1,7 @@
-"""Expose who a request was authenticated as, and how, to the gunicorn access log.
+"""Expose who a request was authenticated as, and how, to the proxy's access log.
 
-Gunicorn writes access lines outside Django, so the values travel as response headers that
-``gunicorn.conf.py`` logs. The proxy strips them before responses reach clients.
+The reverse proxy (Caddy) writes the access log outside Django, so the values travel as response headers
+that it logs. The proxy strips them before responses reach clients.
 """
 
 from __future__ import annotations
