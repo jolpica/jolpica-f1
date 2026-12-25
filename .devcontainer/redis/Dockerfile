@@ -1,1 +1,1 @@
-from redis:7.2-alpine
+from redis:7.4-alpine
