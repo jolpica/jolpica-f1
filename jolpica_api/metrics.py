@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 from opentelemetry.metrics import Counter, Histogram
+from opentelemetry.sdk.metrics import Counter as SdkCounter
+from opentelemetry.sdk.metrics import Histogram as SdkHistogram
 from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.sdk.metrics.export import AggregationTemporality, PeriodicExportingMetricReader
+from opentelemetry.sdk.resources import SERVICE_INSTANCE_ID, Resource
 
-from jolpica_api.logging import RESOURCE
+from jolpica_api.logging import RESOURCE, service_instance_id
 
 # Global variables for lazy initialization
 _meter_provider: MeterProvider | None = None
@@ -25,13 +28,20 @@ def _initialize_metrics() -> None:
         return
 
     # Create OTLP exporter (uses environment variables for configuration)
-    exporter = OTLPMetricExporter()
+    # Cumulative counts from multiple workers are misread by New Relic as resets and dropped.
+    exporter = OTLPMetricExporter(
+        preferred_temporality={
+            SdkCounter: AggregationTemporality.DELTA,
+            SdkHistogram: AggregationTemporality.DELTA,
+        }
+    )
 
     # Create periodic exporting reader with 60-second interval
     reader = PeriodicExportingMetricReader(exporter, export_interval_millis=60000)
 
     # Create meter provider
-    _meter_provider = MeterProvider(metric_readers=[reader], resource=RESOURCE)
+    resource = RESOURCE.merge(Resource({SERVICE_INSTANCE_ID: service_instance_id()}))
+    _meter_provider = MeterProvider(metric_readers=[reader], resource=resource)
 
     # Get meter for creating instruments
     meter = _meter_provider.get_meter("jolpica.api")
@@ -66,3 +76,9 @@ def get_duration_histogram() -> Histogram:
     if _duration_histogram is None:
         raise RuntimeError("_duration_histogram was not initialised")
     return _duration_histogram
+
+
+def shutdown_metrics() -> None:
+    """Flush and stop the exporter so a recycled or stopped worker does not lose its last interval of counts."""
+    if _meter_provider is not None:
+        _meter_provider.shutdown()

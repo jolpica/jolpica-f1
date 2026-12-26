@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import logging.config
 import os
+import uuid
 
 from django.core.exceptions import SuspiciousOperation
 from django.http.request import HttpRequest
@@ -11,14 +12,30 @@ from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry.instrumentation.logging.handler import LoggingHandler
 from opentelemetry.sdk.logs import LoggerProvider
 from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
-from opentelemetry.sdk.resources import DEPLOYMENT_ENVIRONMENT, SERVICE_VERSION, Resource
+from opentelemetry.sdk.resources import DEPLOYMENT_ENVIRONMENT, SERVICE_INSTANCE_ID, SERVICE_VERSION, Resource
 
 from jolpica_api.version import VERSION
+
+_instance_id: tuple[int, str] | None = None
+
+
+def service_instance_id() -> str:
+    """Per-process ``service.instance.id``, shared by logs and metrics so a worker's series can be joined.
+
+    Keyed by pid so a forked gunicorn worker gets its own id rather than inheriting the master's.
+    """
+    global _instance_id
+    pid = os.getpid()
+    if _instance_id is None or _instance_id[0] != pid:
+        _instance_id = (pid, str(uuid.uuid4()))
+    return _instance_id[1]
+
 
 # Same resource attributes as the Caddy access logs (see otel/config.yaml in jolpica-f1-deploy).
 RESOURCE = Resource.create(
     {
         SERVICE_VERSION: VERSION,
+        SERVICE_INSTANCE_ID: service_instance_id(),
         # Read directly, as settings imports this module. Default matches settings.DEPLOYMENT_ENV.
         DEPLOYMENT_ENVIRONMENT: os.environ.get("DEPLOYMENT_ENV", "LOCAL"),
     }
@@ -28,6 +45,12 @@ logger_provider = LoggerProvider(resource=RESOURCE)
 # With a value of "api-key=<LICENSE KEY>"
 exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+
+
+def shutdown_logging() -> None:
+    """Flush and stop the log exporter so a worker that exits does not lose its last batch of log records."""
+    logger_provider.shutdown()
+
 
 # CustomLoggingHandler is configured in LOG_CONFIG, so the instrumentor must not add its own handler.
 LoggingInstrumentor().instrument(

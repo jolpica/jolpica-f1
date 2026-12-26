@@ -8,7 +8,8 @@ from typing import Any
 from gunicorn.http.message import Request
 from gunicorn.workers.base import Worker
 
-from jolpica_api.logging import LOG_CONFIG
+from jolpica_api.logging import LOG_CONFIG, shutdown_logging
+from jolpica_api.metrics import shutdown_metrics
 from jolpica_api.tracing import end_request_span, start_request_span
 
 wsgi_app = "jolpica_api.wsgi:application"
@@ -44,3 +45,9 @@ def pre_request(worker: Worker, req: Request) -> None:
 def post_request(worker: Worker, req: Request, environ: dict[str, Any], resp: Any) -> None:
     """Gunicorn server hook: https://gunicorn.org/reference/settings/#post_request"""
     end_request_span()
+
+
+def worker_exit(server: Any, worker: Worker) -> None:
+    """Gunicorn server hook: https://gunicorn.org/reference/settings/#worker_exit"""
+    shutdown_metrics()
+    shutdown_logging()
