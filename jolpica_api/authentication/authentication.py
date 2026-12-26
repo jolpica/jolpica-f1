@@ -1,4 +1,4 @@
-"""DRF authentication classes that record a successful authentication for the proxy's access log.
+"""DRF authentication classes that record a successful authentication.
 
 DRF authenticates lazily and keeps the result on its own ``Request``, which middleware only sees for some
 response types. Recording the result on the underlying Django request when authentication succeeds lets

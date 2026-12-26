@@ -118,8 +118,6 @@ LOG_CONFIG = {
         "level": "INFO",
     },
     "loggers": {
-        # The reverse proxy (Caddy) writes the access log. Gunicorn writes access lines whenever
-        # logconfig_dict is set, even without `accesslog`, so the logger itself is silenced.
         "gunicorn.access": {
             "level": "CRITICAL",
             "propagate": False,
