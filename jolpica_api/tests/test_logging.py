@@ -117,7 +117,6 @@ def test_emitted_attributes_omits_cf_worker_when_absent() -> None:
 
 
 def test_gunicorn_access_logger_is_disabled() -> None:
-    """The proxy writes the access log; gunicorn must not emit its own, even with logconfig_dict set."""
     access_config = LOG_CONFIG["loggers"].get("gunicorn.access", {})
     previous_disabled = logging.getLogger("gunicorn.access").disabled
     logging.config.dictConfig(

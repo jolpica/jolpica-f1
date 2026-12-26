@@ -30,7 +30,6 @@ keepalive = 75
 max_requests = 20000
 max_requests_jitter = 2000
 
-# Requests are logged by the reverse proxy (Caddy); gunicorn.access is silenced in LOG_CONFIG.
 logconfig_dict = LOG_CONFIG
 
 

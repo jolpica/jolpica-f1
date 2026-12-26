@@ -31,7 +31,7 @@ def service_instance_id() -> str:
     return _instance_id[1]
 
 
-# Same resource attributes as the Caddy access logs (see otel/config.yaml in jolpica-f1-deploy).
+# Same attributes as the Caddy access logs (see otel/config.yaml in jolpica-f1-deploy).
 RESOURCE = Resource.create(
     {
         SERVICE_VERSION: VERSION,
