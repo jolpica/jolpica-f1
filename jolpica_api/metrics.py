@@ -30,8 +30,7 @@ def _initialize_metrics() -> None:
         return
 
     # Create OTLP exporter (uses environment variables for configuration)
-    # New Relic needs delta temporality. With cumulative, it derives deltas itself and drops counts when
-    # several series share one identity.
+    # Cumulative counts from multiple workers are misread by New Relic as resets and dropped.
     exporter = OTLPMetricExporter(
         preferred_temporality={
             SdkCounter: AggregationTemporality.DELTA,
@@ -43,8 +42,6 @@ def _initialize_metrics() -> None:
     reader = PeriodicExportingMetricReader(exporter, export_interval_millis=60000)
 
     # Create meter provider
-    # Gunicorn runs several worker processes sharing RESOURCE, so give each its own instance id to keep their
-    # series distinct.
     resource = RESOURCE.merge(Resource({SERVICE_INSTANCE_ID: str(uuid.uuid4())}))
     _meter_provider = MeterProvider(metric_readers=[reader], resource=resource)
 

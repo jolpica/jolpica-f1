@@ -67,8 +67,5 @@ def post_request(worker: Worker, req: Request, environ: dict[str, Any], resp: An
 
 
 def worker_exit(server: Any, worker: Worker) -> None:
-    """Gunicorn server hook: https://gunicorn.org/reference/settings/#worker_exit
-
-    Runs in the worker process, so it can flush that worker's unexported metrics.
-    """
+    """Gunicorn server hook: https://gunicorn.org/reference/settings/#worker_exit"""
     shutdown_metrics()
