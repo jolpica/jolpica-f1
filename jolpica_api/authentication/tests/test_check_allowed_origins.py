@@ -36,3 +36,16 @@ def test_check_allowed_origins_reports_invalid_stored_values():
     assert "default port" in report
     assert "'https://a..com'" in report
     assert "ok_origins" not in report
+
+
+@pytest.mark.django_db
+def test_check_allowed_origins_reports_non_list_value():
+    user = User.objects.create_user(username="string_origins")
+    UserProfile.objects.create(user=user, allowed_origins="https://example.com")
+    out = StringIO()
+
+    with pytest.raises(CommandError, match="1 of 1 profiles"):
+        call_command("check_allowed_origins", stdout=out)
+
+    assert "string_origins" in out.getvalue()
+    assert "Must be a list of origins" in out.getvalue()
