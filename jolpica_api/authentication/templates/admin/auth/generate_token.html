@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
             {% endfor %}
         </fieldset>
         <div class="submit-row">
-            <input type="submit" class="default" value="Generate Token">
+            <input type="submit" class="default" value="{{ submit_label|default:'Generate Token' }}">
         </div>
     </form>
 </div>

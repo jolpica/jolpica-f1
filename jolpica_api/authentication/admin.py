@@ -1,16 +1,23 @@
+from datetime import timedelta
 from typing import cast
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import path
 from django.utils import timezone
+from django.utils.cache import add_never_cache_headers
 from knox.models import AuthToken
 
-from .models import UserProfile
+from .models import UserProfile, get_profile
+from .tokens import JolpicaAccessToken, SigningKeyNotConfigured
 
 
 class GenerateTokenForm(forms.Form):
@@ -30,6 +37,25 @@ class GenerateTokenForm(forms.Form):
         user_field.queryset = user_model.objects.all()
 
 
+class GenerateJWTForm(forms.Form):
+    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=None)
+    expires_in_days: forms.IntegerField = forms.IntegerField(
+        initial=settings.JWT_ADMIN_DEFAULT_LIFETIME.days,
+        validators=[MinValueValidator(1), MaxValueValidator(settings.JWT_ADMIN_MAX_LIFETIME.days)],
+        help_text=(
+            f"1 to {settings.JWT_ADMIN_MAX_LIFETIME.days} days. The token keeps the user's current tier and origins "
+            "until it expires or its signing key is removed from the JWKS."
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        user_field = self.fields["user"]
+        if not isinstance(user_field, forms.ModelChoiceField):
+            raise TypeError("Expected 'user' to be a ModelChoiceField")
+        user_field.queryset = get_user_model().objects.all()
+
+
 class AuthTokenAdmin(admin.ModelAdmin):
     list_display = ("digest", "user", "created", "expiry")
     list_filter = ("user",)
@@ -41,6 +67,9 @@ class AuthTokenAdmin(admin.ModelAdmin):
         custom_urls = [
             path(
                 "generate-token/", self.admin_site.admin_view(self.generate_token_view), name="auth_authtoken_generate"
+            ),
+            path(
+                "generate-jwt/", self.admin_site.admin_view(self.generate_jwt_view), name="auth_authtoken_generate_jwt"
             ),
         ]
         return custom_urls + urls
@@ -81,6 +110,42 @@ class AuthTokenAdmin(admin.ModelAdmin):
             "opts": self.model._meta,
         }
         return render(request, "admin/auth/generate_token.html", context)
+
+    def generate_jwt_view(self, request: HttpRequest) -> HttpResponse:
+        # Issuing a JWT grants API access as the chosen user, like creating a knox token
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        status = 200
+        form = GenerateJWTForm(request.POST or None)
+        if request.method == "POST" and form.is_valid():
+            user = form.cleaned_data["user"]
+            lifetime = timedelta(days=form.cleaned_data["expires_in_days"])
+            try:
+                token = JolpicaAccessToken.for_user(user, lifetime=lifetime)
+                encoded = str(token)
+            except SigningKeyNotConfigured:
+                messages.error(request, "JWT_PRIVATE_KEY is not configured, so JWTs can't be issued.")
+                status = 503
+            else:
+                context = {
+                    "token": encoded,
+                    "user": user,
+                    "tier": get_profile(user).get_tier_display(),
+                    "expiry": token.expires_at,
+                    "title": "JWT Generated",
+                    "opts": self.model._meta,
+                }
+                response = render(request, "admin/auth/token_generated.html", context)
+                add_never_cache_headers(response)
+                return response
+
+        context = {
+            "form": form,
+            "title": "Generate JWT",
+            "submit_label": "Generate JWT",
+            "opts": self.model._meta,
+        }
+        return render(request, "admin/auth/generate_token.html", context, status=status)
 
     def changelist_view(self, request, extra_context=None):
         extra_context = extra_context or {}

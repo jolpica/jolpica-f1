@@ -8,6 +8,11 @@
             Generate Token
         </a>
     </li>
+    <li>
+        <a href="{% url 'admin:auth_authtoken_generate_jwt' %}" class="addlink">
+            Generate JWT
+        </a>
+    </li>
     {% endif %}
     {{ block.super }}
 {% endblock %}
