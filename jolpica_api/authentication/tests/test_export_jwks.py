@@ -14,8 +14,8 @@ from .conftest import KeyPair
 
 @pytest.mark.django_db
 def test_export_jwks_matches_endpoint(tmp_path: Path, jwt_key: KeyPair):
-    path = tmp_path / "proxy" / "jwks.json"
-    path.parent.mkdir()
+    path = tmp_path / "proxy" / "jwks" / "jwks.json"
+    path.parent.mkdir(parents=True)
 
     call_command("export_jwks", str(path), stdout=StringIO())
 

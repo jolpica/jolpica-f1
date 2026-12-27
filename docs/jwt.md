@@ -79,11 +79,12 @@ Keep the private key secret. Only Django needs it; the proxy only needs the expo
 
 ## Proxy integration
 
-The proxy verifies tokens against a **static `proxy/jwks.json`** served on its loopback listener (`JWT_JWK_URL`
-stays pointed there). It doesn't fetch the JWKS from Django, because the proxy re-fetches the JWKS, unthrottled, for
+The proxy verifies tokens against a **static `proxy/jwks/jwks.json`** served on its loopback listener (`JWT_JWK_URL`
+stays pointed there). The `proxy/jwks/` directory, rather than the file, is bind-mounted into Caddy, so the atomic
+rename that `export_jwks` does is visible to the running container. It doesn't fetch the JWKS from Django, because the proxy re-fetches the JWKS, unthrottled, for
 every token with an unknown `kid`. Export the key set with:
 ```bash
-python manage.py export_jwks path/to/jolpica-f1-deploy/proxy/jwks.json  # or "-" for stdout
+python manage.py export_jwks path/to/jolpica-f1-deploy/proxy/jwks/jwks.json  # or "-" for stdout
 ```
 The output is identical to `/.well-known/jwks.json`. The command refuses to write an empty key set (which would make
 the proxy reject every JWT) unless `--allow-empty` is passed.
@@ -110,6 +111,10 @@ The proxy forwards the `Authorization` header unchanged, and Django verifies the
 the proxy's `X-Jolpica-User`/`X-Jolpica-Tier` request headers.
 
 ## Key rotation
+
+The deploy repo's root `jwt.md` (jolpica-f1-deploy) owns the full rotation and revocation procedure on the proxy side:
+(1) export the JWKS and `JWT_TOKEN_HEADERS`, (2) update the env, (3) restart Caddy. Follow it for every "export and
+restart" step below; this section covers the Django-side key changes and their timing.
 
 Every change to the published keys means **re-exporting both** the JWKS (`export_jwks <path>`) and
 `JWT_TOKEN_HEADERS` (`export_jwks - --caddy-headers`), then **restarting Caddy**. Caddy reads `JWT_TOKEN_HEADERS`

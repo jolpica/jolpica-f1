@@ -12,7 +12,7 @@ from jolpica_api.authentication.tokens import jwks, token_headers
 
 class Command(BaseCommand):
     help = (
-        "Write the JWKS served at /.well-known/jwks.json to a file, e.g. the proxy's proxy/jwks.json. "
+        "Write the JWKS served at /.well-known/jwks.json to a file, e.g. the proxy's proxy/jwks/jwks.json. "
         "Publish a new key this way at least 15 minutes before signing with it (see docs/jwt.md). "
         "With --caddy-headers, write the proxy's JWT_TOKEN_HEADERS value instead."
     )
