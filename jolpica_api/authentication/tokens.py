@@ -90,6 +90,15 @@ class PublicKey:
     def to_jwk(self) -> JWK:
         return JWK(n=self.n, e=self.e, kid=self.kid)
 
+    @property
+    def token_header(self) -> str:
+        """The base64url JOSE header segment of every token this key signs.
+
+        Written out here rather than taken from PyJWT, so the contract tests catch PyJWT changing its encoding.
+        """
+        header = json.dumps({"alg": ALGORITHM, "kid": self.kid, "typ": "JWT"}, separators=(",", ":"), sort_keys=True)
+        return base64.urlsafe_b64encode(header.encode()).rstrip(b"=").decode("ascii")
+
 
 def public_key_thumbprint(pem: str) -> str:
     return PublicKey.from_key(_load_public_key(pem)).kid
@@ -115,6 +124,11 @@ def published_keys() -> dict[str, PublicKey]:
 
 def jwks() -> JWKS:
     return JWKS(keys=[key.to_jwk() for key in published_keys().values()])
+
+
+def token_headers() -> list[str]:
+    """JOSE header segments of the published keys, in JWKS order. Caddy rejects Bearer tokens with any other header."""
+    return [key.token_header for key in published_keys().values()]
 
 
 class JolpicaTokenBackend(TokenBackend):

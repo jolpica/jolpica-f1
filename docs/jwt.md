@@ -68,7 +68,7 @@ openssl pkey -in jwt_private.pem -pubout -out jwt_public.pem
 # For a .env file, put the private key on one line
 echo "JWT_PRIVATE_KEY=\"$(awk 'BEGIN{ORS="\\n"}1' jwt_private.pem)\""
 ```
-Keep the private key secret. Only Django needs it; the proxy only needs the exported JWKS.
+Keep the private key secret. Only Django needs it; the proxy only needs the exported JWKS and `JWT_TOKEN_HEADERS`.
 
 ## Proxy integration
 
@@ -81,24 +81,45 @@ python manage.py export_jwks path/to/jolpica-f1-deploy/proxy/jwks.json  # or "-"
 The output is identical to `/.well-known/jwks.json`. The command refuses to write an empty key set (which would make
 the proxy reject every JWT) unless `--allow-empty` is passed.
 
+The proxy also needs `JWT_TOKEN_HEADERS`: the `|`-joined JOSE header segments (the part of a token before the first
+`.`) that Django issues, one per published key, in JWKS order:
+```bash
+JWT_TOKEN_HEADERS="$(python manage.py export_jwks - --caddy-headers)"
+# eyJhbGciOiJSUzI1NiIsImtpZCI6Ii4uLiIsInR5cCI6IkpXVCJ9|eyJhbGciOi...
+```
+Each segment is the unpadded base64url of `{"alg":"RS256","kid":"<kid>","typ":"JWT"}` as compact JSON with sorted
+keys, which is what PyJWT writes, so it's fixed for each key. Like the JWKS export, it refuses an empty output unless
+`--allow-empty` is passed, and it writes to a path or `-`.
+
+Caddy rejects a Bearer token with `401` **before caddy-jwt runs** unless its header segment is one of these values. This
+is the fix for E2E finding F1 (the unknown-kid deadlock). caddy-jwt refetches the JWKS for every token with an
+unknown `kid`, and a flood of such tokens stalls that refetch so that JWT verification blocks for **every** user.
+Comparing exact header strings means an unknown `kid`, or any other header, never reaches caddy-jwt.
+`test_caddy_header_contract.py` checks that freshly issued tokens (from `POST /auth/jwt/` and from the admin) match the
+export. If a PyJWT or simplejwt upgrade changes the header encoding, CI fails, rather than Caddy rejecting every new
+token.
+
 The proxy forwards the `Authorization` header unchanged, and Django verifies the token again itself. Django ignores
 the proxy's `X-Jolpica-User`/`X-Jolpica-Tier` request headers.
 
 ## Key rotation
 
-The proxy caches the JWKS and refreshes it every 15 minutes, so:
+Every change to the published keys means **re-exporting both** the JWKS (`export_jwks <path>`) and
+`JWT_TOKEN_HEADERS` (`export_jwks - --caddy-headers`), then **restarting Caddy**. Caddy reads `JWT_TOKEN_HEADERS`
+only at startup, so until it restarts, it rejects tokens signed by a new key before they reach caddy-jwt. Restarting
+also drops caddy-jwt's cached JWKS. The proxy caches the JWKS and refreshes it every 15 minutes, so:
 
-1. Generate the new key pair. Add the **new public key** to `JWT_ADDITIONAL_PUBLIC_KEYS`, deploy, and run
-   `export_jwks` for the proxy. Both keys are now published; the old key still signs.
+1. Generate the new key pair. Add the **new public key** to `JWT_ADDITIONAL_PUBLIC_KEYS` and deploy. Export the JWKS
+   and `JWT_TOKEN_HEADERS`, then restart Caddy. Both keys are now published; the old key still signs.
 2. Wait **at least 15 minutes** so every proxy has the new key.
-3. Make the new key `JWT_PRIVATE_KEY`, and move the **old public key** into `JWT_ADDITIONAL_PUBLIC_KEYS`. Deploy
-   and export again.
+3. Make the new key `JWT_PRIVATE_KEY`, and move the **old public key** into `JWT_ADDITIONAL_PUBLIC_KEYS`. Deploy, export
+   both again, and restart Caddy. Only the order changes in this step, so the export only reorders the values.
 4. Remove the old public key once every token it signed has expired: 1 hour for exchanged tokens, but up to 365 days
-   for admin-issued tokens. Removing it sooner revokes those tokens.
+   for admin-issued tokens. Removing it sooner revokes those tokens. Export both again and restart Caddy.
 
-**Emergency revocation:** remove a key from both env vars and re-export the JWKS. Every token signed by that key is
-rejected by Django immediately, and by the proxy after its next refresh (up to 15 minutes, or immediately after a
-proxy restart). Individual tokens can't be revoked.
+**Emergency revocation:** remove the key from both env vars. Export the JWKS and `JWT_TOKEN_HEADERS` again, then
+restart Caddy. Django rejects every token signed by that key immediately, and so does the proxy once it has restarted.
+Individual tokens can't be revoked.
 
 ## Authentication behaviour in Django
 

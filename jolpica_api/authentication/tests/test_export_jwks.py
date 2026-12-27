@@ -1,3 +1,4 @@
+import base64
 import json
 from io import StringIO
 from pathlib import Path
@@ -53,3 +54,36 @@ def test_export_jwks_refuses_empty_set(tmp_path: Path, no_jwt_key: None):
 
     call_command("export_jwks", str(path), "--allow-empty", stdout=StringIO())
     assert json.loads(path.read_text()) == {"keys": []}
+
+
+def _b64url_json(value: dict[str, str]) -> str:
+    raw = json.dumps(value, separators=(",", ":"), sort_keys=True).encode()
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def test_export_caddy_headers_to_stdout(jwt_key: KeyPair):
+    out = StringIO()
+    call_command("export_jwks", "-", "--caddy-headers", stdout=out)
+    kid = public_key_thumbprint(jwt_key.public_pem)
+    assert out.getvalue() == _b64url_json({"alg": "RS256", "kid": kid, "typ": "JWT"}) + "\n"
+
+
+def test_export_caddy_headers_follow_jwks_order(tmp_path: Path, key_pair: KeyPair, other_key_pair: KeyPair):
+    path = tmp_path / "token_headers"
+    with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=other_key_pair.public_pem):
+        call_command("export_jwks", str(path), "--caddy-headers", stdout=StringIO())
+        jwks_kids = [k["kid"] for k in Client().get("/.well-known/jwks.json").json()["keys"]]
+    segments = path.read_text().removesuffix("\n").split("|")
+    assert [json.loads(base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)))["kid"] for s in segments] == jwks_kids
+    assert all("=" not in s and "+" not in s and "/" not in s for s in segments)
+
+
+def test_export_caddy_headers_refuses_empty(tmp_path: Path, no_jwt_key: None):
+    """An empty header list would make Caddy reject every JWT, so it must be asked for explicitly."""
+    path = tmp_path / "token_headers"
+    with pytest.raises(CommandError):
+        call_command("export_jwks", str(path), "--caddy-headers", stdout=StringIO())
+    assert not path.exists()
+
+    call_command("export_jwks", str(path), "--caddy-headers", "--allow-empty", stdout=StringIO())
+    assert path.read_text() == "\n"
