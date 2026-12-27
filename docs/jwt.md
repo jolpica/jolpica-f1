@@ -49,6 +49,13 @@ A user's tier and allowed origins are edited on their User page in the admin (th
 without a profile are treated as `free` with no origins, and a profile is created the first time they get a token.
 Changes only apply to tokens issued afterwards: an existing token keeps its claims until it expires.
 
+The proxy compares origins exactly, so the admin only accepts values a browser can actually send: `http` or `https`,
+a lowercase hostname (labels of 1-63 `a-z0-9-` characters, no leading or trailing `-`, no trailing dot), `localhost` or
+an IPv4 address (IPv6 isn't supported), and an optional port from 1-65535. Default ports (`:443` for https, `:80` for http)
+are rejected rather than stripped, because browsers leave them out of the `Origin` header. Run
+`python manage.py check_allowed_origins` to list any stored values that break these rules; it exits non-zero if it
+finds any.
+
 ## Configuration
 
 | Environment variable | Purpose |
