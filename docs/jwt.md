@@ -125,6 +125,8 @@ Individual tokens can't be revoked.
 
 - DRF endpoints and the Ergast endpoints accept knox tokens and JWTs. An invalid, expired or unverifiable Bearer
   token gets `401` rather than being treated as anonymous, which matches the proxy.
+- The `Bearer` scheme is case-insensitive (`bearer`, `BEARER`) and may be followed by any spaces or tabs, as in the
+  proxy. A Bearer header without exactly one token after the scheme gets `401`.
 - JWT-authenticated requests are logged with auth method `jwt` and the user id (`X-Jolpica-User-Auth-Method` /
   `X-Jolpica-User-Id` response headers, see `jolpica_api/authentication/middleware.py`).
 - Authenticated users, including JWT users, aren't throttled by the Ergast rate limits in Django; the proxy enforces

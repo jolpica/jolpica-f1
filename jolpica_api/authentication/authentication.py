@@ -17,9 +17,11 @@ from knox.models import AuthToken
 from rest_framework import authentication
 from rest_framework.request import Request
 from rest_framework_simplejwt import authentication as simplejwt_authentication
+from rest_framework_simplejwt.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.tokens import Token
 
 _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
+_AUTH_HEADER_TYPES_LOWER = frozenset(t.lower() for t in simplejwt_authentication.AUTH_HEADER_TYPE_BYTES)
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,20 @@ class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
         if result is not None:
             record_authentication(request, result[0], "jwt")
         return result
+
+    def get_raw_token(self, header: bytes) -> bytes | None:
+        """Like simplejwt's, but match the scheme case-insensitively (RFC 7235), as Caddy does.
+
+        Otherwise ``bearer <jwt>`` gets the token's tier limit in Caddy but is anonymous here.
+        """
+        parts = header.split()
+        if not parts or parts[0].lower() not in _AUTH_HEADER_TYPES_LOWER:
+            return None
+        if len(parts) != 2:
+            raise AuthenticationFailed(
+                "Authorization header must contain two space-delimited values", code="bad_authorization_header"
+            )
+        return parts[1]
 
 
 class TokenAuthenticationScheme(KnoxTokenScheme):
