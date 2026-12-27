@@ -7,6 +7,7 @@ jolpica-f1 is an open-source API for querying Formula 1 data. It is the successo
 |-
 | [Rate Limits](/docs/rate_limits.md)
 | [Differences to Ergast](/docs/ergast_differences.md)
+| [JWT Access Tokens](/docs/jwt.md)
 
 ---
 
