@@ -27,6 +27,7 @@
         "opentelemetry-instrumentation-logging~=0.67b0",
         "tzdata>=2025.2,<2027.0",
         "countryinfo>=1.0.1",
+        "djangorestframework-simplejwt[crypto]~=5.5",
 ]
 
 [dependency-groups]

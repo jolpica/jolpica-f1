@@ -3,10 +3,14 @@ from typing import cast
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
 from django.urls import path
 from django.utils import timezone
 from knox.models import AuthToken
+
+from .models import UserProfile
 
 
 class GenerateTokenForm(forms.Form):
@@ -86,3 +90,17 @@ class AuthTokenAdmin(admin.ModelAdmin):
 
 admin.site.unregister(AuthToken)
 admin.site.register(AuthToken, AuthTokenAdmin)
+
+
+class UserProfileInline(admin.StackedInline):
+    model = UserProfile
+    can_delete = False
+    verbose_name_plural = "API profile"
+
+
+class JolpicaUserAdmin(UserAdmin):
+    inlines = [*UserAdmin.inlines, UserProfileInline]
+
+
+admin.site.unregister(User)
+admin.site.register(User, JolpicaUserAdmin)
