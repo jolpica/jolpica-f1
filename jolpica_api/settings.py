@@ -9,6 +9,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Literal, cast, get_args
 
@@ -234,11 +235,37 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # DJANGO REST FRAMEWORK
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ("jolpica_api.authentication.authentication.TokenAuthentication",),
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "jolpica_api.authentication.authentication.TokenAuthentication",
+        "jolpica_api.authentication.authentication.JWTAuthentication",
+    ),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "PAGE_SIZE": 30,
 }
+
+# JWT access tokens (RS256), see docs/jwt.md.
+# JWT_PRIVATE_KEY signs new tokens; JWT_ADDITIONAL_PUBLIC_KEYS (any number of concatenated PEMs) are only
+# published in the JWKS so tokens signed by the next/previous key also verify. With no keys, issuance returns 503.
+JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
+JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
+
+# djangorestframework-simplejwt https://django-rest-framework-simplejwt.readthedocs.io/en/latest/settings.html
+# Signing and verifying keys come from JolpicaTokenBackend, not SIGNING_KEY/VERIFYING_KEY.
+SIMPLE_JWT = {
+    "ALGORITHM": "RS256",
+    "SIGNING_KEY": None,
+    "ISSUER": "https://api.jolpi.ca",
+    "AUDIENCE": "jolpica-f1-api",
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "sub",
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "AUTH_TOKEN_CLASSES": ("jolpica_api.authentication.tokens.JolpicaAccessToken",),
+    "UPDATE_LAST_LOGIN": False,
+}
+JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=30)
+JWT_ADMIN_MAX_LIFETIME = timedelta(days=365)
 
 # django-rest-knox https://jazzband.github.io/django-rest-knox/settings/
 REST_KNOX = {

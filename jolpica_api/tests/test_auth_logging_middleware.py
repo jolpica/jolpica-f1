@@ -16,8 +16,9 @@ from django.utils import timezone
 from knox.models import AuthToken
 from knox.settings import CONSTANTS
 from rest_framework.authentication import BasicAuthentication as DRFBasicAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication as SimpleJWTAuthentication
 
-from jolpica_api.authentication.authentication import BasicAuthentication, TokenAuthentication
+from jolpica_api.authentication.authentication import BasicAuthentication, JWTAuthentication, TokenAuthentication
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER, auth_logging_middleware
 from jolpica_api.authentication.views import LoginView
 from jolpica_api.dumps.models import Dump
@@ -278,10 +279,12 @@ def test_logging_adds_no_queries(user: User, token: str, url: str, method: str, 
 def test_authentication_classes_are_the_recording_subclasses():
     assert settings.REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] == (
         "jolpica_api.authentication.authentication.TokenAuthentication",
+        "jolpica_api.authentication.authentication.JWTAuthentication",
     )
-    assert ErgastModelViewSet.authentication_classes == [TokenAuthentication]
+    assert ErgastModelViewSet.authentication_classes == [TokenAuthentication, JWTAuthentication]
     assert LoginView.authentication_classes == [BasicAuthentication]
     assert issubclass(BasicAuthentication, DRFBasicAuthentication)
+    assert issubclass(JWTAuthentication, SimpleJWTAuthentication)
 
 
 def test_openapi_schema_keeps_the_knox_security_scheme():

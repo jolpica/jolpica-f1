@@ -16,6 +16,8 @@ from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
 from knox.models import AuthToken
 from rest_framework import authentication
 from rest_framework.request import Request
+from rest_framework_simplejwt import authentication as simplejwt_authentication
+from rest_framework_simplejwt.tokens import Token
 
 _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
 
@@ -48,6 +50,16 @@ class BasicAuthentication(authentication.BasicAuthentication):
         result = super().authenticate(request)
         if result is not None:
             record_authentication(request, result[0], "basic")
+        return result
+
+
+class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
+    """RS256 JWTs issued by this API (see tokens.JolpicaAccessToken), sent as ``Authorization: Bearer <jwt>``."""
+
+    def authenticate(self, request: Request) -> tuple[AbstractBaseUser, Token] | None:
+        result = super().authenticate(request)
+        if result is not None:
+            record_authentication(request, result[0], "jwt")
         return result
 
 
