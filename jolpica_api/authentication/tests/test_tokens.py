@@ -49,17 +49,13 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
         JolpicaAccessToken(token)
 
 
-def test_token_missing_required_claim_is_rejected(user: User, jwt_key: KeyPair):
-    payload = decode(str(JolpicaAccessToken.for_user(user)), jwt_key)
-    del payload["iat"]
-    token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
-    with pytest.raises(TokenError):
-        JolpicaAccessToken(token)
-
-
-@pytest.mark.parametrize("claim", [{"exp": "9999999999"}, {"exp": 10**30}, {"sub": "abc"}, {"sub": " 1"}])
-def test_token_with_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, claim: dict):
-    payload = decode(str(JolpicaAccessToken.for_user(user)), jwt_key) | claim
+@pytest.mark.parametrize(
+    "change",
+    [{"iat": None}, {"exp": "9999999999"}, {"exp": 10**30}, {"sub": "abc"}, {"sub": " 1"}],
+)
+def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, change: dict):
+    payload = decode(str(JolpicaAccessToken.for_user(user)), jwt_key) | change
+    payload = {k: v for k, v in payload.items() if v is not None}
     token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
     with pytest.raises(TokenError):
         JolpicaAccessToken(token)
@@ -104,3 +100,16 @@ def test_jwks_with_two_keys(key_pair: KeyPair, other_key_pair: KeyPair):
     with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=other_key_pair.public_pem):
         kids = [k["kid"] for k in jwks().model_dump()["keys"]]
     assert kids == [key_pair.kid, other_key_pair.kid]
+
+
+@pytest.mark.parametrize("pem_format", ["pkcs1_public", "private", "text"])
+def test_jwks_rejects_additional_keys_it_would_ignore(key_pair: KeyPair, other_key_pair: KeyPair, pem_format: str):
+    public_key = serialization.load_pem_public_key(other_key_pair.public_pem.encode())
+    additional = {
+        "pkcs1_public": public_key.public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.PKCS1).decode(),
+        "private": other_key_pair.private_pem,
+        "text": f"{other_key_pair.public_pem}\nnot a key",
+    }[pem_format]
+    with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=additional):
+        with pytest.raises(ImproperlyConfigured):
+            jwks()

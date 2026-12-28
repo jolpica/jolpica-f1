@@ -16,7 +16,7 @@ from django.http import HttpRequest
 from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
 from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
 from knox.models import AuthToken
-from rest_framework import authentication
+from rest_framework import authentication, exceptions
 from rest_framework.request import Request
 from rest_framework_simplejwt import authentication as simplejwt_authentication
 from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken, TokenError
@@ -49,6 +49,13 @@ class TokenAuthentication(knox.auth.TokenAuthentication):
         if result is not None:
             record_authentication(request, result[0], "token")
         return result
+
+    def authenticate_credentials(self, token: bytes) -> tuple[AbstractBaseUser, AuthToken]:
+        try:
+            token.decode()
+        except UnicodeDecodeError:  # knox decodes it unguarded, which would be a 500
+            raise exceptions.AuthenticationFailed("Invalid token.") from None
+        return super().authenticate_credentials(token)
 
 
 class BasicAuthentication(authentication.BasicAuthentication):

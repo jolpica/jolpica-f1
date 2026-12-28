@@ -93,8 +93,9 @@ def test_basic_auth_login_logs_user_id(client: Client, user: User):
     assert_logged(response, user, "basic")
 
 
-def test_invalid_token_is_not_logged(client: Client, db):
-    response = client.get(SEASONS_URL, headers={"Authorization": "Token jolpnot-a-real-token"})
+@pytest.mark.parametrize("token", ["jolpnot-a-real-token", "jolp\xff\xfe"])
+def test_invalid_token_is_not_logged(client: Client, db, token: str):
+    response = client.get(SEASONS_URL, headers={"Authorization": f"Token {token}"})
 
     assert response.status_code == 401
     assert_not_logged(response)

@@ -98,6 +98,8 @@ def _load_published_keys(private_pem: str, additional_pems: str) -> Mapping[str,
     keys: list[RSAPublicKey] = []
     if private_pem:
         keys.append(_load_signing_key(private_pem).public_key())
+    if _PEM_RE.sub("", additional_pems).strip():
+        raise ImproperlyConfigured('JWT_ADDITIONAL_PUBLIC_KEYS must only contain "BEGIN PUBLIC KEY" PEMs')
     for pem in _PEM_RE.findall(additional_pems):
         key = serialization.load_pem_public_key(pem.encode())
         if not isinstance(key, RSAPublicKey) or key.key_size < MIN_KEY_SIZE:

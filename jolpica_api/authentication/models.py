@@ -53,6 +53,11 @@ class UserProfile(models.Model):
     def __str__(self) -> str:
         return f"{self.user} ({self.tier})"
 
+    def clean(self) -> None:
+        # A cleared (or "null") admin field cleans to None, which the NOT NULL column would reject.
+        if self.allowed_origins is None:
+            self.allowed_origins = []
+
 
 def get_profile(user: AbstractBaseUser) -> UserProfile:
     """Return the user's profile, creating a free-tier one if they don't have one yet."""

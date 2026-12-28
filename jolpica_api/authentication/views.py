@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.http.request import HttpRequest
 from django.utils import timezone
 from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 from rest_framework.decorators import api_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -58,7 +58,7 @@ class ObtainJWTView(APIView):
         return Response(body.model_dump(mode="json"), headers={"Cache-Control": "no-store"})
 
 
-@require_GET
+@require_safe
 @cache_control(public=True, max_age=300)
 def jwks_view(request: HttpRequest) -> JsonResponse:
     """Public keys that verify JWTs issued by this API (RFC 7517)."""

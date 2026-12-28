@@ -74,3 +74,10 @@ def test_jwks_endpoint_verifies_issued_token(user: User, knox_token: str, jwt_ke
     jwk_set = jwt.PyJWKSet.from_dict(response.json())
     claims = jwt.decode(access, jwk_set[jwt_key.kid], algorithms=["RS256"], audience="jolpica-f1-api")
     assert claims["sub"] == str(user.pk)
+
+
+@pytest.mark.parametrize("method", ["get", "head"])
+def test_jwks_endpoint_methods(method: str, jwt_key: KeyPair):
+    response = getattr(Client(), method)(JWKS_URL)
+    assert response.status_code == 200
+    assert response["Cache-Control"] == "public, max-age=300"
