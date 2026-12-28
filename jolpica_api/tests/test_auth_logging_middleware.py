@@ -15,8 +15,8 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from knox.models import AuthToken
 from knox.settings import CONSTANTS
+from rest_framework.authentication import BaseAuthentication
 from rest_framework.authentication import BasicAuthentication as DRFBasicAuthentication
-from rest_framework_simplejwt.authentication import JWTAuthentication as SimpleJWTAuthentication
 
 from jolpica_api.authentication.authentication import BasicAuthentication, JWTAuthentication, TokenAuthentication
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER, auth_logging_middleware
@@ -285,7 +285,7 @@ def test_authentication_classes_are_the_recording_subclasses():
     assert ErgastModelViewSet.authentication_classes == [TokenAuthentication, JWTAuthentication]
     assert LoginView.authentication_classes == [BasicAuthentication]
     assert issubclass(BasicAuthentication, DRFBasicAuthentication)
-    assert issubclass(JWTAuthentication, SimpleJWTAuthentication)
+    assert issubclass(JWTAuthentication, BaseAuthentication)
 
 
 @pytest.mark.parametrize("scheme", ["knoxApiToken", "jwtAuth"])

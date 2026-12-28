@@ -1,17 +1,18 @@
 import knox.views
+from django.conf import settings
 from django.http.request import HttpRequest
 from django.utils import timezone
 from rest_framework.decorators import api_view
+from rest_framework.exceptions import APIException
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.settings import api_settings as simplejwt_settings
 
 from jolpica_schemas.auth import AccessTokenResponse
 
 from .authentication import BasicAuthentication, TokenAuthentication
-from .tokens import JolpicaAccessToken
+from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
 
 class LoginView(knox.views.LoginView):
@@ -36,6 +37,12 @@ def auth(request: HttpRequest):
     )
 
 
+class JWTIssuanceUnavailable(APIException):
+    status_code = 503
+    default_detail = "JWT issuance is not configured on this server."
+    default_code = "jwt_not_configured"
+
+
 class ObtainJWTView(APIView):
     """Exchange a knox API token for a short-lived JWT access token.
 
@@ -47,9 +54,12 @@ class ObtainJWTView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request: Request) -> Response:
-        lifetime = simplejwt_settings.ACCESS_TOKEN_LIFETIME
+        lifetime = settings.JWT_ACCESS_TOKEN_LIFETIME
         if (knox_expiry := request.auth.expiry) is not None:
             lifetime = min(lifetime, knox_expiry - timezone.now())
-        token = JolpicaAccessToken.for_user(request.user, lifetime=lifetime)
-        body = AccessTokenResponse(access=str(token), expires_at=token.expires_at)
+        try:
+            token = issue_access_token(request.user, lifetime=lifetime)
+        except SigningKeyNotConfiguredError as exc:
+            raise JWTIssuanceUnavailable from exc
+        body = AccessTokenResponse(access=token.encoded, expires_at=token.expires_at)
         return Response(body.model_dump(mode="json"), headers={"Cache-Control": "no-store"})

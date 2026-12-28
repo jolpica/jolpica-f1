@@ -249,21 +249,11 @@ REST_FRAMEWORK = {
 # Key rotation and the Caddy key files: see jolpica-f1-deploy jwt.md.
 JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
 JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
-
-# djangorestframework-simplejwt https://django-rest-framework-simplejwt.readthedocs.io/en/latest/settings.html
-# The algorithm and keys come from JolpicaTokenBackend (tokens.py). SIGNING_KEY is None, not simplejwt's
-# default of SECRET_KEY, so its stock HS256 backend (unused here) can't sign or verify tokens.
-SIMPLE_JWT = {
-    "SIGNING_KEY": None,
-    "ISSUER": "https://api.jolpi.ca",
-    "AUDIENCE": "jolpica-f1-api",
-    "USER_ID_FIELD": "id",
-    "USER_ID_CLAIM": "sub",
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
-    "AUTH_HEADER_TYPES": ("Bearer",),
-    "AUTH_TOKEN_CLASSES": ("jolpica_api.authentication.tokens.JolpicaAccessToken",),
-    "UPDATE_LAST_LOGIN": False,
-}
+# Caddy only accepts this issuer and audience too (jolpica-f1-deploy proxy/Caddyfile).
+JWT_ISSUER = "https://api.jolpi.ca"
+JWT_AUDIENCE = "jolpica-f1-api"
+# POST /auth/jwt/ lifetime, capped at the knox token's expiry.
+JWT_ACCESS_TOKEN_LIFETIME = timedelta(hours=1)
 # Admin "Generate JWT" lifetimes. A retired key must stay published for JWT_ADMIN_MAX_LIFETIME,
 # or tokens it signed are revoked early.
 JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=30)

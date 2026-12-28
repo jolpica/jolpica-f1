@@ -430,25 +430,6 @@ wheels = [
 ]
 
 [[package]]
-name = "djangorestframework-simplejwt"
-version = "5.5.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-    { name = "djangorestframework" },
-    { name = "pyjwt" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a8/27/2874a325c11112066139769f7794afae238a07ce6adf96259f08fd37a9d7/djangorestframework_simplejwt-5.5.1.tar.gz", hash = "sha256:e72c5572f51d7803021288e2057afcbd03f17fe11d484096f40a460abc76e87f", size = 101265, upload-time = "2025-07-21T16:52:25.026Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/60/94/fdfb7b2f0b16cd3ed4d4171c55c1c07a2d1e3b106c5978c8ad0c15b4a48b/djangorestframework_simplejwt-5.5.1-py3-none-any.whl", hash = "sha256:2c30f3707053d384e9f315d11c2daccfcb548d4faa453111ca19a542b732e469", size = 107674, upload-time = "2025-07-21T16:52:07.493Z" },
-]
-
-[package.optional-dependencies]
-crypto = [
-    { name = "cryptography" },
-]
-
-[[package]]
 name = "drf-spectacular"
 version = "0.30.0"
 source = { registry = "https://pypi.org/simple" }
@@ -638,7 +619,6 @@ dependencies = [
     { name = "django-storages" },
     { name = "django-timezone-field" },
     { name = "djangorestframework" },
-    { name = "djangorestframework-simplejwt", extra = ["crypto"] },
     { name = "drf-spectacular" },
     { name = "gunicorn" },
     { name = "jolpica-schemas" },
@@ -681,7 +661,6 @@ requires-dist = [
     { name = "django-storages", specifier = "~=1.14" },
     { name = "django-timezone-field", specifier = "~=7.1" },
     { name = "djangorestframework", specifier = "~=3.15" },
-    { name = "djangorestframework-simplejwt", extras = ["crypto"], specifier = "~=5.5" },
     { name = "drf-spectacular", specifier = "~=0.28" },
     { name = "gunicorn", specifier = ">=27,<28" },
     { name = "jolpica-schemas", editable = "libraries/jolpica-schemas" },

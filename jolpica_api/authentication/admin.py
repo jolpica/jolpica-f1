@@ -16,7 +16,7 @@ from django.utils.cache import add_never_cache_headers
 from knox.models import AuthToken
 
 from .models import Tier, UserProfile
-from .tokens import JolpicaAccessToken, SigningKeyNotConfigured
+from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
 
 class _IssueTokenForm(forms.Form):
@@ -120,16 +120,15 @@ class AuthTokenAdmin(admin.ModelAdmin):
             user = form.cleaned_data["user"]
             lifetime = timedelta(days=form.cleaned_data["expires_in_days"])
             try:
-                token = JolpicaAccessToken.for_user(user, lifetime=lifetime)
-                encoded = str(token)
-            except SigningKeyNotConfigured:
+                token = issue_access_token(user, lifetime=lifetime)
+            except SigningKeyNotConfiguredError:
                 messages.error(request, "JWT_PRIVATE_KEY is not configured, so JWTs can't be issued.")
                 status = 503
             else:
                 context = {
-                    "token": encoded,
+                    "token": token.encoded,
                     "user": user,
-                    "tier": Tier(token["tier"]).label,
+                    "tier": Tier(token.claims["tier"]).label,
                     "expiry": token.expires_at,
                     "title": "JWT Generated",
                     "opts": self.model._meta,

@@ -4,11 +4,11 @@ from pathlib import Path
 
 import jwt
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management import CommandError, call_command
-from rest_framework_simplejwt.settings import api_settings
 
-from jolpica_api.authentication.tokens import ALGORITHM, JolpicaAccessToken, jwks
+from jolpica_api.authentication.tokens import ALGORITHM, issue_access_token, jwks
 
 from .conftest import KeyPair
 
@@ -19,9 +19,9 @@ def test_export_jwks_writes_the_key_set_that_verifies_issued_tokens(tmp_path: Pa
     exported = json.loads(path.read_text())
     assert exported == jwks().model_dump(mode="json")
 
-    token = str(JolpicaAccessToken.for_user(user))
+    token = issue_access_token(user).encoded
     key = jwt.PyJWKSet.from_dict(exported)[jwt_key.kid]
-    claims = jwt.decode(token, key, algorithms=[ALGORITHM], audience=api_settings.AUDIENCE, issuer=api_settings.ISSUER)
+    claims = jwt.decode(token, key, algorithms=[ALGORITHM], audience=settings.JWT_AUDIENCE, issuer=settings.JWT_ISSUER)
     assert claims["sub"] == str(user.pk)
 
 

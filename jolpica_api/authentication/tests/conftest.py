@@ -8,9 +8,9 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import override_settings
-from rest_framework_simplejwt.settings import api_settings
 
 from jolpica_api.authentication.tokens import ALGORITHM, thumbprint
 
@@ -24,7 +24,7 @@ class KeyPair:
     def decode(self, token: str) -> dict[str, Any]:
         """Verify ``token`` with this key and the configured audience and issuer, and return its claims."""
         return jwt.decode(
-            token, self.public_pem, algorithms=[ALGORITHM], audience=api_settings.AUDIENCE, issuer=api_settings.ISSUER
+            token, self.public_pem, algorithms=[ALGORITHM], audience=settings.JWT_AUDIENCE, issuer=settings.JWT_ISSUER
         )
 
 

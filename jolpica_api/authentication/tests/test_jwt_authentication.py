@@ -6,14 +6,14 @@ from django.test import Client
 from rest_framework.test import APIClient
 
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER
-from jolpica_api.authentication.tokens import JolpicaAccessToken
+from jolpica_api.authentication.tokens import issue_access_token
 
 from .conftest import KeyPair
 
 
 @pytest.fixture
 def access_token(user: User, jwt_key: KeyPair) -> str:
-    return str(JolpicaAccessToken.for_user(user))
+    return issue_access_token(user).encoded
 
 
 @pytest.mark.parametrize("scheme", ["Bearer", "bearer", "BEARER"])
@@ -32,5 +32,5 @@ def test_invalid_jwt_is_rejected(jwt_key: KeyPair):
 
 
 def test_expired_jwt_is_rejected(user: User, jwt_key: KeyPair):
-    token = JolpicaAccessToken.for_user(user, lifetime=timedelta(seconds=-1))
+    token = issue_access_token(user, lifetime=timedelta(seconds=-1)).encoded
     assert APIClient().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {token}").status_code == 401

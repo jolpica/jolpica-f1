@@ -8,24 +8,26 @@ response types. Recording the result on the underlying Django request when authe
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import cast
+from typing import TYPE_CHECKING, Any
 
 import knox.auth
+from django.contrib.auth import get_user_model
 from django.contrib.auth.base_user import AbstractBaseUser
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpRequest
 from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
-from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
+from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from knox.models import AuthToken
 from rest_framework import authentication, exceptions
 from rest_framework.request import Request
-from rest_framework_simplejwt import authentication as simplejwt_authentication
-from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken, TokenError
-from rest_framework_simplejwt.tokens import Token
 
-from .tokens import JolpicaAccessToken
+from .tokens import InvalidAccessTokenError, verify_access_token
+
+if TYPE_CHECKING:
+    # drf_spectacular.openapi imports DRF's views, which import DEFAULT_AUTHENTICATION_CLASSES, i.e. this module.
+    from drf_spectacular.openapi import AutoSchema
 
 _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
-_AUTH_HEADER_TYPES_LOWER = frozenset(t.lower() for t in simplejwt_authentication.AUTH_HEADER_TYPE_BYTES)
 
 
 @dataclass(frozen=True)
@@ -66,36 +68,43 @@ class BasicAuthentication(authentication.BasicAuthentication):
         return result
 
 
-class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
-    """RS256 JWTs issued by this API (tokens.JolpicaAccessToken), sent as ``Authorization: Bearer <jwt>``."""
+class _AuthenticationFailed(exceptions.AuthenticationFailed):
+    """A 401 whose body also carries the code: ``{"detail": ..., "code": ...}``."""
 
-    def authenticate(self, request: Request) -> tuple[AbstractBaseUser, Token] | None:
-        result = super().authenticate(request)
-        if result is not None:
-            record_authentication(request, result[0], "jwt")
-        return result
+    def __init__(self, detail: str, code: str) -> None:
+        super().__init__({"detail": detail, "code": code}, code=code)
 
-    def get_raw_token(self, header: bytes) -> bytes | None:
-        """Like simplejwt's, but the scheme is case-insensitive (RFC 7235).
 
-        Caddy accepts any case, so a token it verified must not be treated as anonymous here.
-        """
-        parts = header.split()
-        if not parts or parts[0].lower() not in _AUTH_HEADER_TYPES_LOWER:
+class JWTAuthentication(authentication.BaseAuthentication):
+    """RS256 JWTs issued by this API (tokens.issue_access_token), sent as ``Authorization: Bearer <jwt>``.
+
+    The scheme is case-insensitive (RFC 7235): Caddy accepts any case, so a token it verified must not be treated
+    as anonymous here.
+    """
+
+    def authenticate(self, request: Request) -> tuple[AbstractBaseUser, dict[str, Any]] | None:
+        parts = authentication.get_authorization_header(request).split()
+        if not parts or parts[0].lower() != b"bearer":
             return None
         if len(parts) != 2:
-            raise AuthenticationFailed(
-                "Authorization header must contain two space-delimited values", code="bad_authorization_header"
+            raise _AuthenticationFailed(
+                "Authorization header must contain two space-delimited values", "bad_authorization_header"
             )
-        return parts[1]
-
-    def get_validated_token(self, raw_token: bytes) -> Token:
-        """Like simplejwt's, but the 401 body is just the reason, not a list naming each internal token class."""
         try:
-            # simplejwt annotates the encoded token as Token, but takes the raw bytes
-            return JolpicaAccessToken(cast(Token, raw_token))
-        except TokenError as e:
-            raise InvalidToken(e.args[0]) from e
+            claims = verify_access_token(parts[1])
+        except InvalidAccessTokenError as exc:
+            raise _AuthenticationFailed(exc.reason, "token_not_valid") from exc
+        try:
+            user = get_user_model().objects.get(pk=claims["sub"])
+        except ObjectDoesNotExist:
+            raise _AuthenticationFailed("User not found", "user_not_found") from None
+        if not user.is_active:
+            raise _AuthenticationFailed("User is inactive", "user_inactive")
+        record_authentication(request, user, "jwt")
+        return user, claims
+
+    def authenticate_header(self, request: Request) -> str:
+        return 'Bearer realm="api"'
 
 
 class TokenAuthenticationScheme(KnoxTokenScheme):
@@ -104,7 +113,9 @@ class TokenAuthenticationScheme(KnoxTokenScheme):
     target_class = "jolpica_api.authentication.authentication.TokenAuthentication"
 
 
-class JWTAuthenticationScheme(SimpleJWTScheme):
-    """Document the JWT security scheme in the OpenAPI schema; drf-spectacular matches simplejwt's class exactly."""
-
+class JWTAuthenticationScheme(OpenApiAuthenticationExtension):
     target_class = "jolpica_api.authentication.authentication.JWTAuthentication"
+    name = "jwtAuth"
+
+    def get_security_definition(self, auto_schema: AutoSchema) -> dict[str, str]:
+        return {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}

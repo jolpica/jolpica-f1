@@ -8,7 +8,7 @@ from knox.models import AuthToken
 from rest_framework.test import APIClient
 
 from jolpica_api.authentication.models import Tier, UserProfile
-from jolpica_api.authentication.tokens import JolpicaAccessToken
+from jolpica_api.authentication.tokens import issue_access_token
 
 from .conftest import KeyPair
 
@@ -43,7 +43,7 @@ def test_exchange_jwt_expires_no_later_than_knox_token(user: User, jwt_key: KeyP
 
 
 def test_exchange_rejects_jwt(user: User, jwt_key: KeyPair):
-    token = JolpicaAccessToken.for_user(user)
+    token = issue_access_token(user).encoded
     assert APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Bearer {token}").status_code == 401
 
 

@@ -1,3 +1,6 @@
+import json
+from datetime import UTC, datetime
+
 import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -7,38 +10,50 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.core.management.base import SystemCheckError
 from django.test import override_settings
-from jwt.utils import from_base64url_uint
-from rest_framework_simplejwt.exceptions import TokenError
+from jwt.utils import base64url_encode, from_base64url_uint
 
 from jolpica_api.authentication.models import Tier, UserProfile
-from jolpica_api.authentication.tokens import JolpicaAccessToken, SigningKeyNotConfigured, jwks, thumbprint, to_jwk
+from jolpica_api.authentication.tokens import (
+    InvalidAccessTokenError,
+    SigningKeyNotConfiguredError,
+    issue_access_token,
+    jwks,
+    thumbprint,
+    to_jwk,
+    verify_access_token,
+)
 
 from .conftest import KeyPair
 
 
 def test_token_claims_and_header(user: User, jwt_key: KeyPair):
     UserProfile.objects.create(user=user, tier=Tier.GOLD, allowed_origins=["https://a.example"])
-    token = str(JolpicaAccessToken.for_user(user))
+    token = issue_access_token(user)
 
-    assert jwt.get_unverified_header(token) == {"alg": "RS256", "typ": "JWT", "kid": jwt_key.kid}
-    claims = jwt_key.decode(token)
+    # Caddy matches the header segment byte for byte.
+    header = json.dumps({"alg": "RS256", "kid": jwt_key.kid, "typ": "JWT"}, separators=(",", ":"))
+    assert token.encoded.split(".")[0] == base64url_encode(header.encode()).decode()
+    claims = jwt_key.decode(token.encoded)
+    assert claims == token.claims
+    assert claims.keys() == {"iss", "aud", "sub", "iat", "exp", "jti", "tier", "origins"}
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "gold"
     assert claims["origins"] == ["https://a.example"]
     assert claims["exp"] - claims["iat"] == 3600
+    assert token.expires_at == datetime.fromtimestamp(claims["exp"], tz=UTC)
     assert claims["jti"]
 
 
 def test_issuing_without_key_raises(user: User, no_jwt_key: None):
-    with pytest.raises(SigningKeyNotConfigured):
-        str(JolpicaAccessToken.for_user(user))
+    with pytest.raises(SigningKeyNotConfiguredError):
+        issue_access_token(user)
 
 
 def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPair, other_key_pair: KeyPair):
     with override_settings(JWT_PRIVATE_KEY=other_key_pair.private_pem):
-        token = str(JolpicaAccessToken.for_user(user))
-    with pytest.raises(TokenError):
-        JolpicaAccessToken(token)
+        token = issue_access_token(user).encoded
+    with pytest.raises(InvalidAccessTokenError):
+        verify_access_token(token)
 
 
 @pytest.mark.parametrize(
@@ -46,18 +61,18 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
     [{"iat": None}, {"exp": "9999999999"}, {"exp": 10**30}, {"sub": "abc"}, {"sub": " 1"}],
 )
 def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, change: dict):
-    payload = jwt_key.decode(str(JolpicaAccessToken.for_user(user))) | change
+    payload = jwt_key.decode(issue_access_token(user).encoded) | change
     payload = {k: v for k, v in payload.items() if v is not None}
     token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
-    with pytest.raises(TokenError):
-        JolpicaAccessToken(token)
+    with pytest.raises(InvalidAccessTokenError):
+        verify_access_token(token)
 
 
 def test_hs256_token_is_rejected(user: User, jwt_key: KeyPair):
-    payload = jwt_key.decode(str(JolpicaAccessToken.for_user(user)))
+    payload = jwt_key.decode(issue_access_token(user).encoded)
     token = jwt.encode(payload, "s" * 32, algorithm="HS256", headers={"kid": jwt_key.kid})
-    with pytest.raises(TokenError):
-        JolpicaAccessToken(token)
+    with pytest.raises(InvalidAccessTokenError):
+        verify_access_token(token)
 
 
 def test_keys_under_2048_bits_are_rejected():
@@ -78,16 +93,16 @@ def test_keys_under_2048_bits_are_rejected():
 
 def test_rotation_old_key_token_still_verifies(user: User, key_pair: KeyPair, other_key_pair: KeyPair):
     with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=""):
-        old_token = str(JolpicaAccessToken.for_user(user))
+        old_token = issue_access_token(user).encoded
 
     with override_settings(JWT_PRIVATE_KEY=other_key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=key_pair.public_pem):
-        assert JolpicaAccessToken(old_token)["sub"] == str(user.pk)
-        new_token = str(JolpicaAccessToken.for_user(user))
+        assert verify_access_token(old_token)["sub"] == str(user.pk)
+        new_token = issue_access_token(user).encoded
         assert jwt.get_unverified_header(new_token)["kid"] == other_key_pair.kid
 
     with override_settings(JWT_PRIVATE_KEY=other_key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=""):
-        with pytest.raises(TokenError):
-            JolpicaAccessToken(old_token)
+        with pytest.raises(InvalidAccessTokenError):
+            verify_access_token(old_token)
 
 
 def test_thumbprint_matches_rfc_7638_example():
