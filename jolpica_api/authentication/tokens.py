@@ -7,10 +7,13 @@ Tokens are only accepted when their ``kid`` (the key's RFC 7638 thumbprint) is p
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
 import json
 import re
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
+from types import MappingProxyType
 from typing import Any, Self, cast
 
 import jwt
@@ -71,20 +74,31 @@ def to_jwk(key: RSAPublicKey) -> JWK:
 
 
 def signing_key() -> RSAPrivateKey | None:
-    if not (pem := settings.JWT_PRIVATE_KEY):
-        return None
+    pem = settings.JWT_PRIVATE_KEY
+    return _load_signing_key(pem) if pem else None
+
+
+def published_keys() -> Mapping[str, RSAPublicKey]:
+    """Keys that verify tokens, by kid: the signing key first, then the additional keys."""
+    return _load_published_keys(settings.JWT_PRIVATE_KEY, settings.JWT_ADDITIONAL_PUBLIC_KEYS)
+
+
+# Loading an RSA private key validates it, which takes tens of ms, so each configured PEM is parsed once per
+# process. Keyed on the setting values, so override_settings picks a different entry instead of a stale one.
+@functools.lru_cache(maxsize=4)
+def _load_signing_key(pem: str) -> RSAPrivateKey:
     key = serialization.load_pem_private_key(pem.encode(), password=None)
     if not isinstance(key, RSAPrivateKey) or key.key_size < MIN_KEY_SIZE:
         raise ImproperlyConfigured(f"JWT_PRIVATE_KEY must be an RSA private key of at least {MIN_KEY_SIZE} bits")
     return key
 
 
-def published_keys() -> dict[str, RSAPublicKey]:
-    """Keys that verify tokens, by kid: the signing key first, then the additional keys."""
+@functools.lru_cache(maxsize=4)
+def _load_published_keys(private_pem: str, additional_pems: str) -> Mapping[str, RSAPublicKey]:
     keys: list[RSAPublicKey] = []
-    if (private_key := signing_key()) is not None:
-        keys.append(private_key.public_key())
-    for pem in _PEM_RE.findall(settings.JWT_ADDITIONAL_PUBLIC_KEYS):
+    if private_pem:
+        keys.append(_load_signing_key(private_pem).public_key())
+    for pem in _PEM_RE.findall(additional_pems):
         key = serialization.load_pem_public_key(pem.encode())
         if not isinstance(key, RSAPublicKey) or key.key_size < MIN_KEY_SIZE:
             raise ImproperlyConfigured(
@@ -94,7 +108,7 @@ def published_keys() -> dict[str, RSAPublicKey]:
     published: dict[str, RSAPublicKey] = {}
     for key in keys:
         published.setdefault(thumbprint(key), key)
-    return published
+    return MappingProxyType(published)
 
 
 def jwks() -> JWKS:

@@ -287,13 +287,14 @@ def test_authentication_classes_are_the_recording_subclasses():
     assert issubclass(JWTAuthentication, SimpleJWTAuthentication)
 
 
-def test_openapi_schema_keeps_the_knox_security_scheme():
+@pytest.mark.parametrize("scheme", ["knoxApiToken", "jwtAuth"])
+def test_openapi_schema_keeps_the_security_schemes(scheme: str):
     from drf_spectacular.generators import SchemaGenerator
 
     schema = SchemaGenerator().get_schema(request=None, public=True)
-    assert "knoxApiToken" in schema["components"]["securitySchemes"]
+    assert scheme in schema["components"]["securitySchemes"]
     security = [op["security"] for path in schema["paths"].values() for op in path.values() if "security" in op]
-    assert {"knoxApiToken": []} in [entry for ops in security for entry in ops]
+    assert {scheme: []} in [entry for ops in security for entry in ops]
 
 
 @pytest.mark.parametrize("url", ["/auth/logout/", "/auth/logoutall/"])
