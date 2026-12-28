@@ -48,6 +48,8 @@ We require a custom user agent to be set when using our API. This is to help us 
 
 An example of a great User Agent: `MyGreatF1App/1.2.3 FastF1/1.2.2`
 
+If you cannot control the user agent (for example in a browser), it may help to send a referer instead, such as with `referrerPolicy: 'origin'` in `fetch`.
+
 ### Node
 ```javascript
 const version = '1.0.0';
