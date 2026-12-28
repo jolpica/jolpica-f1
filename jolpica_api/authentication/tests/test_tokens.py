@@ -35,13 +35,14 @@ def test_token_claims_and_header(user: User, jwt_key: KeyPair):
     assert token.encoded.split(".")[0] == base64url_encode(header.encode()).decode()
     claims = jwt_key.decode(token.encoded)
     assert claims == token.claims
-    assert claims.keys() == {"iss", "aud", "sub", "iat", "exp", "jti", "tier", "origins"}
+    assert claims.keys() == {"iss", "aud", "sub", "iat", "exp", "jti", "token_type", "tier", "origins"}
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "gold"
     assert claims["origins"] == ["https://a.example"]
     assert claims["exp"] - claims["iat"] == 3600
     assert token.expires_at == datetime.fromtimestamp(claims["exp"], tz=UTC)
     assert claims["jti"]
+    assert claims["token_type"] == "access"
 
 
 def test_token_without_origins_has_no_origins_claim(user: User, jwt_key: KeyPair):
@@ -63,7 +64,8 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
 @pytest.mark.parametrize(
     "change",
     [
-        *({claim: None} for claim in ("exp", "iat", "jti", "sub", "aud", "iss")),
+        *({claim: None} for claim in ("exp", "iat", "jti", "sub", "aud", "iss", "token_type")),
+        {"token_type": "refresh"},
         {"exp": "9999999999"},
         {"exp": 10**30},
         {"sub": "abc"},

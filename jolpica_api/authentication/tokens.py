@@ -31,7 +31,9 @@ from jolpica_schemas.auth import JWK, JWKS
 from .models import get_profile
 
 ALGORITHM = "RS256"
-REQUIRED_CLAIMS = ("exp", "iat", "jti", "sub", "aud", "iss")
+# token_type keeps access tokens distinct from any other token type signed by the same keys in future.
+ACCESS_TYPE = "access"
+REQUIRED_CLAIMS = ("exp", "iat", "jti", "sub", "aud", "iss", "token_type")
 MIN_KEY_SIZE = 2048
 _MAX_TIMESTAMP = int(datetime(9999, 1, 1, tzinfo=UTC).timestamp())
 _PEM_RE = re.compile(r"-----BEGIN PUBLIC KEY-----.+?-----END PUBLIC KEY-----", re.DOTALL)
@@ -144,6 +146,7 @@ def issue_access_token(user: AbstractBaseUser, lifetime: timedelta | None = None
         "iat": int(issued_at.timestamp()),
         "exp": exp,
         "jti": uuid.uuid4().hex,
+        "token_type": ACCESS_TYPE,
         "tier": profile.tier,
     }
     if profile.allowed_origins:
@@ -181,5 +184,7 @@ def verify_access_token(raw: str | bytes) -> dict[str, Any]:
     exp, sub = claims["exp"], claims["sub"]
     # PyJWT accepts e.g. a numeric-string or huge exp, and any string sub, which the user lookup can't take.
     if not (type(exp) is int and 0 < exp < _MAX_TIMESTAMP and sub.isascii() and sub.isdigit()):
+        raise InvalidAccessTokenError("Token is invalid")
+    if claims["token_type"] != ACCESS_TYPE:
         raise InvalidAccessTokenError("Token is invalid")
     return claims
