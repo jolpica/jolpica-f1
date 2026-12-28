@@ -50,8 +50,9 @@ def test_generate_jwt_without_key(admin_client: Client, no_jwt_key):
 
 
 @pytest.mark.django_db
-def test_generate_jwt_requires_add_token_permission(jwt_key):
+@pytest.mark.parametrize("url", [GENERATE_JWT_URL, "/admin/knox/authtoken/generate-token/"])
+def test_generate_requires_add_token_permission(jwt_key, url: str):
     staff = User.objects.create_user(username="staff_no_perm", password="pw", is_staff=True)
     client = Client()
     client.force_login(staff)
-    assert client.get(GENERATE_JWT_URL).status_code == 403
+    assert client.get(url).status_code == 403

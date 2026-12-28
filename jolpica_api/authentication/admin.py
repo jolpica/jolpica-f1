@@ -59,6 +59,8 @@ class AuthTokenAdmin(admin.ModelAdmin):
         return custom_urls + urls
 
     def generate_token_view(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
         if request.method == "POST":
             form = GenerateTokenForm(request.POST)
             if form.is_valid():
