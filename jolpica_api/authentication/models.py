@@ -36,7 +36,10 @@ def validate_allowed_origins(value: Any) -> None:
 
 
 class UserProfile(models.Model):
-    """API settings for a user that are carried in their JWTs."""
+    """API settings for a user that are carried in their JWTs.
+
+    They are copied into each JWT when it is issued, so changes only apply to tokens issued afterwards.
+    """
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="api_profile")
     tier = models.CharField(max_length=16, choices=Tier.choices, default=Tier.FREE)

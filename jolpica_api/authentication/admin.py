@@ -33,7 +33,10 @@ class GenerateJWTForm(forms.Form):
     expires_in_days: forms.IntegerField = forms.IntegerField(
         initial=settings.JWT_ADMIN_DEFAULT_LIFETIME.days,
         validators=[MinValueValidator(1), MaxValueValidator(settings.JWT_ADMIN_MAX_LIFETIME.days)],
-        help_text=f"1 to {settings.JWT_ADMIN_MAX_LIFETIME.days} days. Revoke early by removing its key from the JWKS.",
+        help_text=(
+            f"1 to {settings.JWT_ADMIN_MAX_LIFETIME.days} days. A JWT can't be revoked on its own, "
+            "only by unpublishing its signing key, which revokes every token that key signed."
+        ),
     )
 
 

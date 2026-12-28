@@ -54,7 +54,11 @@ def _jwk_members(key: RSAPublicKey) -> dict[str, str]:
 
 
 def thumbprint(key: RSAPublicKey) -> str:
-    """RFC 7638 JWK thumbprint (SHA-256), used as the ``kid``."""
+    """RFC 7638 JWK thumbprint (SHA-256), used as the ``kid``.
+
+    Derived from the key alone, so every environment agrees on it without configuration, and it is
+    base64url, which the deploy repo relies on (it names each Caddy key file after its kid).
+    """
     canonical = json.dumps(_jwk_members(key), separators=(",", ":"), sort_keys=True)
     return _b64url(hashlib.sha256(canonical.encode()).digest())
 
@@ -105,11 +109,14 @@ class JolpicaTokenBackend(TokenBackend):
         if (private_key := signing_key()) is None:
             raise SigningKeyNotConfigured
         claims = {**payload, "aud": self.audience, "iss": self.issuer}
+        # Caddy picks the verifying key by matching the whole JOSE header segment, i.e. exactly
+        # {"alg","kid","typ"} as PyJWT emits it (see jolpica-f1-deploy jwt.md): don't add header fields.
         headers = {"kid": thumbprint(private_key.public_key())}
         return jwt.encode(claims, private_key, algorithm=ALGORITHM, headers=headers)
 
     def get_verifying_key(self, token: Token) -> RSAPublicKey:
-        # simplejwt passes the raw str/bytes token despite the annotation
+        # simplejwt passes the raw str/bytes token, not a Token, despite the annotation. The header is
+        # unverified here; it only selects the key that then verifies the signature.
         kid = jwt.get_unverified_header(cast(str, token)).get("kid")
         if not isinstance(kid, str) or (key := published_keys().get(kid)) is None:
             raise TokenBackendError("Token is invalid")
@@ -117,13 +124,14 @@ class JolpicaTokenBackend(TokenBackend):
 
     def decode(self, token: Token, verify: bool = True) -> dict[str, Any]:
         payload = super().decode(token, verify)
+        # PyJWT only validates the claims a token has; require every claim this API issues.
         if verify and not REQUIRED_CLAIMS <= payload.keys():
             raise TokenBackendError("Token is invalid")
         return payload
 
 
 class JolpicaAccessToken(AccessToken):
-    """Access token with a string ``sub`` and the ``tier`` and ``origins`` claims the proxy uses."""
+    """Access token with the ``tier`` and ``origins`` claims Caddy uses for rate limits and CORS."""
 
     @property
     def token_backend(self) -> TokenBackend:

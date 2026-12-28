@@ -65,7 +65,10 @@ class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
         return result
 
     def get_raw_token(self, header: bytes) -> bytes | None:
-        """Like simplejwt's, but the scheme is case-insensitive (RFC 7235), as in the proxy."""
+        """Like simplejwt's, but the scheme is case-insensitive (RFC 7235).
+
+        Caddy accepts any case, so a token it verified must not be treated as anonymous here.
+        """
         parts = header.split()
         if not parts or parts[0].lower() not in _AUTH_HEADER_TYPES_LOWER:
             return None

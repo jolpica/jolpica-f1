@@ -246,11 +246,12 @@ REST_FRAMEWORK = {
 
 # JWT access tokens (RS256). JWT_ADDITIONAL_PUBLIC_KEYS holds any number of concatenated PEMs that are only
 # published in the JWKS (next/previous keys). With no private key, issuance returns 503.
+# Key rotation and the Caddy key files: see jolpica-f1-deploy jwt.md.
 JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
 JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
 
 # djangorestframework-simplejwt https://django-rest-framework-simplejwt.readthedocs.io/en/latest/settings.html
-# Keys come from JolpicaTokenBackend, not SIGNING_KEY/VERIFYING_KEY.
+# Keys come from JolpicaTokenBackend (tokens.py), not SIGNING_KEY/VERIFYING_KEY.
 SIMPLE_JWT = {
     "ALGORITHM": "RS256",
     "SIGNING_KEY": None,
@@ -263,6 +264,8 @@ SIMPLE_JWT = {
     "AUTH_TOKEN_CLASSES": ("jolpica_api.authentication.tokens.JolpicaAccessToken",),
     "UPDATE_LAST_LOGIN": False,
 }
+# Admin "Generate JWT" lifetimes. A retired key must stay published for JWT_ADMIN_MAX_LIFETIME,
+# or tokens it signed are revoked early.
 JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=30)
 JWT_ADMIN_MAX_LIFETIME = timedelta(days=365)
 
