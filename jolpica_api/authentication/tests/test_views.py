@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import jwt
 import pytest
 from django.contrib.auth.models import User
@@ -43,6 +45,13 @@ def test_exchange_knox_token_for_jwt(user: User, knox_token: str, jwt_key: KeyPa
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "bronze"
     assert "expires_at" in body
+
+
+def test_exchange_jwt_expires_no_later_than_knox_token(user: User, jwt_key: KeyPair):
+    auth_token, knox_token = AuthToken.objects.create(user=user, expiry=timedelta(minutes=5))
+    response = Client().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}")
+    claims = jwt.decode(response.json()["access"], options={"verify_signature": False})
+    assert claims["exp"] <= auth_token.expiry.timestamp()
 
 
 def test_exchange_rejects_jwt(user: User, jwt_key: KeyPair):
