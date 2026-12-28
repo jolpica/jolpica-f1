@@ -31,6 +31,8 @@ from .models import get_profile
 
 ALGORITHM = "RS256"
 REQUIRED_CLAIMS = {"exp", "iat", "jti", "sub", "aud", "iss"}
+MIN_KEY_SIZE = 2048
+_MAX_TIMESTAMP = int(datetime(9999, 1, 1, tzinfo=UTC).timestamp())
 _PEM_RE = re.compile(r"-----BEGIN PUBLIC KEY-----.+?-----END PUBLIC KEY-----", re.DOTALL)
 
 
@@ -72,8 +74,8 @@ def signing_key() -> RSAPrivateKey | None:
     if not (pem := settings.JWT_PRIVATE_KEY):
         return None
     key = serialization.load_pem_private_key(pem.encode(), password=None)
-    if not isinstance(key, RSAPrivateKey):
-        raise ImproperlyConfigured("JWT_PRIVATE_KEY must be an RSA private key")
+    if not isinstance(key, RSAPrivateKey) or key.key_size < MIN_KEY_SIZE:
+        raise ImproperlyConfigured(f"JWT_PRIVATE_KEY must be an RSA private key of at least {MIN_KEY_SIZE} bits")
     return key
 
 
@@ -84,8 +86,10 @@ def published_keys() -> dict[str, RSAPublicKey]:
         keys.append(private_key.public_key())
     for pem in _PEM_RE.findall(settings.JWT_ADDITIONAL_PUBLIC_KEYS):
         key = serialization.load_pem_public_key(pem.encode())
-        if not isinstance(key, RSAPublicKey):
-            raise ImproperlyConfigured("JWT_ADDITIONAL_PUBLIC_KEYS must only contain RSA public keys")
+        if not isinstance(key, RSAPublicKey) or key.key_size < MIN_KEY_SIZE:
+            raise ImproperlyConfigured(
+                f"JWT_ADDITIONAL_PUBLIC_KEYS must only contain RSA public keys of at least {MIN_KEY_SIZE} bits"
+            )
         keys.append(key)
     published: dict[str, RSAPublicKey] = {}
     for key in keys:
@@ -124,10 +128,26 @@ class JolpicaTokenBackend(TokenBackend):
 
     def decode(self, token: Token, verify: bool = True) -> dict[str, Any]:
         payload = super().decode(token, verify)
-        # PyJWT only validates the claims a token has; require every claim this API issues.
-        if verify and not REQUIRED_CLAIMS <= payload.keys():
+        # PyJWT only validates the claims a token has, so also require and type-check the ones this API issues.
+        if verify and not _has_valid_claims(payload):
             raise TokenBackendError("Token is invalid")
         return payload
+
+
+def _has_valid_claims(payload: dict[str, Any]) -> bool:
+    """Required claims are present, and exp and sub have the types simplejwt's exp check and user lookup expect.
+
+    PyJWT accepts e.g. a numeric-string exp or any string sub, which would raise (500) further on.
+    """
+    exp, sub = payload.get("exp"), payload.get("sub")
+    return (
+        REQUIRED_CLAIMS <= payload.keys()
+        and type(exp) is int
+        and 0 < exp < _MAX_TIMESTAMP
+        and isinstance(sub, str)
+        and sub.isascii()
+        and sub.isdigit()
+    )
 
 
 class JolpicaAccessToken(AccessToken):

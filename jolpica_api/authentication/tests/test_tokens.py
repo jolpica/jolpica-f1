@@ -1,6 +1,9 @@
 import jwt
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from django.contrib.auth.models import User
+from django.core.exceptions import ImproperlyConfigured
 from django.test import override_settings
 from rest_framework_simplejwt.exceptions import TokenError
 
@@ -52,6 +55,30 @@ def test_token_missing_required_claim_is_rejected(user: User, jwt_key: KeyPair):
     token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
     with pytest.raises(TokenError):
         JolpicaAccessToken(token)
+
+
+@pytest.mark.parametrize("claim", [{"exp": "9999999999"}, {"exp": 10**30}, {"sub": "abc"}, {"sub": " 1"}])
+def test_token_with_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, claim: dict):
+    payload = decode(str(JolpicaAccessToken.for_user(user)), jwt_key) | claim
+    token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
+    with pytest.raises(TokenError):
+        JolpicaAccessToken(token)
+
+
+def test_keys_under_2048_bits_are_rejected():
+    key = rsa.generate_private_key(public_exponent=65537, key_size=1024)
+    private_pem = key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ).decode()
+    public_pem = (
+        key.public_key()
+        .public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+        .decode()
+    )
+    for overrides in ({"JWT_PRIVATE_KEY": private_pem}, {"JWT_ADDITIONAL_PUBLIC_KEYS": public_pem}):
+        with override_settings(**{"JWT_PRIVATE_KEY": "", "JWT_ADDITIONAL_PUBLIC_KEYS": "", **overrides}):
+            with pytest.raises(ImproperlyConfigured):
+                jwks()
 
 
 def test_rotation_old_key_token_still_verifies(user: User, key_pair: KeyPair, other_key_pair: KeyPair):
