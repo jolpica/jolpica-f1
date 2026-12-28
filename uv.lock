@@ -628,6 +628,7 @@ default-groups = ["dev", "local"]
 dependencies = [
     { name = "boto3" },
     { name = "countryinfo" },
+    { name = "cryptography" },
     { name = "django" },
     { name = "django-cors-headers" },
     { name = "django-environ" },
@@ -645,6 +646,7 @@ dependencies = [
     { name = "opentelemetry-instrumentation-logging" },
     { name = "opentelemetry-sdk" },
     { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "pyjwt" },
     { name = "requests" },
     { name = "tzdata" },
 ]
@@ -669,6 +671,7 @@ local = [
 requires-dist = [
     { name = "boto3", specifier = "~=1.40" },
     { name = "countryinfo", specifier = ">=1.0.1" },
+    { name = "cryptography", specifier = "~=51.0" },
     { name = "django", specifier = ">=5.2,<6.0" },
     { name = "django-cors-headers", specifier = "~=4.4" },
     { name = "django-environ", specifier = "~=0.12" },
@@ -686,6 +689,7 @@ requires-dist = [
     { name = "opentelemetry-instrumentation-logging", specifier = "~=0.67b0" },
     { name = "opentelemetry-sdk", specifier = "~=1.46" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = "~=3.3.10" },
+    { name = "pyjwt", specifier = "~=2.15" },
     { name = "requests", specifier = "~=2.32" },
     { name = "tzdata", specifier = ">=2025.2,<2027.0" },
 ]
