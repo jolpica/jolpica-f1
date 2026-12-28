@@ -14,6 +14,7 @@ def admin_client(db) -> Client:
 
 
 GENERATE_JWT_URL = "/admin/knox/authtoken/generate-jwt/"
+GENERATE_TOKEN_URL = "/admin/knox/authtoken/generate-token/"
 
 
 @pytest.mark.django_db
@@ -52,7 +53,7 @@ def test_generate_jwt_without_key(admin_client: Client, no_jwt_key):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("url", [GENERATE_JWT_URL, "/admin/knox/authtoken/generate-token/"])
+@pytest.mark.parametrize("url", [GENERATE_JWT_URL, GENERATE_TOKEN_URL])
 def test_generate_requires_add_token_permission(jwt_key, url: str):
     staff = User.objects.create_user(username="staff_no_perm", password="pw", is_staff=True)
     client = Client()
@@ -61,6 +62,7 @@ def test_generate_requires_add_token_permission(jwt_key, url: str):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("url", [GENERATE_JWT_URL, GENERATE_TOKEN_URL])
 @pytest.mark.parametrize(
     ("requester_is_superuser", "target", "allowed"),
     [
@@ -72,7 +74,7 @@ def test_generate_requires_add_token_permission(jwt_key, url: str):
         (True, {"is_active": False}, False),
     ],
 )
-def test_generate_jwt_target_users(jwt_key, requester_is_superuser: bool, target: dict, allowed: bool):
+def test_generate_target_users(jwt_key, url: str, requester_is_superuser: bool, target: dict, allowed: bool):
     requester = User.objects.create_user(
         username="requester", password="pw", is_staff=True, is_superuser=requester_is_superuser
     )
@@ -81,7 +83,7 @@ def test_generate_jwt_target_users(jwt_key, requester_is_superuser: bool, target
     client = Client()
     client.force_login(requester)
 
-    response = client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30})
+    response = client.post(url, {"user": user.pk, "expires_in_days": 30})
 
     assert ("token" in response.context) == allowed
     if not allowed:

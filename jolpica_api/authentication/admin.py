@@ -19,8 +19,23 @@ from .models import Tier, UserProfile
 from .tokens import JolpicaAccessToken, SigningKeyNotConfigured
 
 
-class GenerateTokenForm(forms.Form):
-    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.all())
+class _IssueTokenForm(forms.Form):
+    """Offers only the users ``requested_by`` may issue a token for."""
+
+    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.none())
+
+    def __init__(self, *args: Any, requested_by: AbstractUser | AnonymousUser, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # A token carries its user's API permissions (e.g. data import), and a knox token can be exchanged for a
+        # JWT, so only superusers may issue either for staff or superusers. Inactive users are excluded because
+        # Caddy still accepts their JWTs.
+        users = User.objects.filter(is_active=True)
+        if not requested_by.is_superuser:
+            users = users.filter(is_staff=False, is_superuser=False)
+        cast(forms.ModelChoiceField, self.fields["user"]).queryset = users
+
+
+class GenerateTokenForm(_IssueTokenForm):
     expiry: forms.DateTimeField = forms.DateTimeField(
         required=False,
         help_text="Leave blank for no expiry",
@@ -28,8 +43,7 @@ class GenerateTokenForm(forms.Form):
     )
 
 
-class GenerateJWTForm(forms.Form):
-    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.none())
+class GenerateJWTForm(_IssueTokenForm):
     expires_in_days: forms.IntegerField = forms.IntegerField(
         initial=settings.JWT_ADMIN_DEFAULT_LIFETIME.days,
         validators=[MinValueValidator(1), MaxValueValidator(settings.JWT_ADMIN_MAX_LIFETIME.days)],
@@ -38,15 +52,6 @@ class GenerateJWTForm(forms.Form):
             "only by unpublishing its signing key, which revokes every token that key signed."
         ),
     )
-
-    def __init__(self, *args: Any, requested_by: AbstractUser | AnonymousUser, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        # Inactive users are excluded because Caddy still accepts their JWTs. A JWT carries its user's API
-        # permissions (e.g. data import), so only superusers may issue one for staff or superusers.
-        users = User.objects.filter(is_active=True)
-        if not requested_by.is_superuser:
-            users = users.filter(is_staff=False, is_superuser=False)
-        cast(forms.ModelChoiceField, self.fields["user"]).queryset = users
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -67,11 +72,11 @@ class AuthTokenAdmin(admin.ModelAdmin):
         ]
         return custom_urls + urls
 
-    def generate_token_view(self, request):
+    def generate_token_view(self, request: HttpRequest) -> HttpResponse:
         if not self.has_add_permission(request):
             raise PermissionDenied
         if request.method == "POST":
-            form = GenerateTokenForm(request.POST)
+            form = GenerateTokenForm(request.POST, requested_by=request.user)
             if form.is_valid():
                 user = form.cleaned_data["user"]
                 expiry = form.cleaned_data["expiry"]
@@ -97,7 +102,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
                 }
                 return render(request, "admin/auth/token_generated.html", context)
         else:
-            form = GenerateTokenForm()
+            form = GenerateTokenForm(requested_by=request.user)
 
         context = {
             "form": form,
