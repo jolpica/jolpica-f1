@@ -52,4 +52,6 @@ def test_exchange_rejects_anonymous(db, jwt_key: KeyPair):
 
 
 def test_exchange_without_key_is_unavailable(knox_token: str, no_jwt_key: None):
-    assert APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}").status_code == 503
+    response = APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "JWT issuance is not configured on this server."}

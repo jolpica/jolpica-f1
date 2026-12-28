@@ -3,8 +3,13 @@ from datetime import timedelta
 import pytest
 from django.contrib.auth.models import User
 from django.test import Client
-from rest_framework.test import APIClient
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.test import APIClient, APIRequestFactory
+from rest_framework.views import APIView
 
+from jolpica_api.authentication.authentication import JWTAuthentication
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER
 from jolpica_api.authentication.tokens import issue_access_token
 
@@ -33,4 +38,54 @@ def test_invalid_jwt_is_rejected(jwt_key: KeyPair):
 
 def test_expired_jwt_is_rejected(user: User, jwt_key: KeyPair):
     token = issue_access_token(user, lifetime=timedelta(seconds=-1)).encoded
-    assert APIClient().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {token}").status_code == 401
+    response = APIClient().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {token}")
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Token is expired", "code": "token_not_valid"}
+
+
+@pytest.mark.parametrize("header", ["Bearer", "Bearer a b"])
+def test_bearer_header_without_exactly_one_token_is_rejected(jwt_key: KeyPair, header: str):
+    response = APIClient().get("/auth/", HTTP_AUTHORIZATION=header)
+    assert response.status_code == 401
+    assert response.json() == {
+        "detail": "Authorization header must contain two space-delimited values",
+        "code": "bad_authorization_header",
+    }
+
+
+def test_other_scheme_is_left_to_other_authenticators(db: None, jwt_key: KeyPair):
+    response = APIClient().get("/auth/", HTTP_AUTHORIZATION="Basic Zm9vOmJhcg==")
+    assert response.status_code == 200
+    assert response.json() == {"user": "AnonymousUser"}
+
+
+def test_jwt_for_inactive_user_is_rejected(user: User, access_token: str):
+    user.is_active = False
+    user.save()
+    response = APIClient().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {access_token}")
+    assert response.status_code == 401
+    assert response.json() == {"detail": "User is inactive", "code": "user_inactive"}
+
+
+def test_jwt_for_deleted_user_is_rejected(user: User, access_token: str):
+    user.delete()
+    response = APIClient().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {access_token}")
+    assert response.status_code == 401
+    assert response.json() == {"detail": "User not found", "code": "user_not_found"}
+
+
+class _JWTOnlyView(APIView):
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response()
+
+
+@pytest.mark.parametrize("header", [None, "Bearer not-a-jwt"])
+def test_401_names_the_bearer_scheme(jwt_key: KeyPair, header: str | None):
+    # DRF sends the first authenticator's header, so only views that list JWTAuthentication first send this.
+    headers = {"HTTP_AUTHORIZATION": header} if header else {}
+    response = _JWTOnlyView.as_view()(APIRequestFactory().get("/", **headers))
+    assert response.status_code == 401
+    assert response["WWW-Authenticate"] == 'Bearer realm="api"'

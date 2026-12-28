@@ -44,6 +44,10 @@ def test_token_claims_and_header(user: User, jwt_key: KeyPair):
     assert claims["jti"]
 
 
+def test_token_without_origins_has_no_origins_claim(user: User, jwt_key: KeyPair):
+    assert "origins" not in issue_access_token(user).claims
+
+
 def test_issuing_without_key_raises(user: User, no_jwt_key: None):
     with pytest.raises(SigningKeyNotConfiguredError):
         issue_access_token(user)
@@ -58,12 +62,49 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
 
 @pytest.mark.parametrize(
     "change",
-    [{"iat": None}, {"exp": "9999999999"}, {"exp": 10**30}, {"sub": "abc"}, {"sub": " 1"}],
+    [
+        *({claim: None} for claim in ("exp", "iat", "jti", "sub", "aud", "iss")),
+        {"exp": "9999999999"},
+        {"exp": 10**30},
+        {"sub": "abc"},
+        {"sub": " 1"},
+        {"sub": 1},
+        {"aud": "someone-else"},
+        {"iss": "https://evil.example"},
+    ],
 )
 def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, change: dict):
     payload = jwt_key.decode(issue_access_token(user).encoded) | change
     payload = {k: v for k, v in payload.items() if v is not None}
     token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
+    with pytest.raises(InvalidAccessTokenError):
+        verify_access_token(token)
+
+
+def _segment(obj: object) -> str:
+    return base64url_encode(json.dumps(obj).encode()).decode()
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "not-a-jwt",
+        "e30.e30.e30",
+        b"\xff.\xfe.x",
+        "\ud800.e30.e30",
+        f"{_segment(['a'])}.e30.e30",
+        f"{_segment({'alg': 'RS256', 'kid': 1})}.e30.e30",
+        f"{_segment({'alg': 'RS256'})}.e30.e30",
+    ],
+)
+def test_malformed_token_is_rejected(jwt_key: KeyPair, raw: str | bytes):
+    with pytest.raises(InvalidAccessTokenError):
+        verify_access_token(raw)
+
+
+def test_unsigned_token_is_rejected(user: User, jwt_key: KeyPair):
+    payload = jwt_key.decode(issue_access_token(user).encoded)
+    token = jwt.encode(payload, None, algorithm="none", headers={"kid": jwt_key.kid})
     with pytest.raises(InvalidAccessTokenError):
         verify_access_token(token)
 
