@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -23,15 +24,15 @@ class Tier(models.TextChoices):
     GOLD = "gold", "Gold"
 
 
-def validate_allowed_origins(value: Any) -> None:
-    if not isinstance(value, list):
-        raise ValidationError('Must be a list of origins, e.g. ["https://example.com"]')
-    for origin in value:
-        if not isinstance(origin, str) or not ORIGIN_RE.fullmatch(origin):
-            raise ValidationError(f"{origin!r} is not a valid origin: use lowercase http(s)://host[:port].")
-        if any(origin.startswith(scheme) and origin.endswith(port) for scheme, port in DEFAULT_PORT_SUFFIXES.items()):
-            raise ValidationError(f"{origin!r} must not include the default port.")
-    if len(set(value)) != len(value):
+def validate_origin(origin: str) -> None:
+    if not ORIGIN_RE.fullmatch(origin):
+        raise ValidationError(f"{origin!r} is not a valid origin: use lowercase http(s)://host[:port].")
+    if any(origin.startswith(scheme) and origin.endswith(port) for scheme, port in DEFAULT_PORT_SUFFIXES.items()):
+        raise ValidationError(f"{origin!r} must not include the default port.")
+
+
+def validate_unique_origins(origins: list[str]) -> None:
+    if len(set(origins)) != len(origins):
         raise ValidationError("Origins must not repeat.")
 
 
@@ -43,20 +44,17 @@ class UserProfile(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="api_profile")
     tier = models.CharField(max_length=16, choices=Tier.choices, default=Tier.FREE)
-    allowed_origins = models.JSONField(
+    allowed_origins = ArrayField(
+        models.CharField(max_length=255, validators=[validate_origin]),
         default=list,
         blank=True,
-        validators=[validate_allowed_origins],
-        help_text='Browser origins allowed to use this user\'s JWTs, e.g. ["https://example.com"]. Empty = any.',
+        validators=[validate_unique_origins],
+        help_text="Comma-separated browser origins allowed to use this user's JWTs, e.g. https://example.com. "
+        "Empty = any.",
     )
 
     def __str__(self) -> str:
         return f"{self.user} ({self.tier})"
-
-    def clean(self) -> None:
-        # A cleared (or "null") admin field cleans to None, which the NOT NULL column would reject.
-        if self.allowed_origins is None:
-            self.allowed_origins = []
 
 
 def get_profile(user: AbstractBaseUser) -> UserProfile:
