@@ -1,11 +1,11 @@
 from datetime import timedelta
-from typing import cast
+from typing import Any, cast
 
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AbstractUser, AnonymousUser, User
 from django.core.exceptions import PermissionDenied
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.http import HttpRequest, HttpResponse
@@ -29,7 +29,7 @@ class GenerateTokenForm(forms.Form):
 
 
 class GenerateJWTForm(forms.Form):
-    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.all())
+    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.none())
     expires_in_days: forms.IntegerField = forms.IntegerField(
         initial=settings.JWT_ADMIN_DEFAULT_LIFETIME.days,
         validators=[MinValueValidator(1), MaxValueValidator(settings.JWT_ADMIN_MAX_LIFETIME.days)],
@@ -38,6 +38,15 @@ class GenerateJWTForm(forms.Form):
             "only by unpublishing its signing key, which revokes every token that key signed."
         ),
     )
+
+    def __init__(self, *args: Any, requested_by: AbstractUser | AnonymousUser, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Inactive users are excluded because Caddy still accepts their JWTs. A JWT carries its user's API
+        # permissions (e.g. data import), so only superusers may issue one for staff or superusers.
+        users = User.objects.filter(is_active=True)
+        if not requested_by.is_superuser:
+            users = users.filter(is_staff=False, is_superuser=False)
+        cast(forms.ModelChoiceField, self.fields["user"]).queryset = users
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -101,7 +110,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
         if not self.has_add_permission(request):
             raise PermissionDenied
         status = 200
-        form = GenerateJWTForm(request.POST or None)
+        form = GenerateJWTForm(request.POST or None, requested_by=request.user)
         if request.method == "POST" and form.is_valid():
             user = form.cleaned_data["user"]
             lifetime = timedelta(days=form.cleaned_data["expires_in_days"])
