@@ -20,7 +20,7 @@ class JWK(BaseModel):
 
 
 class JWKS(BaseModel):
-    """A JSON Web Key Set, as served at /.well-known/jwks.json."""
+    """A JSON Web Key Set (RFC 7517), as written by ``manage.py export_jwks``."""
 
     model_config = ConfigDict(extra="forbid")
 

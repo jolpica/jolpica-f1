@@ -9,7 +9,7 @@ from jolpica_api.authentication.tokens import jwks
 
 
 class Command(BaseCommand):
-    help = "Write the JWKS served at /.well-known/jwks.json to a file (or - for stdout)."
+    help = "Write the JWKS (the public keys that verify issued JWTs) to a file, or - for stdout."
 
     def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument("path", help="File to write, or - for stdout")

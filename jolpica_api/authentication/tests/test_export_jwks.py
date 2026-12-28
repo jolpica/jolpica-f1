@@ -2,18 +2,27 @@ import json
 from io import StringIO
 from pathlib import Path
 
+import jwt
 import pytest
+from django.contrib.auth.models import User
 from django.core.management import CommandError, call_command
-from django.test import Client
+from rest_framework_simplejwt.settings import api_settings
+
+from jolpica_api.authentication.tokens import ALGORITHM, JolpicaAccessToken, jwks
 
 from .conftest import KeyPair
 
 
-@pytest.mark.django_db
-def test_export_jwks_matches_endpoint(tmp_path: Path, jwt_key: KeyPair):
+def test_export_jwks_writes_the_key_set_that_verifies_issued_tokens(tmp_path: Path, user: User, jwt_key: KeyPair):
     path = tmp_path / "jwks.json"
     call_command("export_jwks", str(path), stdout=StringIO())
-    assert json.loads(path.read_text()) == Client().get("/.well-known/jwks.json").json()
+    exported = json.loads(path.read_text())
+    assert exported == jwks().model_dump(mode="json")
+
+    token = str(JolpicaAccessToken.for_user(user))
+    key = jwt.PyJWKSet.from_dict(exported)[jwt_key.kid]
+    claims = jwt.decode(token, key, algorithms=[ALGORITHM], audience=api_settings.AUDIENCE, issuer=api_settings.ISSUER)
+    assert claims["sub"] == str(user.pk)
 
 
 def test_export_jwks_to_stdout(jwt_key: KeyPair):

@@ -7,7 +7,6 @@ from drf_spectacular.views import (
 )
 
 from . import views
-from .authentication.views import jwks_view
 from .settings import DEPLOYMENT_ENV
 
 open_api_docs_urlpatterns = [
@@ -22,7 +21,6 @@ urlpatterns = [
     path("data/import/", include("jolpica_api.data_import.urls")),
     path("data/dumps/", include("jolpica_api.dumps.urls")),
     path("auth/", include("jolpica_api.authentication.urls")),
-    path(".well-known/jwks.json", jwks_view, name="jwks"),
     path("f1/", include("jolpica_api.f1_api.urls")),
     path("docs/", include(open_api_docs_urlpatterns)),
     path("", views.healthcheck),

@@ -1,9 +1,6 @@
 import knox.views
-from django.http import JsonResponse
 from django.http.request import HttpRequest
 from django.utils import timezone
-from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_safe
 from rest_framework.decorators import api_view
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -14,7 +11,7 @@ from rest_framework_simplejwt.settings import api_settings as simplejwt_settings
 from jolpica_schemas.auth import AccessTokenResponse
 
 from .authentication import BasicAuthentication, TokenAuthentication
-from .tokens import JolpicaAccessToken, jwks
+from .tokens import JolpicaAccessToken
 
 
 class LoginView(knox.views.LoginView):
@@ -56,10 +53,3 @@ class ObtainJWTView(APIView):
         token = JolpicaAccessToken.for_user(request.user, lifetime=lifetime)
         body = AccessTokenResponse(access=str(token), expires_at=token.expires_at)
         return Response(body.model_dump(mode="json"), headers={"Cache-Control": "no-store"})
-
-
-@require_safe
-@cache_control(public=True, max_age=300)
-def jwks_view(request: HttpRequest) -> JsonResponse:
-    """Public keys that verify JWTs issued by this API (RFC 7517)."""
-    return JsonResponse(jwks().model_dump(mode="json"))

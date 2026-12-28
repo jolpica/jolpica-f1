@@ -6,15 +6,13 @@ from django.contrib.auth.models import User
 from django.test import Client
 from knox.models import AuthToken
 from rest_framework.test import APIClient
-from rest_framework_simplejwt.settings import api_settings
 
 from jolpica_api.authentication.models import Tier, UserProfile
-from jolpica_api.authentication.tokens import ALGORITHM, JolpicaAccessToken
+from jolpica_api.authentication.tokens import JolpicaAccessToken
 
 from .conftest import KeyPair
 
 JWT_URL = "/auth/jwt/"
-JWKS_URL = "/.well-known/jwks.json"
 
 
 @pytest.fixture
@@ -55,21 +53,3 @@ def test_exchange_rejects_anonymous(db, jwt_key: KeyPair):
 
 def test_exchange_without_key_is_unavailable(knox_token: str, no_jwt_key: None):
     assert APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}").status_code == 503
-
-
-def test_jwks_endpoint_verifies_issued_token(user: User, knox_token: str, jwt_key: KeyPair):
-    access = Client().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}").json()["access"]
-    response = Client().get(JWKS_URL)
-    assert response.status_code == 200
-    jwk_set = jwt.PyJWKSet.from_dict(response.json())
-    claims = jwt.decode(
-        access, jwk_set[jwt_key.kid], algorithms=[ALGORITHM], audience=api_settings.AUDIENCE, issuer=api_settings.ISSUER
-    )
-    assert claims["sub"] == str(user.pk)
-
-
-@pytest.mark.parametrize("method", ["get", "head"])
-def test_jwks_endpoint_methods(method: str, jwt_key: KeyPair):
-    response = getattr(Client(), method)(JWKS_URL)
-    assert response.status_code == 200
-    assert response["Cache-Control"] == "public, max-age=300"
