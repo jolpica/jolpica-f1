@@ -53,6 +53,13 @@ def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: 
         JolpicaAccessToken(token)
 
 
+def test_hs256_token_is_rejected(user: User, jwt_key: KeyPair):
+    payload = jwt_key.decode(str(JolpicaAccessToken.for_user(user)))
+    token = jwt.encode(payload, "s" * 32, algorithm="HS256", headers={"kid": jwt_key.kid})
+    with pytest.raises(TokenError):
+        JolpicaAccessToken(token)
+
+
 def test_keys_under_2048_bits_are_rejected():
     key = rsa.generate_private_key(public_exponent=65537, key_size=1024)
     private_pem = key.private_bytes(

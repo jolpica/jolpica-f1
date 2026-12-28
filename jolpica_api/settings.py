@@ -251,9 +251,9 @@ JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
 JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
 
 # djangorestframework-simplejwt https://django-rest-framework-simplejwt.readthedocs.io/en/latest/settings.html
-# Keys come from JolpicaTokenBackend (tokens.py), not SIGNING_KEY/VERIFYING_KEY.
+# The algorithm and keys come from JolpicaTokenBackend (tokens.py). SIGNING_KEY is None, not simplejwt's
+# default of SECRET_KEY, so its stock HS256 backend (unused here) can't sign or verify tokens.
 SIMPLE_JWT = {
-    "ALGORITHM": "RS256",
     "SIGNING_KEY": None,
     "ISSUER": "https://api.jolpi.ca",
     "AUDIENCE": "jolpica-f1-api",
