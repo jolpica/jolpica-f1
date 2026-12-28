@@ -7,10 +7,11 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.core.management.base import SystemCheckError
 from django.test import override_settings
+from jwt.utils import from_base64url_uint
 from rest_framework_simplejwt.exceptions import TokenError
 
 from jolpica_api.authentication.models import Tier, UserProfile
-from jolpica_api.authentication.tokens import JolpicaAccessToken, SigningKeyNotConfigured, jwks
+from jolpica_api.authentication.tokens import JolpicaAccessToken, SigningKeyNotConfigured, jwks, thumbprint, to_jwk
 
 from .conftest import KeyPair
 
@@ -80,6 +81,18 @@ def test_rotation_old_key_token_still_verifies(user: User, key_pair: KeyPair, ot
     with override_settings(JWT_PRIVATE_KEY=other_key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=""):
         with pytest.raises(TokenError):
             JolpicaAccessToken(old_token)
+
+
+def test_thumbprint_matches_rfc_7638_example():
+    # RFC 7638 section 3.1.
+    n = (
+        "0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhM"
+        "stn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5"
+        "hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw"
+    )
+    key = rsa.RSAPublicNumbers(e=65537, n=from_base64url_uint(n)).public_key()
+    assert to_jwk(key).n == n
+    assert thumbprint(key) == "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
 
 
 def test_jwks_with_one_key(jwt_key: KeyPair):

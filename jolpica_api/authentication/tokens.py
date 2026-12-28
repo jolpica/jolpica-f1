@@ -6,7 +6,6 @@ Tokens are only accepted when their ``kid`` (the key's RFC 7638 thumbprint) is p
 
 from __future__ import annotations
 
-import base64
 import functools
 import hashlib
 import json
@@ -23,6 +22,7 @@ from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey, RSAPubl
 from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.core.exceptions import ImproperlyConfigured
+from jwt.utils import base64url_encode, to_base64url_uint
 from rest_framework.exceptions import APIException
 from rest_framework_simplejwt.backends import TokenBackend
 from rest_framework_simplejwt.exceptions import TokenBackendError
@@ -47,17 +47,9 @@ class SigningKeyNotConfigured(APIException):
     default_code = "jwt_not_configured"
 
 
-def _b64url(raw: bytes) -> str:
-    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
-
-
 def _jwk_members(key: RSAPublicKey) -> dict[str, str]:
     numbers = key.public_numbers()
-    return {
-        "e": _b64url(numbers.e.to_bytes((numbers.e.bit_length() + 7) // 8, "big")),
-        "kty": "RSA",
-        "n": _b64url(numbers.n.to_bytes((numbers.n.bit_length() + 7) // 8, "big")),
-    }
+    return {"e": to_base64url_uint(numbers.e).decode(), "kty": "RSA", "n": to_base64url_uint(numbers.n).decode()}
 
 
 def thumbprint(key: RSAPublicKey) -> str:
@@ -67,7 +59,7 @@ def thumbprint(key: RSAPublicKey) -> str:
     base64url, which the deploy repo relies on (it names each Caddy key file after its kid).
     """
     canonical = json.dumps(_jwk_members(key), separators=(",", ":"), sort_keys=True)
-    return _b64url(hashlib.sha256(canonical.encode()).digest())
+    return base64url_encode(hashlib.sha256(canonical.encode()).digest()).decode()
 
 
 def to_jwk(key: RSAPublicKey) -> JWK:
