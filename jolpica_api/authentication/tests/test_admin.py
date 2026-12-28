@@ -1,4 +1,3 @@
-import jwt
 import pytest
 from django.contrib.auth.models import Permission, User
 from django.test import Client
@@ -17,13 +16,6 @@ def admin_client(db) -> Client:
 GENERATE_JWT_URL = "/admin/knox/authtoken/generate-jwt/"
 
 
-def _issued_claims(response, key) -> dict:
-    token = response.context["token"]
-    return jwt.decode(
-        token, key.public_pem, algorithms=["RS256"], audience="jolpica-f1-api", issuer="https://api.jolpi.ca"
-    )
-
-
 @pytest.mark.django_db
 def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
     user = User.objects.create_user(username="jwt_admin_target")
@@ -33,7 +25,7 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
 
     assert response.status_code == 200
     assert "no-store" in response["Cache-Control"]
-    claims = _issued_claims(response, jwt_key)
+    claims = jwt_key.decode(response.context["token"])
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "silver"
     assert claims["origins"] == ["https://example.com"]

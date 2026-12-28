@@ -15,23 +15,12 @@ from jolpica_api.authentication.tokens import JolpicaAccessToken, SigningKeyNotC
 from .conftest import KeyPair
 
 
-@pytest.fixture
-def user(db) -> User:
-    return User.objects.create_user(username="jwt_user")
-
-
-def decode(token: str, key: KeyPair) -> dict:
-    return jwt.decode(
-        token, key.public_pem, algorithms=["RS256"], audience="jolpica-f1-api", issuer="https://api.jolpi.ca"
-    )
-
-
 def test_token_claims_and_header(user: User, jwt_key: KeyPair):
     UserProfile.objects.create(user=user, tier=Tier.GOLD, allowed_origins=["https://a.example"])
     token = str(JolpicaAccessToken.for_user(user))
 
     assert jwt.get_unverified_header(token) == {"alg": "RS256", "typ": "JWT", "kid": jwt_key.kid}
-    claims = decode(token, jwt_key)
+    claims = jwt_key.decode(token)
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "gold"
     assert claims["origins"] == ["https://a.example"]
@@ -56,7 +45,7 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
     [{"iat": None}, {"exp": "9999999999"}, {"exp": 10**30}, {"sub": "abc"}, {"sub": " 1"}],
 )
 def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, change: dict):
-    payload = decode(str(JolpicaAccessToken.for_user(user)), jwt_key) | change
+    payload = jwt_key.decode(str(JolpicaAccessToken.for_user(user))) | change
     payload = {k: v for k, v in payload.items() if v is not None}
     token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
     with pytest.raises(TokenError):

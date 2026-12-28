@@ -6,19 +6,15 @@ from django.contrib.auth.models import User
 from django.test import Client
 from knox.models import AuthToken
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.settings import api_settings
 
 from jolpica_api.authentication.models import Tier, UserProfile
-from jolpica_api.authentication.tokens import JolpicaAccessToken
+from jolpica_api.authentication.tokens import ALGORITHM, JolpicaAccessToken
 
 from .conftest import KeyPair
 
 JWT_URL = "/auth/jwt/"
 JWKS_URL = "/.well-known/jwks.json"
-
-
-@pytest.fixture
-def user(db) -> User:
-    return User.objects.create_user(username="exchange_user")
 
 
 @pytest.fixture
@@ -35,13 +31,7 @@ def test_exchange_knox_token_for_jwt(user: User, knox_token: str, jwt_key: KeyPa
     assert response.status_code == 200
     assert response["Cache-Control"] == "no-store"
     body = response.json()
-    claims = jwt.decode(
-        body["access"],
-        jwt_key.public_pem,
-        algorithms=["RS256"],
-        audience="jolpica-f1-api",
-        issuer="https://api.jolpi.ca",
-    )
+    claims = jwt_key.decode(body["access"])
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "bronze"
     assert "expires_at" in body
@@ -72,7 +62,9 @@ def test_jwks_endpoint_verifies_issued_token(user: User, knox_token: str, jwt_ke
     response = Client().get(JWKS_URL)
     assert response.status_code == 200
     jwk_set = jwt.PyJWKSet.from_dict(response.json())
-    claims = jwt.decode(access, jwk_set[jwt_key.kid], algorithms=["RS256"], audience="jolpica-f1-api")
+    claims = jwt.decode(
+        access, jwk_set[jwt_key.kid], algorithms=[ALGORITHM], audience=api_settings.AUDIENCE, issuer=api_settings.ISSUER
+    )
     assert claims["sub"] == str(user.pk)
 
 

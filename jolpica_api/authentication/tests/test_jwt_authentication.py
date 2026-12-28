@@ -12,11 +12,6 @@ from .conftest import KeyPair
 
 
 @pytest.fixture
-def user(db) -> User:
-    return User.objects.create_user(username="jwt_auth_user")
-
-
-@pytest.fixture
 def access_token(user: User, jwt_key: KeyPair) -> str:
     return str(JolpicaAccessToken.for_user(user))
 
