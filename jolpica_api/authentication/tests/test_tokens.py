@@ -4,6 +4,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from django.contrib.auth.models import User
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management import call_command
+from django.core.management.base import SystemCheckError
 from django.test import override_settings
 from rest_framework_simplejwt.exceptions import TokenError
 
@@ -113,3 +115,24 @@ def test_jwks_rejects_additional_keys_it_would_ignore(key_pair: KeyPair, other_k
     with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=additional):
         with pytest.raises(ImproperlyConfigured):
             jwks()
+
+
+@pytest.mark.parametrize("configured", [True, False])
+def test_key_check_accepts_valid_or_unset_keys(key_pair: KeyPair, configured: bool):
+    with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem if configured else "", JWT_ADDITIONAL_PUBLIC_KEYS=""):
+        call_command("check")
+
+
+@pytest.mark.parametrize(
+    ("private_pem", "additional_pems"),
+    [
+        ("not a key", ""),
+        ("-----BEGIN PRIVATE KEY-----\nZ2FyYmFnZQ==\n-----END PRIVATE KEY-----", ""),
+        ("", "-----BEGIN PUBLIC KEY-----\nZ2FyYmFnZQ==\n-----END PUBLIC KEY-----"),
+        ("", "not a key"),
+    ],
+)
+def test_key_check_reports_invalid_keys(private_pem: str, additional_pems: str):
+    with override_settings(JWT_PRIVATE_KEY=private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=additional_pems):
+        with pytest.raises(SystemCheckError, match=r"authentication\.E001"):
+            call_command("check")

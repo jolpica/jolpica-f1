@@ -17,6 +17,7 @@ from types import MappingProxyType
 from typing import Any, Self, cast
 
 import jwt
+from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey, RSAPublicKey
 from django.conf import settings
@@ -37,6 +38,7 @@ REQUIRED_CLAIMS = {"exp", "iat", "jti", "sub", "aud", "iss"}
 MIN_KEY_SIZE = 2048
 _MAX_TIMESTAMP = int(datetime(9999, 1, 1, tzinfo=UTC).timestamp())
 _PEM_RE = re.compile(r"-----BEGIN PUBLIC KEY-----.+?-----END PUBLIC KEY-----", re.DOTALL)
+_KEY_PARSE_ERRORS = (ValueError, TypeError, UnsupportedAlgorithm)
 
 
 class SigningKeyNotConfigured(APIException):
@@ -87,7 +89,10 @@ def published_keys() -> Mapping[str, RSAPublicKey]:
 # process. Keyed on the setting values, so override_settings picks a different entry instead of a stale one.
 @functools.lru_cache(maxsize=4)
 def _load_signing_key(pem: str) -> RSAPrivateKey:
-    key = serialization.load_pem_private_key(pem.encode(), password=None)
+    try:
+        key = serialization.load_pem_private_key(pem.encode(), password=None)
+    except _KEY_PARSE_ERRORS as exc:
+        raise ImproperlyConfigured(f"JWT_PRIVATE_KEY could not be loaded: {exc}") from exc
     if not isinstance(key, RSAPrivateKey) or key.key_size < MIN_KEY_SIZE:
         raise ImproperlyConfigured(f"JWT_PRIVATE_KEY must be an RSA private key of at least {MIN_KEY_SIZE} bits")
     return key
@@ -101,7 +106,10 @@ def _load_published_keys(private_pem: str, additional_pems: str) -> Mapping[str,
     if _PEM_RE.sub("", additional_pems).strip():
         raise ImproperlyConfigured('JWT_ADDITIONAL_PUBLIC_KEYS must only contain "BEGIN PUBLIC KEY" PEMs')
     for pem in _PEM_RE.findall(additional_pems):
-        key = serialization.load_pem_public_key(pem.encode())
+        try:
+            key = serialization.load_pem_public_key(pem.encode())
+        except _KEY_PARSE_ERRORS as exc:
+            raise ImproperlyConfigured(f"JWT_ADDITIONAL_PUBLIC_KEYS could not be loaded: {exc}") from exc
         if not isinstance(key, RSAPublicKey) or key.key_size < MIN_KEY_SIZE:
             raise ImproperlyConfigured(
                 f"JWT_ADDITIONAL_PUBLIC_KEYS must only contain RSA public keys of at least {MIN_KEY_SIZE} bits"
