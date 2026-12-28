@@ -8,11 +8,17 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from django.test import override_settings
 
+from jolpica_api.authentication.tokens import thumbprint
+
 
 @dataclass(frozen=True)
 class KeyPair:
     private_pem: str
     public_pem: str
+
+    @property
+    def kid(self) -> str:
+        return thumbprint(serialization.load_pem_public_key(self.public_pem.encode()))  # ty: ignore[invalid-argument-type]
 
 
 def _generate_key_pair() -> KeyPair:
