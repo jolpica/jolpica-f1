@@ -4,7 +4,6 @@ from typing import cast
 from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
-from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
@@ -21,39 +20,21 @@ from .tokens import JolpicaAccessToken, SigningKeyNotConfigured
 
 
 class GenerateTokenForm(forms.Form):
-    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=None)
+    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.all())
     expiry: forms.DateTimeField = forms.DateTimeField(
         required=False,
         help_text="Leave blank for no expiry",
         widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
     )
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        user_model = get_user_model()
-        user_field = self.fields["user"]
-        if not isinstance(user_field, forms.ModelChoiceField):
-            raise TypeError("Expected 'user' to be a ModelChoiceField")
-        user_field.queryset = user_model.objects.all()
-
 
 class GenerateJWTForm(forms.Form):
-    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=None)
+    user: forms.ModelChoiceField = forms.ModelChoiceField(queryset=User.objects.all())
     expires_in_days: forms.IntegerField = forms.IntegerField(
         initial=settings.JWT_ADMIN_DEFAULT_LIFETIME.days,
         validators=[MinValueValidator(1), MaxValueValidator(settings.JWT_ADMIN_MAX_LIFETIME.days)],
-        help_text=(
-            f"1 to {settings.JWT_ADMIN_MAX_LIFETIME.days} days. The token keeps the user's current tier and origins "
-            "until it expires or its signing key is removed from the JWKS."
-        ),
+        help_text=f"1 to {settings.JWT_ADMIN_MAX_LIFETIME.days} days. Revoke early by removing its key from the JWKS.",
     )
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        user_field = self.fields["user"]
-        if not isinstance(user_field, forms.ModelChoiceField):
-            raise TypeError("Expected 'user' to be a ModelChoiceField")
-        user_field.queryset = get_user_model().objects.all()
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -112,7 +93,6 @@ class AuthTokenAdmin(admin.ModelAdmin):
         return render(request, "admin/auth/generate_token.html", context)
 
     def generate_jwt_view(self, request: HttpRequest) -> HttpResponse:
-        # Issuing a JWT grants API access as the chosen user, like creating a knox token
         if not self.has_add_permission(request):
             raise PermissionDenied
         status = 200

@@ -56,7 +56,7 @@ class BasicAuthentication(authentication.BasicAuthentication):
 
 
 class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
-    """RS256 JWTs issued by this API (see tokens.JolpicaAccessToken), sent as ``Authorization: Bearer <jwt>``."""
+    """RS256 JWTs issued by this API (tokens.JolpicaAccessToken), sent as ``Authorization: Bearer <jwt>``."""
 
     def authenticate(self, request: Request) -> tuple[AbstractBaseUser, Token] | None:
         result = super().authenticate(request)
@@ -65,10 +65,7 @@ class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
         return result
 
     def get_raw_token(self, header: bytes) -> bytes | None:
-        """Like simplejwt's, but match the scheme case-insensitively (RFC 7235), as Caddy does.
-
-        Otherwise ``bearer <jwt>`` gets the token's tier limit in Caddy but is anonymous here.
-        """
+        """Like simplejwt's, but the scheme is case-insensitive (RFC 7235), as in the proxy."""
         parts = header.split()
         if not parts or parts[0].lower() not in _AUTH_HEADER_TYPES_LOWER:
             return None

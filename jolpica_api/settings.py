@@ -244,14 +244,13 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 30,
 }
 
-# JWT access tokens (RS256), see docs/jwt.md.
-# JWT_PRIVATE_KEY signs new tokens; JWT_ADDITIONAL_PUBLIC_KEYS (any number of concatenated PEMs) are only
-# published in the JWKS so tokens signed by the next/previous key also verify. With no keys, issuance returns 503.
+# JWT access tokens (RS256). JWT_ADDITIONAL_PUBLIC_KEYS holds any number of concatenated PEMs that are only
+# published in the JWKS (next/previous keys). With no private key, issuance returns 503.
 JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
 JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
 
 # djangorestframework-simplejwt https://django-rest-framework-simplejwt.readthedocs.io/en/latest/settings.html
-# Signing and verifying keys come from JolpicaTokenBackend, not SIGNING_KEY/VERIFYING_KEY.
+# Keys come from JolpicaTokenBackend, not SIGNING_KEY/VERIFYING_KEY.
 SIMPLE_JWT = {
     "ALGORITHM": "RS256",
     "SIGNING_KEY": None,
