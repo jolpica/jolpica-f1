@@ -267,7 +267,7 @@ SIMPLE_JWT = {
 # Admin "Generate JWT" lifetimes. A retired key must stay published for JWT_ADMIN_MAX_LIFETIME,
 # or tokens it signed are revoked early.
 JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=30)
-JWT_ADMIN_MAX_LIFETIME = timedelta(days=365)
+JWT_ADMIN_MAX_LIFETIME = timedelta(days=30)
 
 # django-rest-knox https://jazzband.github.io/django-rest-knox/settings/
 REST_KNOX = {

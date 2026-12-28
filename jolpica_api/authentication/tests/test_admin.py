@@ -42,6 +42,15 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("days", [0, 31])
+def test_generate_jwt_rejects_lifetime_out_of_range(admin_client: Client, jwt_key, days: int):
+    user = User.objects.create_user(username="jwt_admin_lifetime")
+    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": days})
+    assert response.status_code == 200
+    assert "expires_in_days" in response.context["form"].errors
+
+
+@pytest.mark.django_db
 def test_generate_jwt_without_key(admin_client: Client, no_jwt_key):
     user = User.objects.create_user(username="jwt_admin_nokey")
     response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30})
