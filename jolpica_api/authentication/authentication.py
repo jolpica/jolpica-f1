@@ -8,6 +8,7 @@ response types. Recording the result on the underlying Django request when authe
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import knox.auth
 from django.contrib.auth.base_user import AbstractBaseUser
@@ -17,8 +18,10 @@ from knox.models import AuthToken
 from rest_framework import authentication
 from rest_framework.request import Request
 from rest_framework_simplejwt import authentication as simplejwt_authentication
-from rest_framework_simplejwt.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import Token
+
+from .tokens import JolpicaAccessToken
 
 _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
 _AUTH_HEADER_TYPES_LOWER = frozenset(t.lower() for t in simplejwt_authentication.AUTH_HEADER_TYPE_BYTES)
@@ -77,6 +80,14 @@ class JWTAuthentication(simplejwt_authentication.JWTAuthentication):
                 "Authorization header must contain two space-delimited values", code="bad_authorization_header"
             )
         return parts[1]
+
+    def get_validated_token(self, raw_token: bytes) -> Token:
+        """Like simplejwt's, but the 401 body is just the reason, not a list naming each internal token class."""
+        try:
+            # simplejwt annotates the encoded token as Token, but takes the raw bytes
+            return JolpicaAccessToken(cast(Token, raw_token))
+        except TokenError as e:
+            raise InvalidToken(e.args[0]) from e
 
 
 class TokenAuthenticationScheme(KnoxTokenScheme):

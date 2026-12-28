@@ -31,7 +31,9 @@ def test_jwt_authenticates_endpoints_with_any_scheme_case(user: User, access_tok
 
 
 def test_invalid_jwt_is_rejected(jwt_key: KeyPair):
-    assert APIClient().get("/auth/", HTTP_AUTHORIZATION="Bearer not-a-jwt").status_code == 401
+    response = APIClient().get("/auth/", HTTP_AUTHORIZATION="Bearer not-a-jwt")
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Token is invalid", "code": "token_not_valid"}
 
 
 def test_expired_jwt_is_rejected(user: User, jwt_key: KeyPair):
