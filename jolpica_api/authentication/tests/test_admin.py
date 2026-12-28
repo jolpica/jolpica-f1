@@ -28,6 +28,7 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
     claims = jwt_key.decode(response.context["token"])
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "silver"
+    assert response.context["tier"] == "Silver"
     assert claims["origins"] == ["https://example.com"]
     assert claims["exp"] - claims["iat"] == 30 * 24 * 3600
     assert response.context["token"].encode() in response.content

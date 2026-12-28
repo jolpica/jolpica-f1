@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from knox.models import AuthToken
 
-from .models import UserProfile, get_profile
+from .models import Tier, UserProfile
 from .tokens import JolpicaAccessToken, SigningKeyNotConfigured
 
 
@@ -124,7 +124,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
                 context = {
                     "token": encoded,
                     "user": user,
-                    "tier": get_profile(user).get_tier_display(),
+                    "tier": Tier(token["tier"]).label,
                     "expiry": token.expires_at,
                     "title": "JWT Generated",
                     "opts": self.model._meta,
