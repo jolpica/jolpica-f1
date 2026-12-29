@@ -10,6 +10,7 @@ from rest_framework.test import APIClient, APIRequestFactory
 from rest_framework.views import APIView
 
 from jolpica_api.authentication.authentication import JWTAuthentication
+from jolpica_api.authentication.models import Tier
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER
 from jolpica_api.authentication.tokens import issue_access_token
 
@@ -89,3 +90,33 @@ def test_401_names_the_bearer_scheme(jwt_key: KeyPair, header: str | None):
     response = _JWTOnlyView.as_view()(APIRequestFactory().get("/", **headers))
     assert response.status_code == 401
     assert response["WWW-Authenticate"] == 'Bearer realm="api"'
+
+
+class _PrivateView(APIView):
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response({})
+
+
+def test_public_jwt_is_denied_where_anonymous_is(user: User, jwt_key: KeyPair):
+    token = issue_access_token(user, tier=Tier.PUBLIC).encoded
+    request = APIRequestFactory().get("/", HTTP_AUTHORIZATION=f"Bearer {token}")
+    assert _PrivateView.as_view()(request).status_code == 403
+    assert Client().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {token}").json() == {"user": "AnonymousUser"}
+
+
+def test_public_jwt_is_recorded_as_its_user(user: User, jwt_key: KeyPair):
+    token = issue_access_token(user, tier=Tier.PUBLIC).encoded
+    response = Client().get("/ergast/f1/seasons/", HTTP_AUTHORIZATION=f"Bearer {token}")
+    assert response.status_code == 200
+    assert (response[USER_ID_HEADER], response[AUTH_METHOD_HEADER]) == (str(user.pk), "jwt")
+
+
+def test_public_jwt_for_inactive_user_is_rejected(user: User, jwt_key: KeyPair):
+    token = issue_access_token(user, tier=Tier.PUBLIC).encoded
+    user.is_active = False
+    user.save()
+    response = APIClient().get("/ergast/f1/seasons/", HTTP_AUTHORIZATION=f"Bearer {token}")
+    assert (response.status_code, response.json()["code"]) == (401, "user_inactive")
