@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.forms import modelform_factory
 
-from jolpica_api.authentication.models import UserProfile
+from jolpica_api.authentication.models import Tier, UserProfile
 
 ALLOWED_ORIGINS_FIELD = UserProfile._meta.get_field("allowed_origins")
 
@@ -69,3 +69,8 @@ def test_admin_form_saves_comma_separated_origins(submitted: str, saved: list[st
 def test_admin_form_rejects_invalid_origins(submitted: str):
     profile = UserProfile.objects.create(user=User.objects.create_user(username="invalid"))
     assert not _admin_form(profile, submitted).is_valid()
+
+
+def test_profile_tier_cannot_be_public(user: User):
+    with pytest.raises(ValidationError, match="tier"):
+        UserProfile(user=user, tier=Tier.PUBLIC).full_clean()

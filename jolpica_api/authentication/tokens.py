@@ -28,7 +28,7 @@ from jwt.utils import base64url_encode, to_base64url_uint
 
 from jolpica_schemas.auth import JWK, JWKS
 
-from .models import get_profile
+from .models import Tier, get_profile
 
 ALGORITHM = "RS256"
 # token_type keeps access tokens distinct from any other token type signed by the same keys in future.
@@ -129,10 +129,12 @@ class AccessToken:
     claims: Mapping[str, Any]
 
 
-def issue_access_token(user: AbstractBaseUser, lifetime: timedelta | None = None) -> AccessToken:
+def issue_access_token(
+    user: AbstractBaseUser, lifetime: timedelta | None = None, tier: Tier | None = None
+) -> AccessToken:
     """Sign an access token for ``user``, with the ``tier`` and ``origins`` claims Caddy uses for rate limits and CORS.
 
-    ``lifetime`` defaults to JWT_ACCESS_TOKEN_LIFETIME.
+    ``lifetime`` defaults to JWT_ACCESS_TOKEN_LIFETIME, and ``tier`` to the user's profile tier.
     """
     if (private_key := signing_key()) is None:
         raise SigningKeyNotConfiguredError
@@ -147,7 +149,7 @@ def issue_access_token(user: AbstractBaseUser, lifetime: timedelta | None = None
         "exp": exp,
         "jti": uuid.uuid4().hex,
         "token_type": ACCESS_TYPE,
-        "tier": profile.tier,
+        "tier": profile.tier if tier is None else tier,
     }
     if profile.allowed_origins:
         claims["origins"] = list(profile.allowed_origins)

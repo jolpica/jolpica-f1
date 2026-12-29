@@ -22,6 +22,12 @@ class Tier(models.TextChoices):
     BRONZE = "bronze", "Bronze"
     SILVER = "silver", "Silver"
     GOLD = "gold", "Gold"
+    # Token-only, never a profile's tier: for tokens embedded where anyone can copy them (an app or a page with
+    # no backend), so they get anonymous rate limits and access.
+    PUBLIC = "public", "Public"
+
+
+PROFILE_TIERS = [(tier.value, tier.label) for tier in Tier if tier is not Tier.PUBLIC]
 
 
 def validate_origin(origin: str) -> None:
@@ -43,7 +49,7 @@ class UserProfile(models.Model):
     """
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="api_profile")
-    tier = models.CharField(max_length=16, choices=Tier.choices, default=Tier.FREE)
+    tier = models.CharField(max_length=16, choices=PROFILE_TIERS, default=Tier.FREE)
     allowed_origins = ArrayField(
         models.CharField(max_length=255, validators=[validate_origin]),
         default=list,
