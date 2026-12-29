@@ -52,6 +52,12 @@ class GenerateJWTForm(_IssueTokenForm):
             "only by unpublishing its signing key, which revokes every token that key signed."
         ),
     )
+    public: forms.BooleanField = forms.BooleanField(
+        required=False,
+        label="Public token (anonymous rate limits and access)",
+        help_text="For apps or browsers with no backend. Anyone can copy the token, so it gets no more than an "
+        "anonymous user.",
+    )
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -120,7 +126,8 @@ class AuthTokenAdmin(admin.ModelAdmin):
             user = form.cleaned_data["user"]
             lifetime = timedelta(days=form.cleaned_data["expires_in_days"])
             try:
-                token = issue_access_token(user, lifetime=lifetime)
+                tier = Tier.PUBLIC if form.cleaned_data["public"] else None
+                token = issue_access_token(user, lifetime=lifetime, tier=tier)
             except SigningKeyNotConfiguredError:
                 messages.error(request, "JWT_PRIVATE_KEY is not configured, so JWTs can't be issued.")
                 status = 503

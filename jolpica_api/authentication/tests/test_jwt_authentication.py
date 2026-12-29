@@ -10,8 +10,8 @@ from rest_framework.test import APIClient, APIRequestFactory
 from rest_framework.views import APIView
 
 from jolpica_api.authentication.authentication import JWTAuthentication
-from jolpica_api.authentication.models import Tier
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER
+from jolpica_api.authentication.models import Tier
 from jolpica_api.authentication.tokens import issue_access_token
 
 from .conftest import KeyPair

@@ -36,6 +36,17 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(("public", "tier", "label"), [(True, "public", "Public"), (False, "silver", "Silver")])
+def test_generate_jwt_public_checkbox(admin_client: Client, jwt_key, public: bool, tier: str, label: str):
+    user = User.objects.create_user(username="jwt_public_target")
+    UserProfile.objects.create(user=user, tier=Tier.SILVER)
+    data = {"user": user.pk, "expires_in_days": 30} | ({"public": "on"} if public else {})
+    response = admin_client.post(GENERATE_JWT_URL, data)
+    assert jwt_key.decode(response.context["token"])["tier"] == tier
+    assert response.context["tier"] == label
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("days", [0, 31])
 def test_generate_jwt_rejects_lifetime_out_of_range(admin_client: Client, jwt_key, days: int):
     user = User.objects.create_user(username="jwt_admin_lifetime")
