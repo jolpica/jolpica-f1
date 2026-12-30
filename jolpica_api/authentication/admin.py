@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from knox.models import AuthToken
 
-from .models import Tier, UserProfile
+from .models import GENERATE_JWT_PERMISSION, Tier, UserProfile
 from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
 
@@ -118,7 +118,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
         return render(request, "admin/auth/generate_token.html", context)
 
     def generate_jwt_view(self, request: HttpRequest) -> HttpResponse:
-        if not self.has_add_permission(request):
+        if not request.user.has_perm(GENERATE_JWT_PERMISSION):
             raise PermissionDenied
         status = 200
         form = GenerateJWTForm(request.POST or None, requested_by=request.user)
@@ -154,7 +154,8 @@ class AuthTokenAdmin(admin.ModelAdmin):
 
     def changelist_view(self, request, extra_context=None):
         extra_context = extra_context or {}
-        extra_context["show_generate_button"] = True
+        extra_context["can_generate_token"] = self.has_add_permission(request)
+        extra_context["can_generate_jwt"] = request.user.has_perm(GENERATE_JWT_PERMISSION)
         return super().changelist_view(request, extra_context)
 
 

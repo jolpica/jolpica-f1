@@ -2,12 +2,14 @@
 {% load i18n admin_urls %}
 
 {% block object-tools-items %}
-    {% if show_generate_button %}
+    {% if can_generate_token %}
     <li>
         <a href="{% url 'admin:auth_authtoken_generate' %}" class="addlink">
             Generate Token
         </a>
     </li>
+    {% endif %}
+    {% if can_generate_jwt %}
     <li>
         <a href="{% url 'admin:auth_authtoken_generate_jwt' %}" class="addlink">
             Generate JWT

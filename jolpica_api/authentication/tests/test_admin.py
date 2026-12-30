@@ -73,6 +73,26 @@ def test_generate_requires_add_token_permission(jwt_key, url: str):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("app_label", "codename", "token_status", "jwt_status", "shows_jwt_link"),
+    [("knox", "add_authtoken", 200, 403, False), ("authentication", "generate_jwt", 403, 200, True)],
+)
+def test_generating_a_jwt_has_its_own_permission(
+    jwt_key, app_label: str, codename: str, token_status: int, jwt_status: int, shows_jwt_link: bool
+):
+    staff = User.objects.create_user(username="staff", password="pw", is_staff=True)
+    staff.user_permissions.add(
+        Permission.objects.get(codename=codename, content_type__app_label=app_label),
+        Permission.objects.get(codename="view_authtoken", content_type__app_label="knox"),
+    )
+    client = Client()
+    client.force_login(staff)
+    assert client.get(GENERATE_TOKEN_URL).status_code == token_status
+    assert client.get(GENERATE_JWT_URL).status_code == jwt_status
+    assert (GENERATE_JWT_URL.encode() in client.get("/admin/knox/authtoken/").content) == shows_jwt_link
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("url", [GENERATE_JWT_URL, GENERATE_TOKEN_URL])
 @pytest.mark.parametrize(
     ("requester_is_superuser", "target", "allowed"),
@@ -89,7 +109,10 @@ def test_generate_target_users(jwt_key, url: str, requester_is_superuser: bool, 
     requester = User.objects.create_user(
         username="requester", password="pw", is_staff=True, is_superuser=requester_is_superuser
     )
-    requester.user_permissions.add(Permission.objects.get(codename="add_authtoken", content_type__app_label="knox"))
+    requester.user_permissions.add(
+        Permission.objects.get(codename="add_authtoken", content_type__app_label="knox"),
+        Permission.objects.get(codename="generate_jwt", content_type__app_label="authentication"),
+    )
     user = User.objects.create_user(username="jwt_target", **target)
     client = Client()
     client.force_login(requester)

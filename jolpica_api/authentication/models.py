@@ -27,6 +27,10 @@ class Tier(models.TextChoices):
     PUBLIC = "public", "Public"
 
 
+# Issuing a JWT for another user is a separate permission from adding knox tokens.
+GENERATE_JWT_CODENAME = "generate_jwt"
+GENERATE_JWT_PERMISSION = f"authentication.{GENERATE_JWT_CODENAME}"
+
 PROFILE_TIERS = [(tier.value, tier.label) for tier in Tier if tier is not Tier.PUBLIC]
 
 
@@ -58,6 +62,9 @@ class UserProfile(models.Model):
         help_text="Comma-separated browser origins allowed to use this user's JWTs, e.g. https://example.com. "
         "Empty = any.",
     )
+
+    class Meta:
+        permissions = [(GENERATE_JWT_CODENAME, "Can generate a JWT for any user in the admin")]
 
     def __str__(self) -> str:
         return f"{self.user} ({self.tier})"
