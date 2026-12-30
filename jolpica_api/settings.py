@@ -247,7 +247,8 @@ REST_FRAMEWORK = {
 }
 
 # JWT access tokens (RS256). JWT_ADDITIONAL_PUBLIC_KEYS holds any number of concatenated PEMs that are only
-# published in the JWKS (next/previous keys). With no private key, issuance returns 503.
+# published in the JWKS (next/previous keys). With no private key, issuance returns 503, and in PROD
+# check and migrate fail.
 # Key rotation and the Caddy key files: see jolpica-f1-deploy jwt.md.
 JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
 JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)

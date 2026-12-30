@@ -222,3 +222,13 @@ def test_key_check_reports_invalid_keys(private_pem: str, additional_pems: str):
     with override_settings(JWT_PRIVATE_KEY=private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=additional_pems):
         with pytest.raises(SystemCheckError, match=r"authentication\.E001"):
             call_command("check")
+
+
+@pytest.mark.parametrize(("env", "fails"), [("PROD", True), ("SANDBOX", False), ("LOCAL", False)])
+def test_key_check_requires_a_signing_key_in_production(env: str, fails: bool):
+    with override_settings(DEPLOYMENT_ENV=env, JWT_PRIVATE_KEY="", JWT_ADDITIONAL_PUBLIC_KEYS=""):
+        if fails:
+            with pytest.raises(SystemCheckError, match=r"authentication\.E002"):
+                call_command("check")
+        else:
+            call_command("check")
