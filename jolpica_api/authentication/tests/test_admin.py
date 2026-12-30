@@ -47,6 +47,41 @@ def test_generate_jwt_public_checkbox(admin_client: Client, jwt_key, public: boo
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("target", "data", "tier"),
+    [
+        ({"is_superuser": True}, {"tier": "gold"}, "gold"),
+        ({"is_superuser": True}, {}, "silver"),
+        ({}, {"tier": "gold"}, None),
+        ({"is_superuser": True}, {"tier": "gold", "public": "on"}, None),
+    ],
+)
+def test_superuser_can_override_tier_for_superuser(admin_client: Client, jwt_key, target: dict, data: dict, tier):
+    user = User.objects.create_user(username="jwt_tier_target", is_staff=True, **target)
+    UserProfile.objects.create(user=user, tier=Tier.SILVER)
+    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30} | data)
+    if tier is None:
+        assert "tier" in response.context["form"].errors
+    else:
+        assert jwt_key.decode(response.context["token"])["tier"] == tier
+
+
+@pytest.mark.django_db
+def test_tier_override_is_only_offered_to_superusers(jwt_key):
+    staff = User.objects.create_user(username="staff", password="pw", is_staff=True)
+    staff.user_permissions.add(
+        Permission.objects.get(codename="generate_jwt", content_type__app_label="authentication")
+    )
+    user = User.objects.create_user(username="jwt_tier_target")
+    UserProfile.objects.create(user=user, tier=Tier.SILVER)
+    client = Client()
+    client.force_login(staff)
+    assert "tier" not in client.get(GENERATE_JWT_URL).context["form"].fields
+    response = client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30, "tier": "gold"})
+    assert jwt_key.decode(response.context["token"])["tier"] == "silver"
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("days", [0, 31])
 def test_generate_jwt_rejects_lifetime_out_of_range(admin_client: Client, jwt_key, days: int):
     user = User.objects.create_user(username="jwt_admin_lifetime")

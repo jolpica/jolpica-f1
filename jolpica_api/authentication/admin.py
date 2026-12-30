@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from knox.models import AuthToken
 
-from .models import GENERATE_JWT_PERMISSION, Tier, UserProfile
+from .models import GENERATE_JWT_PERMISSION, PROFILE_TIERS, Tier, UserProfile
 from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
 
@@ -26,9 +26,7 @@ class _IssueTokenForm(forms.Form):
 
     def __init__(self, *args: Any, requested_by: AbstractUser | AnonymousUser, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        # A token carries its user's API permissions (e.g. data import), and a knox token can be exchanged for a
-        # JWT, so only superusers may issue either for staff or superusers. Inactive users are excluded because
-        # Caddy still accepts their JWTs.
+        # A token has its user's API permissions so only superusers may issue for staff or superusers.
         users = User.objects.filter(is_active=True)
         if not requested_by.is_superuser:
             users = users.filter(is_staff=False, is_superuser=False)
@@ -58,6 +56,31 @@ class GenerateJWTForm(_IssueTokenForm):
         help_text="For apps or browsers with no backend. Anyone can copy the token, so it gets no more than an "
         "anonymous user.",
     )
+    tier: forms.ChoiceField = forms.ChoiceField(
+        choices=[("", "Profile tier"), *PROFILE_TIERS],
+        required=False,
+        help_text="Superusers only: override the tier of a JWT for a superuser.",
+    )
+
+    def __init__(self, *args: Any, requested_by: AbstractUser | AnonymousUser, **kwargs: Any) -> None:
+        super().__init__(*args, requested_by=requested_by, **kwargs)
+        if not requested_by.is_superuser:
+            del self.fields["tier"]
+
+    def clean(self) -> dict[str, Any]:
+        cleaned_data = super().clean()
+        user, tier = cleaned_data.get("user"), cleaned_data.get("tier")
+        if tier and cleaned_data.get("public"):
+            self.add_error("tier", "A public token always has the public tier.")
+        elif tier and user is not None and not user.is_superuser:
+            self.add_error("tier", "Only a JWT for a superuser can override the tier.")
+        return cleaned_data
+
+    def token_tier(self) -> Tier | None:
+        """The tier to issue, or None for the user's profile tier (free if they have no profile)."""
+        if self.cleaned_data["public"]:
+            return Tier.PUBLIC
+        return Tier(tier) if (tier := self.cleaned_data.get("tier")) else None
 
 
 class AuthTokenAdmin(admin.ModelAdmin):
@@ -126,8 +149,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
             user = form.cleaned_data["user"]
             lifetime = timedelta(days=form.cleaned_data["expires_in_days"])
             try:
-                tier = Tier.PUBLIC if form.cleaned_data["public"] else None
-                token = issue_access_token(user, lifetime=lifetime, tier=tier)
+                token = issue_access_token(user, lifetime=lifetime, tier=form.token_tier())
             except SigningKeyNotConfiguredError:
                 messages.error(request, "JWT_PRIVATE_KEY is not configured, so JWTs can't be issued.")
                 status = 503
