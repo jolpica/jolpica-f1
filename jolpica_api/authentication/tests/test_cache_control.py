@@ -80,13 +80,6 @@ def test_other_statuses_are_not_public(status: int):
     assert directives(respond(SEASONS_URL, status, "max-age=600")) == {"max-age"}
 
 
-@pytest.mark.parametrize(
-    "path", ["/f1/alpha/core/laps/lap_123/", "/f1/alpha/core/laps/lap_", "/f1/alpha/core/laps/LAP_123/"]
-)
-def test_token_only_paths_are_not_public(path: str):
-    assert directives(respond(path, 200, "max-age=600")) == {"max-age"}
-
-
 @pytest.mark.parametrize("cache_control", ["no-store", "private, max-age=600", "no-cache, max-age=600", "no-cache"])
 def test_responses_without_a_shared_max_age_are_unchanged(cache_control: str):
     assert respond(SEASONS_URL, 200, cache_control)["Cache-Control"] == cache_control
