@@ -34,7 +34,7 @@ ALGORITHM = "RS256"
 # The JOSE "typ" of an OAuth 2.0 JWT access token (RFC 9068). Verifying it keeps any other JWT signed by these keys
 # in future (e.g. an OpenID Connect ID token) from being accepted as an access token.
 TYP = "at+jwt"
-REQUIRED_CLAIMS = ("exp", "iat", "jti", "sub", "aud", "iss")
+REQUIRED_CLAIMS = ("exp", "iat", "jti", "sub", "aud", "iss", "tier")
 MIN_KEY_SIZE = 2048
 _MAX_TIMESTAMP = int(datetime(9999, 1, 1, tzinfo=UTC).timestamp())
 _PEM_RE = re.compile(r"-----BEGIN PUBLIC KEY-----.+?-----END PUBLIC KEY-----", re.DOTALL)
@@ -183,8 +183,10 @@ def verify_access_token(raw: str | bytes) -> dict[str, Any]:
     # ValueError: PyJWT encodes a str token as UTF-8 unguarded.
     except jwt.PyJWTError, ValueError:
         raise InvalidAccessTokenError("Token is invalid") from None
-    exp, sub = claims["exp"], claims["sub"]
+    exp, sub, tier = claims["exp"], claims["sub"], claims["tier"]
     # PyJWT accepts e.g. a numeric-string or huge exp, and any string sub, which the user lookup can't take.
     if not (type(exp) is int and 0 < exp < _MAX_TIMESTAMP and sub.isascii() and sub.isdigit()):
+        raise InvalidAccessTokenError("Token is invalid")
+    if not (isinstance(tier, str) and tier in Tier.values):
         raise InvalidAccessTokenError("Token is invalid")
     return claims

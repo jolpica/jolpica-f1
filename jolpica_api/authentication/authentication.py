@@ -103,7 +103,7 @@ class JWTAuthentication(authentication.BaseAuthentication):
         if not user.is_active:
             raise _AuthenticationFailed("User is inactive", "user_inactive")
         record_authentication(request, user, "jwt")
-        if claims.get("tier") == Tier.PUBLIC:
+        if claims["tier"] == Tier.PUBLIC:
             # Anyone can copy a public token, so it authenticates as anonymous: throttles and permissions then treat
             # it exactly like a request without one, whatever the user's own tier. Logs still record its user.
             return AnonymousUser(), claims

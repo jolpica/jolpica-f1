@@ -80,6 +80,10 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
         {"sub": 1},
         {"aud": "someone-else"},
         {"iss": "https://evil.example"},
+        {"tier": None},
+        {"tier": "platinum"},
+        {"tier": "Gold"},
+        {"tier": ["gold"]},
     ],
 )
 def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, change: dict):
