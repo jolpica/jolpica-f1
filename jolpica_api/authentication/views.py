@@ -3,7 +3,7 @@ from django.conf import settings
 from django.http.request import HttpRequest
 from django.utils import timezone
 from rest_framework.decorators import api_view
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, AuthenticationFailed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from jolpica_schemas.auth import AccessTokenResponse
 
 from .authentication import BasicAuthentication, TokenAuthentication
+from .throttles import ObtainJWTThrottle
 from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
 
@@ -52,11 +53,17 @@ class ObtainJWTView(APIView):
 
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ObtainJWTThrottle]
 
     def post(self, request: Request) -> Response:
         lifetime = settings.JWT_ACCESS_TOKEN_LIFETIME
         if (knox_expiry := request.auth.expiry) is not None:
             lifetime = min(lifetime, knox_expiry - timezone.now())
+        if lifetime < settings.JWT_MIN_ACCESS_TOKEN_LIFETIME:
+            raise AuthenticationFailed(
+                {"detail": "The API token expires too soon to issue a JWT; use a new one.", "code": "token_expiring"},
+                code="token_expiring",
+            )
         try:
             token = issue_access_token(request.user, lifetime=lifetime)
         except SigningKeyNotConfiguredError as exc:

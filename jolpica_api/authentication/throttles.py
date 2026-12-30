@@ -87,3 +87,13 @@ class ErgastShortThrottle(RatelimitThrottle):
             # 4 per second
             return (4, 1)
         return None
+
+
+class ObtainJWTThrottle(RatelimitThrottle):
+    """POST /auth/jwt/, per user. A JWT lasts an hour, so this leaves room for many processes each getting their own."""
+
+    group = "obtain-jwt"
+    rate = (60, 60 * 60)
+
+    def get_ratelimit(self, request: Request, view: APIView) -> tuple[int, int] | None:
+        return self.rate

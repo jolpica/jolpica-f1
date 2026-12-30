@@ -254,8 +254,10 @@ JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", m
 # Caddy only accepts this issuer and audience too (jolpica-f1-deploy proxy/Caddyfile).
 JWT_ISSUER = "https://api.jolpi.ca"
 JWT_AUDIENCE = "jolpica-api"
-# POST /auth/jwt/ lifetime, capped at the knox token's expiry.
+# POST /auth/jwt/ lifetime, capped at the knox token's expiry. It refuses a knox token that expires sooner than
+# the minimum, rather than issue a JWT the client can barely use.
 JWT_ACCESS_TOKEN_LIFETIME = timedelta(hours=1)
+JWT_MIN_ACCESS_TOKEN_LIFETIME = timedelta(seconds=60)
 # Admin "Generate JWT" lifetimes. A retired key must stay published for JWT_ADMIN_MAX_LIFETIME,
 # or tokens it signed are revoked early.
 JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=30)

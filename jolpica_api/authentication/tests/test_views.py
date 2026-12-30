@@ -3,11 +3,12 @@ from datetime import timedelta
 import jwt
 import pytest
 from django.contrib.auth.models import User
-from django.test import Client
+from django.test import Client, override_settings
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
 from jolpica_api.authentication.models import Tier, UserProfile
+from jolpica_api.authentication.throttles import ObtainJWTThrottle
 from jolpica_api.authentication.tokens import issue_access_token
 
 from .conftest import KeyPair
@@ -55,3 +56,22 @@ def test_exchange_without_key_is_unavailable(knox_token: str, no_jwt_key: None):
     response = APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}")
     assert response.status_code == 503
     assert response.json() == {"detail": "JWT issuance is not configured on this server."}
+
+
+def test_exchange_refuses_knox_token_expiring_within_the_minimum_lifetime(user: User, jwt_key: KeyPair):
+    _, knox_token = AuthToken.objects.create(user=user, expiry=timedelta(seconds=59))
+    response = APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}")
+    assert response.status_code == 401
+    assert response.json()["code"] == "token_expiring"
+
+
+def test_exchange_is_limited_per_user(monkeypatch, user: User, knox_token: str, jwt_key: KeyPair):
+    monkeypatch.setattr("time.time", lambda: 1_800_000_000.0)
+    monkeypatch.setattr(ObtainJWTThrottle, "rate", (2, 3600))
+    _, other_token = AuthToken.objects.create(user=User.objects.create_user(username="other"))
+    cache = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "obtain-jwt"}}
+    with override_settings(CACHES=cache):
+        statuses = [APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {knox_token}").status_code for _ in range(3)]
+        other = APIClient().post(JWT_URL, HTTP_AUTHORIZATION=f"Token {other_token}")
+    assert statuses == [200, 200, 429]
+    assert other.status_code == 200
