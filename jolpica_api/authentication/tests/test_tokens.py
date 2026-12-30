@@ -14,8 +14,8 @@ from jwt.utils import base64url_encode, from_base64url_uint
 
 from jolpica_api.authentication.models import Tier, UserProfile
 from jolpica_api.authentication.tokens import (
-    InvalidAccessTokenError,
     TYP,
+    InvalidAccessTokenError,
     SigningKeyNotConfiguredError,
     issue_access_token,
     jwks,

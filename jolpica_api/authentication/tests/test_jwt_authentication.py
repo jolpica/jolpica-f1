@@ -1,8 +1,9 @@
 from datetime import timedelta
 
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.test import Client
+from knox.models import AuthToken
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -120,3 +121,11 @@ def test_public_jwt_for_inactive_user_is_rejected(user: User, jwt_key: KeyPair):
     user.save()
     response = APIClient().get("/ergast/f1/seasons/", HTTP_AUTHORIZATION=f"Bearer {token}")
     assert (response.status_code, response.json()["code"]) == (401, "user_inactive")
+
+
+@pytest.mark.parametrize(("scheme", "expected_status"), [("Bearer", 401), ("Token", 400)])
+def test_data_import_accepts_knox_tokens_but_not_jwts(user: User, jwt_key: KeyPair, scheme: str, expected_status: int):
+    user.user_permissions.add(Permission.objects.get(codename="can_dry_run_import_f1_data"))
+    token = issue_access_token(user).encoded if scheme == "Bearer" else AuthToken.objects.create(user=user)[1]
+    response = APIClient().put("/data/import/", {"dry_run": "x"}, format="json", HTTP_AUTHORIZATION=f"{scheme} {token}")
+    assert response.status_code == expected_status
