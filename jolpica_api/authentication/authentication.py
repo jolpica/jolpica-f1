@@ -70,11 +70,16 @@ class BasicAuthentication(authentication.BasicAuthentication):
         return result
 
 
-class _AuthenticationFailed(exceptions.AuthenticationFailed):
-    """A 401 whose body also carries the code: ``{"detail": ..., "code": ...}``."""
+class BearerTokenError(exceptions.APIException):
+    """A rejected Bearer token: the body is ``{"detail": ..., "code": ...}`` and the RFC 6750 challenge goes in
+    WWW-Authenticate (see :func:`.exceptions.exception_handler`).
+    """
 
-    def __init__(self, detail: str, code: str) -> None:
+    def __init__(self, detail: str, code: str, *, error: str = "invalid_token", status_code: int = 401) -> None:
         super().__init__({"detail": detail, "code": code}, code=code)
+        self.status_code = status_code
+        # detail is always a fixed message without quotes (here or in tokens.py), so it needs no escaping.
+        self.challenge = f'{JWTAuthentication.challenge}, error="{error}", error_description="{detail}"'
 
 
 class JWTAuthentication(authentication.BaseAuthentication):
@@ -84,24 +89,29 @@ class JWTAuthentication(authentication.BaseAuthentication):
     as anonymous here.
     """
 
+    challenge = 'Bearer realm="api"'
+
     def authenticate(self, request: Request) -> tuple[AbstractBaseUser | AnonymousUser, dict[str, Any]] | None:
         parts = authentication.get_authorization_header(request).split()
         if not parts or parts[0].lower() != b"bearer":
             return None
         if len(parts) != 2:
-            raise _AuthenticationFailed(
-                "Authorization header must contain two space-delimited values", "bad_authorization_header"
+            raise BearerTokenError(
+                "Authorization header must contain two space-delimited values",
+                "bad_authorization_header",
+                error="invalid_request",
+                status_code=400,
             )
         try:
             claims = verify_access_token(parts[1])
         except InvalidAccessTokenError as exc:
-            raise _AuthenticationFailed(exc.reason, "token_not_valid") from exc
+            raise BearerTokenError(exc.reason, "token_not_valid") from exc
         try:
             user = get_user_model().objects.get(pk=claims["sub"])
         except ObjectDoesNotExist:
-            raise _AuthenticationFailed("User not found", "user_not_found") from None
+            raise BearerTokenError("User not found", "user_not_found") from None
         if not user.is_active:
-            raise _AuthenticationFailed("User is inactive", "user_inactive")
+            raise BearerTokenError("User is inactive", "user_inactive")
         record_authentication(request, user, "jwt")
         if claims["tier"] == Tier.PUBLIC:
             # Anyone can copy a public token, so it authenticates as anonymous: throttles and permissions then treat
@@ -110,7 +120,7 @@ class JWTAuthentication(authentication.BaseAuthentication):
         return user, claims
 
     def authenticate_header(self, request: Request) -> str:
-        return 'Bearer realm="api"'
+        return self.challenge
 
 
 class TokenAuthenticationScheme(KnoxTokenScheme):

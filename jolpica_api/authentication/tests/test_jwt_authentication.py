@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from datetime import timedelta
 
 import pytest
@@ -48,7 +51,11 @@ def test_expired_jwt_is_rejected(user: User, jwt_key: KeyPair):
 @pytest.mark.parametrize("header", ["Bearer", "Bearer a b"])
 def test_bearer_header_without_exactly_one_token_is_rejected(jwt_key: KeyPair, header: str):
     response = APIClient().get("/auth/", HTTP_AUTHORIZATION=header)
-    assert response.status_code == 401
+    assert response.status_code == 400
+    assert response["WWW-Authenticate"] == (
+        'Bearer realm="api", error="invalid_request", '
+        'error_description="Authorization header must contain two space-delimited values"'
+    )
     assert response.json() == {
         "detail": "Authorization header must contain two space-delimited values",
         "code": "bad_authorization_header",
@@ -84,13 +91,26 @@ class _JWTOnlyView(APIView):
         return Response()
 
 
-@pytest.mark.parametrize("header", [None, "Bearer not-a-jwt"])
-def test_401_names_the_bearer_scheme(jwt_key: KeyPair, header: str | None):
+def test_401_without_credentials_names_the_bearer_scheme(jwt_key: KeyPair):
     # DRF sends the first authenticator's header, so only views that list JWTAuthentication first send this.
-    headers = {"HTTP_AUTHORIZATION": header} if header else {}
-    response = _JWTOnlyView.as_view()(APIRequestFactory().get("/", **headers))
+    response = _JWTOnlyView.as_view()(APIRequestFactory().get("/"))
     assert response.status_code == 401
     assert response["WWW-Authenticate"] == 'Bearer realm="api"'
+
+
+@pytest.mark.parametrize("deactivate", [False, True])
+def test_jwt_failure_sends_a_bearer_invalid_token_challenge(user: User, access_token: str, deactivate: bool):
+    # On default views knox is the first authenticator, whose challenge DRF would otherwise send.
+    if deactivate:
+        user.is_active = False
+        user.save()
+    token = access_token if deactivate else "not-a-jwt"
+    response = APIClient().get("/ergast/f1/seasons/", HTTP_AUTHORIZATION=f"Bearer {token}")
+    description = "User is inactive" if deactivate else "Token is invalid"
+    assert response.status_code == 401
+    assert response["WWW-Authenticate"] == (
+        f'Bearer realm="api", error="invalid_token", error_description="{description}"'
+    )
 
 
 class _PrivateView(APIView):
@@ -129,3 +149,10 @@ def test_data_import_accepts_knox_tokens_but_not_jwts(user: User, jwt_key: KeyPa
     token = issue_access_token(user).encoded if scheme == "Bearer" else AuthToken.objects.create(user=user)[1]
     response = APIClient().put("/data/import/", {"dry_run": "x"}, format="json", HTTP_AUTHORIZATION=f"{scheme} {token}")
     assert response.status_code == expected_status
+
+
+def test_authentication_module_can_be_imported_first():
+    # DRF's APIView loads DEFAULT_AUTHENTICATION_CLASSES, i.e. this module, so this module must not import DRF's views.
+    code = "import django; django.setup(); import jolpica_api.authentication.authentication"
+    env = {**os.environ, "DJANGO_SETTINGS_MODULE": "tests.settings"}
+    subprocess.run([sys.executable, "-c", code], check=True, env=env, capture_output=True)
