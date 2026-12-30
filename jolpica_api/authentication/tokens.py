@@ -31,9 +31,10 @@ from jolpica_schemas.auth import JWK, JWKS
 from .models import Tier, get_profile
 
 ALGORITHM = "RS256"
-# token_type keeps access tokens distinct from any other token type signed by the same keys in future.
-ACCESS_TYPE = "access"
-REQUIRED_CLAIMS = ("exp", "iat", "jti", "sub", "aud", "iss", "token_type")
+# The JOSE "typ" of an OAuth 2.0 JWT access token (RFC 9068). Verifying it keeps any other JWT signed by these keys
+# in future (e.g. an OpenID Connect ID token) from being accepted as an access token.
+TYP = "at+jwt"
+REQUIRED_CLAIMS = ("exp", "iat", "jti", "sub", "aud", "iss")
 MIN_KEY_SIZE = 2048
 _MAX_TIMESTAMP = int(datetime(9999, 1, 1, tzinfo=UTC).timestamp())
 _PEM_RE = re.compile(r"-----BEGIN PUBLIC KEY-----.+?-----END PUBLIC KEY-----", re.DOTALL)
@@ -148,14 +149,13 @@ def issue_access_token(
         "iat": int(issued_at.timestamp()),
         "exp": exp,
         "jti": uuid.uuid4().hex,
-        "token_type": ACCESS_TYPE,
         "tier": profile.tier if tier is None else tier,
     }
     if profile.allowed_origins:
         claims["origins"] = list(profile.allowed_origins)
     # Caddy picks the verifying key by matching the whole JOSE header segment, i.e. exactly
     # {"alg","kid","typ"} as PyJWT emits it (see jolpica-f1-deploy jwt.md): don't add header fields.
-    headers = {"kid": thumbprint(private_key.public_key())}
+    headers = {"kid": thumbprint(private_key.public_key()), "typ": TYP}
     encoded = jwt.encode(claims, private_key, algorithm=ALGORITHM, headers=headers)
     return AccessToken(encoded=encoded, expires_at=datetime.fromtimestamp(exp, tz=UTC), claims=MappingProxyType(claims))
 
@@ -166,9 +166,9 @@ def verify_access_token(raw: str | bytes) -> dict[str, Any]:
     Raises InvalidAccessTokenError for any token that isn't, however malformed.
     """
     try:
-        # Unverified, but it only selects the key that then verifies the signature.
-        kid = jwt.get_unverified_header(raw).get("kid")
-        if (key := published_keys().get(kid)) is None:
+        # Unverified, but the signature check below covers it: kid only selects the key, and typ is signed.
+        header = jwt.get_unverified_header(raw)
+        if header.get("typ") != TYP or (key := published_keys().get(header.get("kid"))) is None:
             raise InvalidAccessTokenError("Token is invalid")
         claims = jwt.decode(
             raw,
@@ -186,7 +186,5 @@ def verify_access_token(raw: str | bytes) -> dict[str, Any]:
     exp, sub = claims["exp"], claims["sub"]
     # PyJWT accepts e.g. a numeric-string or huge exp, and any string sub, which the user lookup can't take.
     if not (type(exp) is int and 0 < exp < _MAX_TIMESTAMP and sub.isascii() and sub.isdigit()):
-        raise InvalidAccessTokenError("Token is invalid")
-    if claims["token_type"] != ACCESS_TYPE:
         raise InvalidAccessTokenError("Token is invalid")
     return claims

@@ -15,6 +15,7 @@ from jwt.utils import base64url_encode, from_base64url_uint
 from jolpica_api.authentication.models import Tier, UserProfile
 from jolpica_api.authentication.tokens import (
     InvalidAccessTokenError,
+    TYP,
     SigningKeyNotConfiguredError,
     issue_access_token,
     jwks,
@@ -31,18 +32,17 @@ def test_token_claims_and_header(user: User, jwt_key: KeyPair):
     token = issue_access_token(user)
 
     # Caddy matches the header segment byte for byte.
-    header = json.dumps({"alg": "RS256", "kid": jwt_key.kid, "typ": "JWT"}, separators=(",", ":"))
+    header = json.dumps({"alg": "RS256", "kid": jwt_key.kid, "typ": "at+jwt"}, separators=(",", ":"))
     assert token.encoded.split(".")[0] == base64url_encode(header.encode()).decode()
     claims = jwt_key.decode(token.encoded)
     assert claims == token.claims
-    assert claims.keys() == {"iss", "aud", "sub", "iat", "exp", "jti", "token_type", "tier", "origins"}
+    assert claims.keys() == {"iss", "aud", "sub", "iat", "exp", "jti", "tier", "origins"}
     assert claims["sub"] == str(user.pk)
     assert claims["tier"] == "gold"
     assert claims["origins"] == ["https://a.example"]
     assert claims["exp"] - claims["iat"] == 3600
     assert token.expires_at == datetime.fromtimestamp(claims["exp"], tz=UTC)
     assert claims["jti"]
-    assert claims["token_type"] == "access"
 
 
 def test_token_without_origins_has_no_origins_claim(user: User, jwt_key: KeyPair):
@@ -72,8 +72,7 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
 @pytest.mark.parametrize(
     "change",
     [
-        *({claim: None} for claim in ("exp", "iat", "jti", "sub", "aud", "iss", "token_type")),
-        {"token_type": "refresh"},
+        *({claim: None} for claim in ("exp", "iat", "jti", "sub", "aud", "iss")),
         {"exp": "9999999999"},
         {"exp": 10**30},
         {"sub": "abc"},
@@ -86,7 +85,15 @@ def test_token_signed_by_unpublished_key_is_rejected(user: User, jwt_key: KeyPai
 def test_token_with_missing_or_malformed_claim_is_rejected(user: User, jwt_key: KeyPair, change: dict):
     payload = jwt_key.decode(issue_access_token(user).encoded) | change
     payload = {k: v for k, v in payload.items() if v is not None}
-    token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid})
+    token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid, "typ": TYP})
+    with pytest.raises(InvalidAccessTokenError):
+        verify_access_token(token)
+
+
+@pytest.mark.parametrize("typ", [None, "JWT", "AT+JWT", "application/at+jwt"])
+def test_token_without_access_token_typ_is_rejected(user: User, jwt_key: KeyPair, typ: str | None):
+    payload = jwt_key.decode(issue_access_token(user).encoded)
+    token = jwt.encode(payload, jwt_key.private_pem, algorithm="RS256", headers={"kid": jwt_key.kid, "typ": typ})
     with pytest.raises(InvalidAccessTokenError):
         verify_access_token(token)
 
@@ -114,14 +121,14 @@ def test_malformed_token_is_rejected(jwt_key: KeyPair, raw: str | bytes):
 
 def test_unsigned_token_is_rejected(user: User, jwt_key: KeyPair):
     payload = jwt_key.decode(issue_access_token(user).encoded)
-    token = jwt.encode(payload, None, algorithm="none", headers={"kid": jwt_key.kid})
+    token = jwt.encode(payload, None, algorithm="none", headers={"kid": jwt_key.kid, "typ": TYP})
     with pytest.raises(InvalidAccessTokenError):
         verify_access_token(token)
 
 
 def test_hs256_token_is_rejected(user: User, jwt_key: KeyPair):
     payload = jwt_key.decode(issue_access_token(user).encoded)
-    token = jwt.encode(payload, "s" * 32, algorithm="HS256", headers={"kid": jwt_key.kid})
+    token = jwt.encode(payload, "s" * 32, algorithm="HS256", headers={"kid": jwt_key.kid, "typ": TYP})
     with pytest.raises(InvalidAccessTokenError):
         verify_access_token(token)
 
