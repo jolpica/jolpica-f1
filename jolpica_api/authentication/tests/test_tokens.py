@@ -31,7 +31,6 @@ def test_token_claims_and_header(user: User, jwt_key: KeyPair):
     UserProfile.objects.create(user=user, tier=Tier.GOLD, allowed_origins=["https://a.example"])
     token = issue_access_token(user)
 
-    # Caddy matches the header segment byte for byte.
     header = json.dumps({"alg": "RS256", "kid": jwt_key.kid, "typ": "at+jwt"}, separators=(",", ":"))
     assert token.encoded.split(".")[0] == base64url_encode(header.encode()).decode()
     claims = jwt_key.decode(token.encoded)

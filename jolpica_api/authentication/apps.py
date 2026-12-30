@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.core import checks
 
 
 class ApiAuthConfig(AppConfig):
@@ -6,8 +7,7 @@ class ApiAuthConfig(AppConfig):
     name = "jolpica_api.authentication"
 
     def ready(self) -> None:
-        from django.core import checks
-
+        # .checks imports the models, which can't be imported until the app registry is ready.
         from .checks import check_jwt_keys
 
         checks.register(check_jwt_keys)

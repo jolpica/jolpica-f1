@@ -57,7 +57,7 @@ class TokenAuthentication(knox.auth.TokenAuthentication):
     def authenticate_credentials(self, token: bytes) -> tuple[AbstractBaseUser, AuthToken]:
         try:
             token.decode()
-        except UnicodeDecodeError:  # knox decodes it unguarded, which would be a 500
+        except UnicodeDecodeError:
             raise exceptions.AuthenticationFailed("Invalid token.") from None
         return super().authenticate_credentials(token)
 
@@ -78,15 +78,13 @@ class BearerTokenError(exceptions.APIException):
     def __init__(self, detail: str, code: str, *, error: str = "invalid_token", status_code: int = 401) -> None:
         super().__init__({"detail": detail, "code": code}, code=code)
         self.status_code = status_code
-        # detail is always a fixed message without quotes (here or in tokens.py), so it needs no escaping.
         self.challenge = f'{JWTAuthentication.challenge}, error="{error}", error_description="{detail}"'
 
 
 class JWTAuthentication(authentication.BaseAuthentication):
     """RS256 JWTs issued by this API (tokens.issue_access_token), sent as ``Authorization: Bearer <jwt>``.
 
-    The scheme is case-insensitive (RFC 7235): Caddy accepts any case, so a token it verified must not be treated
-    as anonymous here.
+    The scheme is case-insensitive (RFC 7235).
     """
 
     challenge = 'Bearer realm="api"'
@@ -102,8 +100,9 @@ class JWTAuthentication(authentication.BaseAuthentication):
                 error="invalid_request",
                 status_code=400,
             )
+        jwt_token = parts[1]
         try:
-            claims = verify_access_token(parts[1])
+            claims = verify_access_token(jwt_token)
         except InvalidAccessTokenError as exc:
             raise BearerTokenError(exc.reason, "token_not_valid") from exc
         try:

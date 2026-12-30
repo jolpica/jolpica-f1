@@ -16,7 +16,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--allow-empty",
             action="store_true",
-            help="Write the file even when no keys are configured (the proxy then rejects every JWT)",
+            help="Write the file even when no keys are configured",
         )
 
     def handle(self, *args: Any, **options: Any) -> None:

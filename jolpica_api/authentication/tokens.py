@@ -61,8 +61,7 @@ def _jwk_members(key: RSAPublicKey) -> dict[str, str]:
 def thumbprint(key: RSAPublicKey) -> str:
     """RFC 7638 JWK thumbprint (SHA-256), used as the ``kid``.
 
-    Derived from the key alone, so every environment agrees on it without configuration, and it is
-    base64url, which the deploy repo relies on (it names each Caddy key file after its kid).
+    Derived from the key alone, so every environment agrees on it without configuration.
     """
     canonical = json.dumps(_jwk_members(key), separators=(",", ":"), sort_keys=True)
     return base64url_encode(hashlib.sha256(canonical.encode()).digest()).decode()
@@ -133,7 +132,7 @@ class AccessToken:
 def issue_access_token(
     user: AbstractBaseUser, lifetime: timedelta | None = None, tier: Tier | None = None
 ) -> AccessToken:
-    """Sign an access token for ``user``, with the ``tier`` and ``origins`` claims Caddy uses for rate limits and CORS.
+    """Sign an access token for ``user``, with the ``tier`` and ``origins`` claims for rate limits and CORS.
 
     ``lifetime`` defaults to JWT_ACCESS_TOKEN_LIFETIME, and ``tier`` to the user's profile tier.
     """
@@ -153,8 +152,6 @@ def issue_access_token(
     }
     if profile.allowed_origins:
         claims["origins"] = list(profile.allowed_origins)
-    # Caddy picks the verifying key by matching the whole JOSE header segment, i.e. exactly
-    # {"alg","kid","typ"} as PyJWT emits it (see jolpica-f1-deploy jwt.md): don't add header fields.
     headers = {"kid": thumbprint(private_key.public_key()), "typ": TYP}
     encoded = jwt.encode(claims, private_key, algorithm=ALGORITHM, headers=headers)
     return AccessToken(encoded=encoded, expires_at=datetime.fromtimestamp(exp, tz=UTC), claims=MappingProxyType(claims))

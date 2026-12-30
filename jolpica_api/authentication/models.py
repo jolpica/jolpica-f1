@@ -11,7 +11,7 @@ from django.db import models
 if TYPE_CHECKING:
     from django.contrib.auth.models import AbstractBaseUser
 
-# Caddy compares the browser's Origin header to these exactly, so they must be lowercase scheme://host[:port]
+# These are compared to the browser's Origin header exactly, so they must be lowercase scheme://host[:port]
 # with no path and no default port (browsers omit it). Anything else can never match.
 ORIGIN_RE = re.compile(r"https?://[a-z0-9.-]+(:[0-9]+)?")
 DEFAULT_PORT_SUFFIXES = {"http://": ":80", "https://": ":443"}

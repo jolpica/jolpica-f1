@@ -10,10 +10,7 @@ from .tokens import published_keys
 
 
 def check_jwt_keys(app_configs: Sequence[AppConfig] | None, **kwargs: Any) -> list[CheckMessage]:
-    """Fail ``check`` and ``migrate`` on JWT key settings that can't be loaded, instead of the first JWT request.
-
-    Outside production an unset signing key passes, and issuance returns 503.
-    """
+    """Fail ``check`` and ``migrate`` on JWT key settings that can't be loaded, instead of the first JWT request."""
     try:
         published_keys()
     except ImproperlyConfigured as exc:
