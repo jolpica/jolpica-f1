@@ -1,8 +1,7 @@
 """Mark shared-cacheable responses ``Cache-Control: public``.
 
-Cloudflare never stores a response to a request with an ``Authorization`` header unless the response is
-``public``, so without it token users would always miss the edge cache. Caddy passes this header through
-unchanged (jolpica-f1-deploy cloudflare.md).
+A shared cache must not store a response to a request with an ``Authorization`` header unless the response
+allows it, e.g. with ``public`` (RFC 9111 section 3.5), so without it token users would always miss the cache.
 """
 
 from __future__ import annotations
@@ -13,6 +12,8 @@ from django.http import HttpRequest
 from django.http.response import HttpResponseBase
 from django.utils.cache import patch_cache_control
 
+# cache_page only caches responses to these methods.
+PUBLIC_METHODS = frozenset({"GET", "HEAD"})
 # The statuses cache_page caches, and so gives a max-age.
 PUBLIC_STATUSES = frozenset({200, 304})
 # Directives that already say a shared cache must not reuse the response as it is.
@@ -25,7 +26,7 @@ def _directives(cache_control: str) -> set[str]:
 
 def is_shareable(request: HttpRequest, response: HttpResponseBase) -> bool:
     """Whether every client may get this response, whatever credential the request carried."""
-    if response.status_code not in PUBLIC_STATUSES:
+    if request.method not in PUBLIC_METHODS or response.status_code not in PUBLIC_STATUSES:
         return False
     directives = _directives(response.get("Cache-Control", ""))
     return "max-age" in directives and not directives & NOT_SHARED

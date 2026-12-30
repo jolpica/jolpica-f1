@@ -85,6 +85,27 @@ def test_responses_without_a_shared_max_age_are_unchanged(cache_control: str):
     assert respond(SEASONS_URL, 200, cache_control)["Cache-Control"] == cache_control
 
 
+@pytest.mark.parametrize("method", ["post", "put", "patch", "delete", "options"])
+def test_non_get_responses_are_not_public(method: str):
+    response = HttpResponse()
+    response["Cache-Control"] = "max-age=600"
+    middleware = public_cache_control_middleware(lambda request: response)
+    assert middleware(getattr(RequestFactory(), method)(SEASONS_URL))["Cache-Control"] == "max-age=600"
+
+
+def test_head_response_is_public(db):
+    assert directives(Client().head(SEASONS_URL)) == {"public", "max-age"}
+
+
+def test_admin_pages_are_not_public(admin_user: User):
+    client = Client()
+    client.force_login(admin_user)
+    response = client.get("/admin/")
+    assert response.status_code == 200
+    assert "public" not in directives(response)
+    assert {"private", "no-store"} <= directives(response)
+
+
 def test_responses_without_cache_control_are_unchanged():
     middleware = public_cache_control_middleware(lambda request: HttpResponse())
     assert "Cache-Control" not in middleware(RequestFactory().get(SEASONS_URL))
