@@ -19,7 +19,12 @@ from rest_framework.authentication import BaseAuthentication
 from rest_framework.authentication import BasicAuthentication as DRFBasicAuthentication
 
 from jolpica_api.authentication.authentication import BasicAuthentication, JWTAuthentication, TokenAuthentication
-from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER, auth_logging_middleware
+from jolpica_api.authentication.middleware import (
+    AUTH_METHOD_HEADER,
+    TIER_HEADER,
+    USER_ID_HEADER,
+    auth_logging_middleware,
+)
 from jolpica_api.authentication.views import LoginView
 from jolpica_api.dumps.models import Dump
 from jolpica_api.ergastapi.views import ErgastModelViewSet
@@ -54,11 +59,13 @@ def token(user: User) -> str:
 def assert_not_logged(response: HttpResponse) -> None:
     assert USER_ID_HEADER not in response
     assert AUTH_METHOD_HEADER not in response
+    assert TIER_HEADER not in response
 
 
 def assert_logged(response: HttpResponse, user: User, method: str) -> None:
     assert response[USER_ID_HEADER] == str(user.pk)
     assert response[AUTH_METHOD_HEADER] == method
+    assert TIER_HEADER not in response
 
 
 def basic_credentials(username: str, password: str) -> str:
@@ -248,7 +255,8 @@ def test_cached_header_values_are_replaced(db):
     def view(request: HttpRequest) -> HttpResponse:
         response = HttpResponse()
         response[USER_ID_HEADER] = "1"
-        response[AUTH_METHOD_HEADER] = "token"
+        response[AUTH_METHOD_HEADER] = "jwt"
+        response[TIER_HEADER] = "gold"
         return response
 
     response = auth_logging_middleware(view)(RequestFactory().get("/"))

@@ -14,7 +14,7 @@ from rest_framework.test import APIClient, APIRequestFactory
 from rest_framework.views import APIView
 
 from jolpica_api.authentication.authentication import JWTAuthentication
-from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER
+from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, TIER_HEADER, USER_ID_HEADER
 from jolpica_api.authentication.models import Tier
 from jolpica_api.authentication.tokens import issue_access_token
 
@@ -128,11 +128,16 @@ def test_public_jwt_is_denied_where_anonymous_is(user: User, jwt_key: KeyPair):
     assert Client().get("/auth/", HTTP_AUTHORIZATION=f"Bearer {token}").json() == {"user": "AnonymousUser"}
 
 
-def test_public_jwt_is_recorded_as_its_user(user: User, jwt_key: KeyPair):
-    token = issue_access_token(user, tier=Tier.PUBLIC).encoded
+@pytest.mark.parametrize("tier", [Tier.PUBLIC, Tier.GOLD])
+def test_jwt_is_recorded_as_its_user_and_tier(user: User, jwt_key: KeyPair, tier: Tier):
+    token = issue_access_token(user, tier=tier).encoded
     response = Client().get("/ergast/f1/seasons/", HTTP_AUTHORIZATION=f"Bearer {token}")
     assert response.status_code == 200
-    assert (response[USER_ID_HEADER], response[AUTH_METHOD_HEADER]) == (str(user.pk), "jwt")
+    assert (response[USER_ID_HEADER], response[AUTH_METHOD_HEADER], response[TIER_HEADER]) == (
+        str(user.pk),
+        "jwt",
+        tier.value,
+    )
 
 
 def test_public_jwt_for_inactive_user_is_rejected(user: User, jwt_key: KeyPair):
