@@ -26,8 +26,6 @@ from django.contrib.auth.base_user import AbstractBaseUser
 from django.core.exceptions import ImproperlyConfigured
 from jwt.utils import base64url_encode, to_base64url_uint
 
-from jolpica_schemas.auth import JWK, JWKS
-
 from .models import Tier, get_profile
 
 ALGORITHM = "RS256"
@@ -67,9 +65,10 @@ def thumbprint(key: RSAPublicKey) -> str:
     return base64url_encode(hashlib.sha256(canonical.encode()).digest()).decode()
 
 
-def to_jwk(key: RSAPublicKey) -> JWK:
+def to_jwk(key: RSAPublicKey) -> dict[str, str]:
+    """The key as an RSA public signing JWK (RFC 7517)."""
     members = _jwk_members(key)
-    return JWK(n=members["n"], e=members["e"], kid=thumbprint(key))
+    return {"kty": "RSA", "n": members["n"], "e": members["e"], "kid": thumbprint(key), "alg": ALGORITHM, "use": "sig"}
 
 
 def signing_key() -> RSAPrivateKey | None:
@@ -118,8 +117,9 @@ def _load_published_keys(private_pem: str, additional_pems: str) -> Mapping[str,
     return MappingProxyType(published)
 
 
-def jwks() -> JWKS:
-    return JWKS(keys=[to_jwk(key) for key in published_keys().values()])
+def jwks() -> dict[str, list[dict[str, str]]]:
+    """The published keys as a JWK Set (RFC 7517)."""
+    return {"keys": [to_jwk(key) for key in published_keys().values()]}
 
 
 @dataclass(frozen=True)

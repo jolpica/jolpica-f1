@@ -21,14 +21,14 @@ class Command(BaseCommand):
 
     def handle(self, *args: Any, **options: Any) -> None:
         key_set = jwks()
-        if not key_set.keys and not options["allow_empty"]:
+        if not key_set["keys"] and not options["allow_empty"]:
             raise CommandError(
                 "No JWT keys are configured (JWT_PRIVATE_KEY / JWT_ADDITIONAL_PUBLIC_KEYS). "
                 "Pass --allow-empty to write an empty key set anyway."
             )
-        content = json.dumps(key_set.model_dump(mode="json"), indent=2) + "\n"
+        content = json.dumps(key_set, indent=2) + "\n"
         if options["path"] == "-":
             self.stdout.write(content, ending="")
             return
         Path(options["path"]).write_text(content)
-        self.stdout.write(f"Wrote {len(key_set.keys)} key(s) to {options['path']}")
+        self.stdout.write(f"Wrote {len(key_set['keys'])} key(s) to {options['path']}")

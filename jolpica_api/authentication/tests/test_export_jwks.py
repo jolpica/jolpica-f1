@@ -17,7 +17,7 @@ def test_export_jwks_writes_the_key_set_that_verifies_issued_tokens(tmp_path: Pa
     path = tmp_path / "jwks.json"
     call_command("export_jwks", str(path), stdout=StringIO())
     exported = json.loads(path.read_text())
-    assert exported == jwks().model_dump(mode="json")
+    assert exported == jwks()
 
     token = issue_access_token(user).encoded
     key = jwt.PyJWKSet.from_dict(exported)[jwt_key.kid]

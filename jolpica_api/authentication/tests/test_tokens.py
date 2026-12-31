@@ -174,18 +174,18 @@ def test_thumbprint_matches_rfc_7638_example():
         "hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw"
     )
     key = rsa.RSAPublicNumbers(e=65537, n=from_base64url_uint(n)).public_key()
-    assert to_jwk(key).n == n
+    assert to_jwk(key)["n"] == n
     assert thumbprint(key) == "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
 
 
 def test_jwks_with_one_key(jwt_key: KeyPair):
-    (entry,) = jwks().model_dump()["keys"]
+    (entry,) = jwks()["keys"]
     assert entry == {"kty": "RSA", "alg": "RS256", "use": "sig", "kid": jwt_key.kid, "e": "AQAB", "n": entry["n"]}
 
 
 def test_jwks_with_two_keys(key_pair: KeyPair, other_key_pair: KeyPair):
     with override_settings(JWT_PRIVATE_KEY=key_pair.private_pem, JWT_ADDITIONAL_PUBLIC_KEYS=other_key_pair.public_pem):
-        kids = [k["kid"] for k in jwks().model_dump()["keys"]]
+        kids = [k["kid"] for k in jwks()["keys"]]
     assert kids == [key_pair.kid, other_key_pair.kid]
 
 
