@@ -19,7 +19,7 @@ from jolpica_schemas.f1_api.alpha.results import (
     ResultsResponse,
 )
 
-from ..formats import PathFormatAPIView, build_json_url
+from ..formats import PathFormatAPIView, build_api_url
 from ..marshalling.results import RESULT_TYPE_TITLES, ResultDataLoader, ResultsOrchestrator
 
 logger = logging.getLogger(__name__)
@@ -52,7 +52,7 @@ class ResultsView(PathFormatAPIView, viewsets.ViewSet):
         result_types = get_available_full_session_codes(round)
         available_results = [
             AvailableResultsItem(
-                url=build_json_url(req, "results-results", round_id, result_type),
+                url=build_api_url(req, "results-results", round_id, result_type),
                 code=result_type,
                 title=RESULT_TYPE_TITLES.get(result_type, result_type),
             )

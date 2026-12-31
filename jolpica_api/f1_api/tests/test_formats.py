@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import pytest
@@ -13,7 +13,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from jolpica.formula_one import models as f1
-from jolpica_api.f1_api.formats import link_json_urls_to_html_pages, to_json_path, to_json_url
+from jolpica_api.f1_api.formats import to_json_path, to_json_url
 
 ROUND_ID = "round_0hYZFLEe"  # 2023 British Grand Prix
 
@@ -43,8 +43,26 @@ def _iter_strings(value: Any) -> Iterator[str]:
             yield from _iter_strings(item)
 
 
+def _is_api_url(value: str) -> bool:
+    return value.startswith("http://testserver/f1/alpha")
+
+
 def _api_urls(data: Any) -> list[str]:
-    return [value for value in _iter_strings(data) if value.startswith("http://testserver/f1/alpha")]
+    return [value for value in _iter_strings(data) if _is_api_url(value)]
+
+
+def _map_api_urls(value: Any, func: Callable[[str], str]) -> Any:
+    if isinstance(value, str):
+        return func(value) if _is_api_url(value) else value
+    if isinstance(value, dict):
+        return {key: _map_api_urls(item, func) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_map_api_urls(item, func) for item in value]
+    return value
+
+
+def _is_json_url(url: str) -> bool:
+    return to_json_url(url) == url
 
 
 def _html_response_body(content: str) -> Any:
@@ -81,25 +99,6 @@ def test_to_json_path(path: str, expected: str) -> None:
 
 def test_to_json_url_keeps_host_and_query() -> None:
     assert to_json_url("http://h/f1/alpha/core/rounds/?page=2&x=1") == "http://h/f1/alpha/core/rounds.json?page=2&x=1"
-
-
-def test_link_json_urls_to_html_pages() -> None:
-    page = (
-        '<a href="http://h/f1/alpha/core/rounds.json?page=2&amp;x=1" rel="nofollow">'
-        "http://h/f1/alpha/core/rounds.json?page=2&amp;x=1</a>"
-        '<a href="http://h/f1/alpha.json">root</a>'
-        '<a href="/f1/alpha/core/rounds.json">relative</a>'
-        '<a href="http://other/f1/alpha/core/rounds.json">other host</a>'
-        '<a href="http://h/data.jsonx">not json</a>'
-    )
-    assert link_json_urls_to_html_pages(page, origin="http://h/") == (
-        '<a href="http://h/f1/alpha/core/rounds/?page=2&amp;x=1" rel="nofollow">'
-        "http://h/f1/alpha/core/rounds.json?page=2&amp;x=1</a>"
-        '<a href="http://h/f1/alpha/">root</a>'
-        '<a href="/f1/alpha/core/rounds.json">relative</a>'
-        '<a href="http://other/f1/alpha/core/rounds.json">other host</a>'
-        '<a href="http://h/data.jsonx">not json</a>'
-    )
 
 
 @pytest.mark.django_db
@@ -149,31 +148,29 @@ def test_errors_follow_path_format(api_client: APIClient, path: str, params: dic
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("path", HTML_PATHS)
-def test_html_and_json_show_the_same_body_with_json_links(api_client: APIClient, path: str) -> None:
+def test_links_follow_the_page_format(api_client: APIClient, path: str) -> None:
     json_body = api_client.get(to_json_path(path)).json()
     html_body = _html_response_body(api_client.get(path).content.decode())
 
-    assert _drop_timestamp(html_body) == _drop_timestamp(json_body)
+    json_urls = _api_urls(json_body)
+    assert json_urls, "expected the response to link to other f1/alpha endpoints"
+    assert all(_is_json_url(url) for url in json_urls), json_urls
+    assert not any(_is_json_url(url) for url in _api_urls(html_body)), _api_urls(html_body)
 
-    urls = _api_urls(json_body)
-    assert urls, "expected the response to link to other f1/alpha endpoints"
-    for url in urls:
-        assert to_json_url(url) == url, f"{url} is not a .json URL"
+    # Apart from the link format, both pages show the same body
+    assert _drop_timestamp(_map_api_urls(html_body, to_json_url)) == _drop_timestamp(json_body)
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("path", HTML_PATHS)
-def test_html_page_json_links_open_html_pages(api_client: APIClient, path: str) -> None:
+def test_html_page_links_open_html_pages(api_client: APIClient, path: str) -> None:
     content = api_client.get(path).content.decode()
 
     anchors = [(href, text) for href, text in ANCHOR_RE.findall(content) if "/f1/alpha" in text]
     assert anchors
     for href, text in anchors:
-        text, href = html.unescape(text), html.unescape(href)
-        # The link shows the .json URL from the response, but opens the HTML page for it
-        assert text == to_json_url(text)
-        assert to_json_url(href) == text
-        assert not href.split("?")[0].endswith(".json")
+        assert html.unescape(href) == html.unescape(text)
+        assert not _is_json_url(html.unescape(href))
 
     json_button = re.search(r'href="([^"]*)"[^>]*>JSON</a>', content)
     assert json_button is not None
@@ -181,16 +178,14 @@ def test_html_page_json_links_open_html_pages(api_client: APIClient, path: str) 
 
 
 @pytest.mark.django_db
-def test_pagination_links_are_json(api_client: APIClient) -> None:
+def test_pagination_links_follow_the_page_format(api_client: APIClient) -> None:
     assert f1.Round.objects.count() > 100, "needs more than one page of rounds"
 
     json_body = api_client.get("/f1/alpha/core/rounds.json").json()
     assert json_body["metadata"]["next_url"] == "http://testserver/f1/alpha/core/rounds.json?page=2"
 
-    content = api_client.get("/f1/alpha/core/rounds/").content.decode()
-    assert _drop_timestamp(_html_response_body(content)) == _drop_timestamp(json_body)
-    # The HTML page controls stay on HTML pages
-    assert 'href="http://testserver/f1/alpha/core/rounds/?page=2"' in content
+    html_body = _html_response_body(api_client.get("/f1/alpha/core/rounds/").content.decode())
+    assert html_body["metadata"]["next_url"] == "http://testserver/f1/alpha/core/rounds/?page=2"
 
     json_body = api_client.get("/f1/alpha/core/rounds.json", {"page": 2}).json()
     assert json_body["metadata"]["previous_url"] == "http://testserver/f1/alpha/core/rounds.json"

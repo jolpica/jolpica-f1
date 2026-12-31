@@ -8,7 +8,7 @@ from pydantic import HttpUrl
 from rest_framework import request
 
 from jolpica.formula_one import models as f1
-from jolpica_api.f1_api.formats import build_json_url
+from jolpica_api.f1_api.formats import build_api_url
 from jolpica_api.f1_api.utils import safe_get_country_flag
 from jolpica_schemas.f1_api.alpha import shared
 
@@ -108,7 +108,7 @@ class ResultDataLoader:
                             id=driver.api_id,
                             given_name=driver.forename,
                             family_name=driver.surname,
-                            url=build_json_url(req, "core-drivers-detail", driver.api_id),
+                            url=build_api_url(req, "core-drivers-detail", driver.api_id),
                             abbreviation=driver.abbreviation,
                             nationality=driver.nationality,
                             country_code=driver.country_code,
@@ -120,7 +120,7 @@ class ResultDataLoader:
                         team=shared.Team(
                             id=team.api_id,
                             name=team.name,
-                            url=build_json_url(req, "core-teams-detail", team.api_id),
+                            url=build_api_url(req, "core-teams-detail", team.api_id),
                             primary_color=team.primary_color,
                             nationality=team.nationality,
                             country_code=team.country_code,
@@ -134,7 +134,7 @@ class ResultDataLoader:
             rows=row_data,
             round=shared.Round(
                 id=round.api_id,
-                url=build_json_url(req, "core-rounds-detail", round.api_id),
+                url=build_api_url(req, "core-rounds-detail", round.api_id),
                 name=round.name,
                 number=round.number,
                 race_number=round.race_number,
@@ -143,13 +143,13 @@ class ResultDataLoader:
             ),
             season=shared.Season(
                 id=round.season.api_id,
-                url=build_json_url(req, "core-seasons-detail", round.season.api_id),
+                url=build_api_url(req, "core-seasons-detail", round.season.api_id),
                 year=round.season.year,
                 wikipedia=HttpUrl(round.season.wikipedia) if round.season.wikipedia else None,
             ),
             circuit=shared.Circuit(
                 id=round.circuit.api_id,
-                url=build_json_url(req, "core-circuits-detail", round.circuit.api_id),
+                url=build_api_url(req, "core-circuits-detail", round.circuit.api_id),
                 name=round.circuit.name,
                 locality=round.circuit.locality,
                 country_code=round.circuit.country_code,
@@ -162,7 +162,7 @@ class ResultDataLoader:
             sessions=[
                 shared.Session(
                     id=s.api_id,
-                    url=build_json_url(req, "core-sessions-detail", s.api_id),
+                    url=build_api_url(req, "core-sessions-detail", s.api_id),
                     number=s.number,
                     type=s.type,
                     type_display=f1.SessionType(s.type).label,

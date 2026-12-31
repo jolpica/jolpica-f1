@@ -8,7 +8,7 @@ from rest_framework import request
 
 from jolpica.formula_one import models as f1
 from jolpica.formula_one.utils import format_timedelta, normalize_pit_stop_timestamp
-from jolpica_api.f1_api.formats import build_json_url
+from jolpica_api.f1_api.formats import build_api_url
 from jolpica_api.f1_api.utils import safe_get_country_flag
 from jolpica_schemas.f1_api.alpha import shared
 
@@ -82,7 +82,7 @@ class LapDataLoader:
             if driver.api_id not in drivers:
                 drivers[driver.api_id] = shared.Driver(
                     id=driver.api_id,
-                    url=build_json_url(req, "core-drivers-detail", driver.api_id),
+                    url=build_api_url(req, "core-drivers-detail", driver.api_id),
                     abbreviation=driver.abbreviation,
                     given_name=driver.forename,
                     family_name=driver.surname,
@@ -97,7 +97,7 @@ class LapDataLoader:
             if team.api_id not in teams:
                 teams[team.api_id] = shared.Team(
                     id=team.api_id,
-                    url=build_json_url(req, "core-teams-detail", team.api_id),
+                    url=build_api_url(req, "core-teams-detail", team.api_id),
                     name=team.name,
                     primary_color=team.primary_color,
                     nationality=team.nationality,
@@ -116,7 +116,7 @@ class LapDataLoader:
                     if ps is not None:
                         pit_stop = shared.PitStop(
                             id=ps.api_id,
-                            url=build_json_url(req, "core-pit-stops-detail", ps.api_id),
+                            url=build_api_url(req, "core-pit-stops-detail", ps.api_id),
                             number=ps.number,
                             duration=ps.duration,
                             duration_display=format_timedelta(ps.duration) if ps.duration else None,
@@ -134,7 +134,7 @@ class LapDataLoader:
                             pit_stop=pit_stop,
                             lap=shared.Lap(
                                 id=lap.api_id,
-                                url=build_json_url(req, "core-laps-detail", lap.api_id),
+                                url=build_api_url(req, "core-laps-detail", lap.api_id),
                                 number=lap.number,
                                 position=lap.position,
                                 time=lap.time,
@@ -150,7 +150,7 @@ class LapDataLoader:
             rows=row_data,
             round=shared.Round(
                 id=round.api_id,
-                url=build_json_url(req, "core-rounds-detail", round.api_id),
+                url=build_api_url(req, "core-rounds-detail", round.api_id),
                 name=round.name,
                 number=round.number,
                 race_number=round.race_number,
@@ -159,13 +159,13 @@ class LapDataLoader:
             ),
             season=shared.Season(
                 id=round.season.api_id,
-                url=build_json_url(req, "core-seasons-detail", round.season.api_id),
+                url=build_api_url(req, "core-seasons-detail", round.season.api_id),
                 year=round.season.year,
                 wikipedia=HttpUrl(round.season.wikipedia) if round.season.wikipedia else None,
             ),
             circuit=shared.Circuit(
                 id=round.circuit.api_id,
-                url=build_json_url(req, "core-circuits-detail", round.circuit.api_id),
+                url=build_api_url(req, "core-circuits-detail", round.circuit.api_id),
                 name=round.circuit.name,
                 locality=round.circuit.locality,
                 country_code=round.circuit.country_code,
@@ -178,7 +178,7 @@ class LapDataLoader:
             sessions=[
                 shared.Session(
                     id=s.api_id,
-                    url=build_json_url(req, "core-sessions-detail", s.api_id),
+                    url=build_api_url(req, "core-sessions-detail", s.api_id),
                     number=s.number,
                     type=s.type,
                     type_display=str(f1.SessionType(s.type).label),

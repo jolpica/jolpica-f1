@@ -1,9 +1,5 @@
-from typing import Any
-
 from django.urls import URLPattern, URLResolver, include, path
 from rest_framework import routers
-from rest_framework.request import Request
-from rest_framework.response import Response
 from rest_framework.urlpatterns import format_suffix_patterns
 
 from .formats import JSON_FORMAT, JSON_SUFFIX, PathFormatAPIView
@@ -13,10 +9,6 @@ from .views import laps, results, schedules
 
 class F1AlphaRootView(PathFormatAPIView, routers.APIRootView):
     """Lists the f1/alpha endpoints."""
-
-    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        # Always link to the .json endpoints, whichever format this page is rendered in.
-        return super().get(request, *args, **{**kwargs, "format": JSON_FORMAT})
 
 
 class CustomRouter(routers.DefaultRouter):

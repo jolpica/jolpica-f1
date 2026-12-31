@@ -9,7 +9,7 @@ from pydantic import HttpUrl
 from rest_framework import request
 
 from jolpica.formula_one import models as f1
-from jolpica_api.f1_api.formats import build_json_url
+from jolpica_api.f1_api.formats import build_api_url, get_url_format
 from jolpica_api.f1_api.utils import safe_get_country_flag
 from jolpica_schemas.f1_api.alpha import shared
 from jolpica_schemas.f1_api.alpha.schedule import ScheduleSummary
@@ -35,6 +35,8 @@ class ScheduleData:
     season: shared.Season
     rounds: list[ScheduleRoundData]
     url_prefix: str
+    # Format suffix of the request ("json" or None for HTML), so built URLs match the page format
+    url_format: str | None = None
 
 
 class ScheduleDataLoader:
@@ -45,7 +47,7 @@ class ScheduleDataLoader:
         return [
             ScheduleSummary(
                 id=s.api_id,
-                url=build_json_url(req, "schedules-detail", s.year),
+                url=build_api_url(req, "schedules-detail", s.year),
                 year=s.year,
                 wikipedia=HttpUrl(s.wikipedia) if s.wikipedia else None,
             )
@@ -90,7 +92,7 @@ class ScheduleDataLoader:
                 sessions_list.append(
                     shared.Session(
                         id=session.api_id,
-                        url=build_json_url(req, "core-sessions-detail", session.api_id),
+                        url=build_api_url(req, "core-sessions-detail", session.api_id),
                         number=session.number,
                         type=session.type,
                         type_display=str(f1.SessionType(session.type).label),
@@ -109,7 +111,7 @@ class ScheduleDataLoader:
                 ScheduleRoundData(
                     round=shared.Round(
                         id=round_obj.api_id,
-                        url=build_json_url(req, "core-rounds-detail", round_obj.api_id),
+                        url=build_api_url(req, "core-rounds-detail", round_obj.api_id),
                         name=round_obj.name,
                         number=round_obj.number,
                         race_number=round_obj.race_number,
@@ -118,7 +120,7 @@ class ScheduleDataLoader:
                     ),
                     circuit=shared.Circuit(
                         id=circuit.api_id,
-                        url=build_json_url(req, "core-circuits-detail", circuit.api_id),
+                        url=build_api_url(req, "core-circuits-detail", circuit.api_id),
                         name=circuit.name,
                         locality=circuit.locality,
                         country_code=circuit.country_code,
@@ -136,10 +138,11 @@ class ScheduleDataLoader:
         return ScheduleData(
             season=shared.Season(
                 id=season.api_id,
-                url=build_json_url(req, "schedules-detail", season.year),
+                url=build_api_url(req, "schedules-detail", season.year),
                 year=season.year,
                 wikipedia=HttpUrl(season.wikipedia) if season.wikipedia else None,
             ),
             rounds=rounds_data,
             url_prefix=req.build_absolute_uri("/"),
+            url_format=get_url_format(req),
         )

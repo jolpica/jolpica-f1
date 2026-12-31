@@ -4,9 +4,6 @@ from typing import Any
 
 import pydantic
 from rest_framework import serializers
-from rest_framework.request import Request
-
-from ..formats import JSON_FORMAT
 
 
 class OmitNullMixin:
@@ -15,13 +12,6 @@ class OmitNullMixin:
     def to_representation(self, instance: Any) -> dict[str, Any]:
         representation = getattr(super(), "to_representation", lambda x: {})(instance)
         return {key: value for key, value in representation.items() if value is not None}
-
-
-class JsonHyperlinkedIdentityField(serializers.HyperlinkedIdentityField):
-    """Hyperlink to the `.json` URL of an object, whichever format the response is rendered in."""
-
-    def get_url(self, obj: Any, view_name: str, request: Request, format: str | None) -> str | None:
-        return super().get_url(obj, view_name, request, JSON_FORMAT)
 
 
 class BaseAPISerializer(OmitNullMixin, serializers.ModelSerializer):
@@ -57,7 +47,7 @@ class BaseAPISerializer(OmitNullMixin, serializers.ModelSerializer):
         # Dynamically add url field with correct view_name
         if "url" not in self._declared_fields:
             if view_name := getattr(self.__class__, "view_name", None):
-                self.fields["url"] = JsonHyperlinkedIdentityField(
+                self.fields["url"] = serializers.HyperlinkedIdentityField(
                     view_name=view_name,
                     lookup_field="api_id",
                     read_only=True,

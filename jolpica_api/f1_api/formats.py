@@ -8,15 +8,13 @@ Every f1/alpha resource has two URLs:
 The format comes from the URL only (never the ``Accept`` header or a ``?format=`` query
 parameter), so responses don't need ``Vary: Accept`` and caches keep a single copy per URL.
 
-Both pages show the same body, and every link inside it points to a ``.json`` URL. On the
-HTML page those links are rewritten so that following one opens the HTML page for it.
+Links inside a response follow the format of the page: ``.json`` URLs in JSON responses,
+HTML URLs on HTML pages.
 """
 
 from __future__ import annotations
 
-import re
 from collections.abc import Sequence
-from html import escape
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -50,24 +48,21 @@ def to_json_url(url: str) -> str:
     return urlunsplit(parts._replace(path=to_json_path(parts.path)))
 
 
-def reverse_json(viewname: str, args: Sequence[object] = ()) -> str:
-    """Reverse an f1/alpha URL name to its ``.json`` path."""
-    return to_json_path(reverse(viewname, args=list(args)))
+def get_url_format(request: HttpRequest | Request) -> str | None:
+    """Return the format suffix of the requested URL (``"json"``), or None for an HTML page."""
+    resolver_match = request.resolver_match
+    return resolver_match.kwargs.get("format") if resolver_match is not None else None
 
 
-def build_json_url(request: HttpRequest | Request, viewname: str, *args: object) -> HttpUrl:
-    """Build the absolute ``.json`` URL for an f1/alpha URL name."""
-    return HttpUrl(request.build_absolute_uri(reverse_json(viewname, args)))
+def reverse_api_path(viewname: str, args: Sequence[object] = (), url_format: str | None = None) -> str:
+    """Reverse an f1/alpha URL name to its path in the given format (``.json`` for ``"json"``)."""
+    path = reverse(viewname, args=list(args))
+    return to_json_path(path) if url_format == JSON_FORMAT else path
 
 
-def link_json_urls_to_html_pages(html: str, origin: str) -> str:
-    """Point ``href``s of absolute ``.json`` links on ``origin`` at their HTML pages.
-
-    Only the ``href`` changes, so the link text still shows the ``.json`` URL from the response.
-    """
-    escaped_origin = re.escape(escape(origin.rstrip("/")))
-    pattern = re.compile(rf'href="({escaped_origin}/[^"?#]*?){re.escape(JSON_SUFFIX)}/?(?=[?#"])')
-    return pattern.sub(r'href="\1/', html)
+def build_api_url(request: HttpRequest | Request, viewname: str, *args: object) -> HttpUrl:
+    """Build the absolute URL for an f1/alpha URL name, in the same format as the request."""
+    return HttpUrl(request.build_absolute_uri(reverse_api_path(viewname, args, get_url_format(request))))
 
 
 class PathFormatContentNegotiation(DefaultContentNegotiation):
@@ -84,7 +79,7 @@ class PathFormatContentNegotiation(DefaultContentNegotiation):
 
 
 class F1AlphaBrowsableAPIRenderer(BrowsableAPIRenderer):
-    """Browsable API page whose links to ``.json`` URLs open the matching HTML page."""
+    """Browsable API page with a link to the page's ``.json`` URL in place of the ``?format=`` dropdown."""
 
     template = "f1_api/api.html"
 
@@ -92,16 +87,8 @@ class F1AlphaBrowsableAPIRenderer(BrowsableAPIRenderer):
         self, data: Any, accepted_media_type: str | None, renderer_context: dict[str, Any]
     ) -> dict[str, Any]:
         context = super().get_context(data, accepted_media_type, renderer_context)
-        # Relative, so link_json_urls_to_html_pages leaves this link pointing at the JSON response.
         context["json_url"] = to_json_url(renderer_context["request"].get_full_path())
         return context
-
-    def render(
-        self, data: Any, accepted_media_type: str | None = None, renderer_context: dict[str, Any] | None = None
-    ) -> str:
-        renderer_context = renderer_context or {}
-        html = super().render(data, accepted_media_type, renderer_context)
-        return link_json_urls_to_html_pages(html, origin=renderer_context["request"].build_absolute_uri("/"))
 
 
 class PathFormatAPIView(APIView):

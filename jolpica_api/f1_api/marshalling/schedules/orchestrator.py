@@ -16,7 +16,7 @@ from jolpica_schemas.f1_api.alpha.schedule import (
     ScheduleRoundsInfo,
 )
 
-from ...formats import reverse_json
+from ...formats import reverse_api_path
 from ..logger import logger
 from .constants import SESSION_CONFIG
 from .loader import ScheduleData, ScheduleRoundData
@@ -106,13 +106,15 @@ class ScheduleOrchestrator:
                 title = config.title
                 group_types = config.group_types
 
-            results_url = self._data.url_prefix.rstrip("/") + reverse_json(
+            results_url = self._data.url_prefix.rstrip("/") + reverse_api_path(
                 "results-results",
                 args=[round_data.round.id, code],
+                url_format=self._data.url_format,
             )
-            laps_url = self._data.url_prefix.rstrip("/") + reverse_json(
+            laps_url = self._data.url_prefix.rstrip("/") + reverse_api_path(
                 "laps-laps",
                 args=[round_data.round.id, code],
+                url_format=self._data.url_format,
             )
             if group_types is None:
                 full_sessions.append(
