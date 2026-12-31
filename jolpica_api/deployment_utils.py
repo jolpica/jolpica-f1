@@ -164,3 +164,18 @@ def drf_spectacular_tag_postprocess(result: dict, generator: Any, **kwargs: Any)
                 else:
                     method_detail["tags"] = ["Alpha" if t == "alpha" else t for t in tags]
     return result
+
+
+def drf_spectacular_json_path_postprocess(result: dict, generator: Any, **kwargs: Any) -> dict:
+    """Document f1/alpha endpoints at their `.json` URLs, as the `.../` URLs always return HTML.
+
+    Done after generation (not in a preprocessing hook) so operationIds stay derived from the `.../` path.
+    """
+    # Local import: settings imports this module, and importing DRF views before settings load breaks the schema
+    from jolpica_api.f1_api.formats import to_json_path
+
+    result["paths"] = {
+        (to_json_path(path) if path.startswith("/f1/alpha/") else path): methods
+        for path, methods in result.get("paths", {}).items()
+    }
+    return result

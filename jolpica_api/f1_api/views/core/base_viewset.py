@@ -12,11 +12,12 @@ from jolpica_schemas.f1_api.alpha.metadata import (
     DetailResponse,
 )
 
+from ...formats import PathFormatAPIView
 from ...pagination import StandardMetadataPagination
 from ...utils import validate_query_params
 
 
-class BaseFilterableViewSet(viewsets.ReadOnlyModelViewSet):
+class BaseFilterableViewSet(PathFormatAPIView, viewsets.ReadOnlyModelViewSet):
     """
     Base ViewSet for filterable F1 API endpoints.
 

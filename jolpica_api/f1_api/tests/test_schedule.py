@@ -156,7 +156,7 @@ def test_single_standalone_qualifying_remains_q():
 @pytest.mark.django_db
 def test_schedule_list_schema_conformance(api_client, sample_season_data):
     """Verify the schedule list response conforms to schema."""
-    url = reverse("schedules-list")
+    url = reverse("schedules-list", kwargs={"format": "json"})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -172,7 +172,7 @@ def test_schedule_list_schema_conformance(api_client, sample_season_data):
 def test_schedule_detail_schema_conformance(api_client, sample_season_data):
     """Verify the schedule detail response conforms to RetrievedScheduleDetail."""
     year = sample_season_data.year
-    url = reverse("schedules-detail", kwargs={"year": year})
+    url = reverse("schedules-detail", kwargs={"year": year, "format": "json"})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -187,7 +187,7 @@ def test_schedule_detail_schema_conformance(api_client, sample_season_data):
 @pytest.mark.django_db
 def test_schedule_detail_not_found(api_client):
     """Verify 404 for a non-existent season."""
-    url = reverse("schedules-detail", kwargs={"year": 9999})
+    url = reverse("schedules-detail", kwargs={"year": 9999, "format": "json"})
     response = api_client.get(url)
     assert response.status_code == 404
 
@@ -195,7 +195,7 @@ def test_schedule_detail_not_found(api_client):
 @pytest.mark.django_db
 def test_schedule_list_query_count(api_client, django_assert_max_num_queries, sample_season_data):
     """Verify the schedule list endpoint makes fewer than 10 database queries."""
-    url = reverse("schedules-list")
+    url = reverse("schedules-list", kwargs={"format": "json"})
 
     with django_assert_max_num_queries(10):
         response = api_client.get(url)
@@ -207,7 +207,7 @@ def test_schedule_list_query_count(api_client, django_assert_max_num_queries, sa
 def test_schedule_detail_query_count(api_client, django_assert_max_num_queries, sample_season_data):
     """Verify the schedule detail endpoint makes fewer than 10 database queries."""
     year = sample_season_data.year
-    url = reverse("schedules-detail", kwargs={"year": year})
+    url = reverse("schedules-detail", kwargs={"year": year, "format": "json"})
 
     with django_assert_max_num_queries(10):
         response = api_client.get(url)

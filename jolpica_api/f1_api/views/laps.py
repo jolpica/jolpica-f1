@@ -14,6 +14,7 @@ from jolpica_api.f1_api.views.utils import get_available_full_session_codes
 from jolpica_schemas.f1_api.alpha.laps import LapsResponse
 from jolpica_schemas.f1_api.alpha.metadata import DetailMetadata
 
+from ..formats import PathFormatAPIView
 from ..marshalling.laps import LapDataLoader, LapDataOrchestrator
 
 logger = logging.getLogger(__name__)
@@ -25,26 +26,28 @@ logger = logging.getLogger(__name__)
         responses={200: LapsResponse},
     ),
 )
-class LapsView(viewsets.ViewSet):
+class LapsView(PathFormatAPIView, viewsets.ViewSet):
     """ViewSet for listing laps."""
 
     permission_classes = [permissions.AllowAny]
     lookup_field = "round_id"
 
-    def list(self, req: request.Request) -> response.Response:
+    def list(self, req: request.Request, format: str | None = None) -> response.Response:
         return response.Response(
             {"error": "round_id and full_session_code required, check schedules for round ids"},
             status=400,
         )
 
-    def retrieve(self, req: request.Request, round_id: str) -> response.Response:
+    def retrieve(self, req: request.Request, round_id: str, format: str | None = None) -> response.Response:
         return response.Response(
             {"error": "full_session_code required, check schedules for available codes"},
             status=400,
         )
 
     @action(methods=["get"], url_path="(?P<full_session_code>[A-Z0-9]+)", detail=True)
-    def laps(self, req: request.Request, round_id: str, full_session_code: str) -> response.Response:
+    def laps(
+        self, req: request.Request, round_id: str, full_session_code: str, format: str | None = None
+    ) -> response.Response:
         round = f1.Round.objects.filter(api_id=round_id).prefetch_related("sessions").first()
         if round is None:
             return response.Response({"error": "Round not found"}, status=404)

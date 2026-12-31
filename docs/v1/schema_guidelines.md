@@ -53,7 +53,7 @@ class Driver(BasicDriver):  # Full: adds optional/extended fields
 
 Every schema that maps to a database object **must** have:
 - `id: str` — a stable, opaque identifier for the API resource.
-- `url: HttpUrl` — the canonical API URL for the resource.
+- `url: HttpUrl` — the canonical API URL for the resource. This is always the `.json` URL (e.g. `/f1/alpha/core/drivers/{id}.json`); build it with `build_json_url` from `jolpica_api/f1_api/formats.py`. The matching `/f1/alpha/core/drivers/{id}/` URL always serves the browsable HTML page.
 
 These always appear as the first two fields.
 

@@ -31,7 +31,7 @@ def test_results_view(
     """Test filtering rounds with valid parameters."""
 
     round_id = "round_0hYZFLEe"
-    url = reverse("results-results", args=[round_id, session_code])
+    url = reverse("results-results", args=[round_id, session_code, "json"])
     with django_assert_max_num_queries(10):
         response = api_client.get(url)
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import datetime
 
-from django.urls import reverse
 from pydantic import HttpUrl
 
 from jolpica.formula_one.models import SessionType
@@ -17,6 +16,7 @@ from jolpica_schemas.f1_api.alpha.schedule import (
     ScheduleRoundsInfo,
 )
 
+from ...formats import reverse_json
 from ..logger import logger
 from .constants import SESSION_CONFIG
 from .loader import ScheduleData, ScheduleRoundData
@@ -106,11 +106,11 @@ class ScheduleOrchestrator:
                 title = config.title
                 group_types = config.group_types
 
-            results_url = self._data.url_prefix.rstrip("/") + reverse(
+            results_url = self._data.url_prefix.rstrip("/") + reverse_json(
                 "results-results",
                 args=[round_data.round.id, code],
             )
-            laps_url = self._data.url_prefix.rstrip("/") + reverse(
+            laps_url = self._data.url_prefix.rstrip("/") + reverse_json(
                 "laps-laps",
                 args=[round_data.round.id, code],
             )

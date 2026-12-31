@@ -23,7 +23,7 @@ def test_list_query_optimization(
     api_client, django_assert_max_num_queries, endpoint_name: str, model_class: type, min_results: int
 ):
     """Verify list endpoints make fewer than 10 database queries."""
-    url = reverse(endpoint_name)
+    url = reverse(endpoint_name, kwargs={"format": "json"})
 
     with django_assert_max_num_queries(10):
         response = api_client.get(url)
@@ -105,7 +105,7 @@ def test_rounds_filter_valid(
     if params is None:
         pytest.skip(f"No data available for testing {filter_name}")
 
-    url = reverse("core-rounds-list")
+    url = reverse("core-rounds-list", kwargs={"format": "json"})
     response = api_client.get(url, params)
 
     assert response.status_code == 200
@@ -130,7 +130,7 @@ def test_rounds_filter_invalid_input(
     error_field: str,
 ):
     """Test that invalid filter parameters return validation errors."""
-    url = reverse("core-rounds-list")
+    url = reverse("core-rounds-list", kwargs={"format": "json"})
     response = api_client.get(url, params)
 
     assert response.status_code == 400
@@ -141,7 +141,7 @@ def test_rounds_filter_invalid_input(
 @pytest.mark.django_db
 def test_rounds_filter_combined(api_client: APIClient, sample_season_data: f1.Season):
     """Test combining multiple filters."""
-    url = reverse("core-rounds-list")
+    url = reverse("core-rounds-list", kwargs={"format": "json"})
     response = api_client.get(url, {"year": sample_season_data.year, "is_cancelled": "false"})
 
     assert response.status_code == 200
@@ -187,7 +187,7 @@ def test_circuits_filter_valid(
     if params is None:
         pytest.skip(f"No data available for testing {filter_name}")
 
-    url = reverse("core-circuits-list")
+    url = reverse("core-circuits-list", kwargs={"format": "json"})
     response = api_client.get(url, params)
 
     assert response.status_code == 200
@@ -206,7 +206,7 @@ def test_circuits_filter_combined(api_client: APIClient, sample_season_data: f1.
     if not circuit_with_country:
         pytest.skip("No circuit with country code in sample season")
 
-    url = reverse("core-circuits-list")
+    url = reverse("core-circuits-list", kwargs={"format": "json"})
     response = api_client.get(url, {"year": sample_season_data.year, "country_code": circuit_with_country.country_code})
 
     assert response.status_code == 200
@@ -229,7 +229,7 @@ def test_session_entry_exposes_is_pit_lane_start(api_client: APIClient) -> None:
     entry.is_pit_lane_start = True
     entry.save()
 
-    response = api_client.get(reverse("core-session-entries-detail", kwargs={"api_id": entry.api_id}))
+    response = api_client.get(reverse("core-session-entries-detail", kwargs={"api_id": entry.api_id, "format": "json"}))
 
     assert response.status_code == 200
     data = response.json()["data"]
@@ -240,14 +240,21 @@ def test_session_entry_exposes_is_pit_lane_start(api_client: APIClient) -> None:
 @pytest.mark.django_db
 @pytest.mark.parametrize("params", [{}, {"is_fastest_lap": "true"}, {"session_type": "R"}, {"page": 7000}])
 def test_laps_list_requires_a_filter(api_client: APIClient, params: dict[str, Any]) -> None:
-    response = api_client.get(reverse("core-laps-list"), params)
+    response = api_client.get(reverse("core-laps-list", kwargs={"format": "json"}), params)
     assert response.status_code == 400
     assert "filter" in response.json()
 
 
 @pytest.mark.django_db
 def test_laps_list_with_filter_and_detail_without(api_client: APIClient, sample_season_data: f1.Season) -> None:
-    assert api_client.get(reverse("core-laps-list"), {"year": sample_season_data.year}).status_code == 200
+    assert (
+        api_client.get(
+            reverse("core-laps-list", kwargs={"format": "json"}), {"year": sample_season_data.year}
+        ).status_code
+        == 200
+    )
     lap = f1.Lap.objects.first()
     assert lap is not None
-    assert api_client.get(reverse("core-laps-detail", kwargs={"api_id": lap.api_id})).status_code == 200
+    assert (
+        api_client.get(reverse("core-laps-detail", kwargs={"api_id": lap.api_id, "format": "json"})).status_code == 200
+    )

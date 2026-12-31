@@ -1,0 +1,23 @@
+{% extends "rest_framework/api.html" %}
+{% comment %}
+f1/alpha pages pick their format from the URL, so the "GET with ?format=" dropdown is replaced
+with a link to the .json URL of this page.
+{% endcomment %}
+{% block request_forms %}
+{% if 'GET' in allowed_methods %}
+  <form id="get-form" class="pull-right">
+    <fieldset>
+      <div class="btn-group format-selection">
+        <a class="btn btn-primary js-tooltip" href="{{ request.get_full_path }}" rel="nofollow" title="Make a GET request on the {{ name }} resource">GET</a>
+        <a class="btn btn-default js-tooltip" href="{{ json_url }}" rel="nofollow" title="View the JSON response for the {{ name }} resource">JSON</a>
+      </div>
+    </fieldset>
+  </form>
+{% endif %}
+
+{% if options_form %}
+  <form class="button-form" action="{{ request.get_full_path }}" data-method="OPTIONS">
+    <button class="btn btn-primary js-tooltip" title="Make an OPTIONS request on the {{ name }} resource">OPTIONS</button>
+  </form>
+{% endif %}
+{% endblock request_forms %}
