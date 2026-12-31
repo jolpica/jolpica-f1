@@ -61,8 +61,7 @@ class CanImportDataPermission(BasePermission):
 
 
 class ImportData(APIView):
-    # Knox only: JWTs are disallowed here until they carry a scope that limits what each token may do, as a JWT
-    # can't be revoked on its own and may be handed to browsers and apps.
+    # Knox Tokens only, no JWTs can be used to upload data.
     authentication_classes = [TokenAuthentication]
     permission_classes = [CanImportDataPermission]
 

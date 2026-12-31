@@ -134,7 +134,8 @@ def issue_access_token(
 ) -> AccessToken:
     """Sign an access token for ``user``, with the ``tier`` and ``origins`` claims for rate limits and CORS.
 
-    ``lifetime`` defaults to JWT_ACCESS_TOKEN_LIFETIME, and ``tier`` to the user's profile tier.
+    ``lifetime`` defaults to JWT_ACCESS_TOKEN_LIFETIME, and ``tier`` to the user's profile tier. Neither is
+    checked here: callers must validate that the lifetime and tier are allowed for the user.
     """
     if (private_key := signing_key()) is None:
         raise SigningKeyNotConfiguredError

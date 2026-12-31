@@ -246,20 +246,15 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 30,
 }
 
-# JWT access tokens (RS256). JWT_ADDITIONAL_PUBLIC_KEYS holds any number of concatenated PEMs that are only
-# published in the JWKS (next/previous keys). With no private key, issuance returns 503, and in PROD
-# check and migrate fail.
 JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
 JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
 JWT_ISSUER = "https://api.jolpi.ca"
 JWT_AUDIENCE = "jolpica-api"
-# POST /auth/jwt/ lifetime, capped at the knox token's expiry. It refuses a knox token that expires sooner than
-# the minimum, rather than issue a JWT the client can barely use.
+# Lifetime of a token issued from POST /auth/jwt/ capped at current token's expiry.
 JWT_ACCESS_TOKEN_LIFETIME = timedelta(hours=1)
+# Minimum lifetime JWT issued, error if less than this.
 JWT_MIN_ACCESS_TOKEN_LIFETIME = timedelta(seconds=60)
-# Admin "Generate JWT" lifetimes. A retired key must stay published for JWT_ADMIN_MAX_LIFETIME,
-# or tokens it signed are revoked early.
-JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=30)
+JWT_ADMIN_DEFAULT_LIFETIME = timedelta(days=1)
 JWT_ADMIN_MAX_LIFETIME = timedelta(days=30)
 
 # django-rest-knox https://jazzband.github.io/django-rest-knox/settings/

@@ -7,7 +7,7 @@ class ApiAuthConfig(AppConfig):
     name = "jolpica_api.authentication"
 
     def ready(self) -> None:
-        # .checks imports the models, which can't be imported until the app registry is ready.
+        # models can't be imported at file init
         from .checks import check_jwt_keys
 
         checks.register(check_jwt_keys)
