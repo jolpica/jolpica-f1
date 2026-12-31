@@ -36,13 +36,10 @@ _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
 class AuthenticatedAs:
     user_id: str
     method: str
-    # The token's tier claim, for JWTs only.
-    tier: str | None = None
 
 
-def record_authentication(request: Request, user: AbstractBaseUser, method: str, tier: str | None = None) -> None:
-    authenticated = AuthenticatedAs(user_id=str(user.pk), method=method, tier=tier)
-    setattr(request._request, _AUTHENTICATED_AS_ATTR, authenticated)
+def record_authentication(request: Request, user: AbstractBaseUser, method: str) -> None:
+    setattr(request._request, _AUTHENTICATED_AS_ATTR, AuthenticatedAs(user_id=str(user.pk), method=method))
 
 
 def recorded_authentication(request: HttpRequest) -> AuthenticatedAs | None:
@@ -114,7 +111,7 @@ class JWTAuthentication(authentication.BaseAuthentication):
             raise BearerTokenError("User not found", "user_not_found") from None
         if not user.is_active:
             raise BearerTokenError("User is inactive", "user_inactive")
-        record_authentication(request, user, "jwt", tier=claims["tier"])
+        record_authentication(request, user, "jwt")
         if claims["tier"] == Tier.PUBLIC:
             # Anyone can copy a public token, so it authenticates as anonymous: throttles and permissions then treat
             # it exactly like a request without one, whatever the user's own tier. Logs still record its user.
