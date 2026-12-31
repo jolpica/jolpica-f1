@@ -8,7 +8,7 @@
     "sessions": [
       {
         "id": "session_sypcoEYn",
-        "url": "http://testserver/f1/alpha/core/sessions/session_sypcoEYn.json",
+        "url": "http://testserver/f1/alpha/core/sessions/session_sypcoEYn",
         "number": 4,
         "type": "Q1",
         "type_display": "Qualifying One",
@@ -16,7 +16,7 @@
       },
       {
         "id": "session_JMSBoO4O",
-        "url": "http://testserver/f1/alpha/core/sessions/session_JMSBoO4O.json",
+        "url": "http://testserver/f1/alpha/core/sessions/session_JMSBoO4O",
         "number": 5,
         "type": "Q2",
         "type_display": "Qualifying Two",
@@ -24,7 +24,7 @@
       },
       {
         "id": "session_m1NcJHmG",
-        "url": "http://testserver/f1/alpha/core/sessions/session_m1NcJHmG.json",
+        "url": "http://testserver/f1/alpha/core/sessions/session_m1NcJHmG",
         "number": 6,
         "type": "Q3",
         "type_display": "Qualifying Three",
@@ -36,13 +36,13 @@
     "timezone": "Europe/London",
     "season": {
       "id": "season_0VeNZC1A",
-      "url": "http://testserver/f1/alpha/core/seasons/season_0VeNZC1A.json",
+      "url": "http://testserver/f1/alpha/core/seasons/season_0VeNZC1A",
       "year": 2023,
       "wikipedia": "https://en.wikipedia.org/wiki/2023_Formula_One_World_Championship"
     },
     "round": {
       "id": "round_0hYZFLEe",
-      "url": "http://testserver/f1/alpha/core/rounds/round_0hYZFLEe.json",
+      "url": "http://testserver/f1/alpha/core/rounds/round_0hYZFLEe",
       "number": 10,
       "name": "British Grand Prix",
       "is_cancelled": false,
@@ -51,7 +51,7 @@
     },
     "circuit": {
       "id": "circuit_W8rwFAJs",
-      "url": "http://testserver/f1/alpha/core/circuits/circuit_W8rwFAJs.json",
+      "url": "http://testserver/f1/alpha/core/circuits/circuit_W8rwFAJs",
       "name": "Silverstone Circuit",
       "locality": "Silverstone",
       "country_code": "GBR",
@@ -70,7 +70,7 @@
       {
         "driver": {
           "id": "driver_VkTWWTC5",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_VkTWWTC5.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_VkTWWTC5",
           "abbreviation": "VER",
           "given_name": "Max",
           "family_name": "Verstappen",
@@ -83,7 +83,7 @@
         },
         "team": {
           "id": "team_SYB8m2Vp",
-          "url": "http://testserver/f1/alpha/core/teams/team_SYB8m2Vp.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_SYB8m2Vp",
           "name": "Red Bull",
           "primary_color": "#4781D7",
           "nationality": "Austrian",
@@ -122,7 +122,7 @@
       {
         "driver": {
           "id": "driver_BOyYHlVE",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_BOyYHlVE.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_BOyYHlVE",
           "abbreviation": "NOR",
           "given_name": "Lando",
           "family_name": "Norris",
@@ -135,7 +135,7 @@
         },
         "team": {
           "id": "team_jJ6cuwXz",
-          "url": "http://testserver/f1/alpha/core/teams/team_jJ6cuwXz.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_jJ6cuwXz",
           "name": "McLaren",
           "primary_color": "#F47600",
           "nationality": "British",
@@ -174,7 +174,7 @@
       {
         "driver": {
           "id": "driver_1V17qcph",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_1V17qcph.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_1V17qcph",
           "abbreviation": "PIA",
           "given_name": "Oscar",
           "family_name": "Piastri",
@@ -187,7 +187,7 @@
         },
         "team": {
           "id": "team_jJ6cuwXz",
-          "url": "http://testserver/f1/alpha/core/teams/team_jJ6cuwXz.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_jJ6cuwXz",
           "name": "McLaren",
           "primary_color": "#F47600",
           "nationality": "British",
@@ -226,7 +226,7 @@
       {
         "driver": {
           "id": "driver_pAXWnsA8",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_pAXWnsA8.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_pAXWnsA8",
           "abbreviation": "LEC",
           "given_name": "Charles",
           "family_name": "Leclerc",
@@ -239,7 +239,7 @@
         },
         "team": {
           "id": "team_LjEBz7Xq",
-          "url": "http://testserver/f1/alpha/core/teams/team_LjEBz7Xq.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_LjEBz7Xq",
           "name": "Ferrari",
           "primary_color": "#ED1131",
           "nationality": "Italian",
@@ -278,7 +278,7 @@
       {
         "driver": {
           "id": "driver_nPms5pYt",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_nPms5pYt.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_nPms5pYt",
           "abbreviation": "SAI",
           "given_name": "Carlos",
           "family_name": "Sainz",
@@ -291,7 +291,7 @@
         },
         "team": {
           "id": "team_LjEBz7Xq",
-          "url": "http://testserver/f1/alpha/core/teams/team_LjEBz7Xq.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_LjEBz7Xq",
           "name": "Ferrari",
           "primary_color": "#ED1131",
           "nationality": "Italian",
@@ -330,7 +330,7 @@
       {
         "driver": {
           "id": "driver_dPPwWNxA",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_dPPwWNxA.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_dPPwWNxA",
           "abbreviation": "RUS",
           "given_name": "George",
           "family_name": "Russell",
@@ -343,7 +343,7 @@
         },
         "team": {
           "id": "team_tdiMmtQx",
-          "url": "http://testserver/f1/alpha/core/teams/team_tdiMmtQx.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_tdiMmtQx",
           "name": "Mercedes",
           "primary_color": "#00D7B6",
           "nationality": "German",
@@ -382,7 +382,7 @@
       {
         "driver": {
           "id": "driver_cAPSXDn9",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_cAPSXDn9.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_cAPSXDn9",
           "abbreviation": "HAM",
           "given_name": "Lewis",
           "family_name": "Hamilton",
@@ -395,7 +395,7 @@
         },
         "team": {
           "id": "team_tdiMmtQx",
-          "url": "http://testserver/f1/alpha/core/teams/team_tdiMmtQx.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_tdiMmtQx",
           "name": "Mercedes",
           "primary_color": "#00D7B6",
           "nationality": "German",
@@ -434,7 +434,7 @@
       {
         "driver": {
           "id": "driver_0Z9Cjb1U",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_0Z9Cjb1U.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_0Z9Cjb1U",
           "abbreviation": "ALB",
           "given_name": "Alexander",
           "family_name": "Albon",
@@ -447,7 +447,7 @@
         },
         "team": {
           "id": "team_IJAI583X",
-          "url": "http://testserver/f1/alpha/core/teams/team_IJAI583X.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_IJAI583X",
           "name": "Williams",
           "primary_color": "#1868DB",
           "nationality": "British",
@@ -486,7 +486,7 @@
       {
         "driver": {
           "id": "driver_WqMAI78W",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_WqMAI78W.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_WqMAI78W",
           "abbreviation": "ALO",
           "given_name": "Fernando",
           "family_name": "Alonso",
@@ -499,7 +499,7 @@
         },
         "team": {
           "id": "team_fhnXl3cF",
-          "url": "http://testserver/f1/alpha/core/teams/team_fhnXl3cF.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_fhnXl3cF",
           "name": "Aston Martin",
           "primary_color": "#229971",
           "nationality": "British",
@@ -538,7 +538,7 @@
       {
         "driver": {
           "id": "driver_q7WdJenu",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_q7WdJenu.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_q7WdJenu",
           "abbreviation": "GAS",
           "given_name": "Pierre",
           "family_name": "Gasly",
@@ -551,7 +551,7 @@
         },
         "team": {
           "id": "team_LJ6hqyXM",
-          "url": "http://testserver/f1/alpha/core/teams/team_LJ6hqyXM.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_LJ6hqyXM",
           "name": "Alpine F1 Team",
           "primary_color": "#00A1E8",
           "nationality": "French",
@@ -590,7 +590,7 @@
       {
         "driver": {
           "id": "driver_gADFaAX1",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_gADFaAX1.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_gADFaAX1",
           "abbreviation": "HUL",
           "given_name": "Nico",
           "family_name": "H\u00fclkenberg",
@@ -603,7 +603,7 @@
         },
         "team": {
           "id": "team_aDYlrycX",
-          "url": "http://testserver/f1/alpha/core/teams/team_aDYlrycX.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_aDYlrycX",
           "name": "Haas F1 Team",
           "primary_color": "#9C9FA2",
           "nationality": "American",
@@ -636,7 +636,7 @@
       {
         "driver": {
           "id": "driver_XkmSOlgX",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_XkmSOlgX.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_XkmSOlgX",
           "abbreviation": "STR",
           "given_name": "Lance",
           "family_name": "Stroll",
@@ -649,7 +649,7 @@
         },
         "team": {
           "id": "team_fhnXl3cF",
-          "url": "http://testserver/f1/alpha/core/teams/team_fhnXl3cF.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_fhnXl3cF",
           "name": "Aston Martin",
           "primary_color": "#229971",
           "nationality": "British",
@@ -682,7 +682,7 @@
       {
         "driver": {
           "id": "driver_0GFvbLMc",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_0GFvbLMc.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_0GFvbLMc",
           "abbreviation": "OCO",
           "given_name": "Esteban",
           "family_name": "Ocon",
@@ -695,7 +695,7 @@
         },
         "team": {
           "id": "team_LJ6hqyXM",
-          "url": "http://testserver/f1/alpha/core/teams/team_LJ6hqyXM.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_LJ6hqyXM",
           "name": "Alpine F1 Team",
           "primary_color": "#00A1E8",
           "nationality": "French",
@@ -728,7 +728,7 @@
       {
         "driver": {
           "id": "driver_xXhDYjcC",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_xXhDYjcC.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_xXhDYjcC",
           "abbreviation": "SAR",
           "given_name": "Logan",
           "family_name": "Sargeant",
@@ -741,7 +741,7 @@
         },
         "team": {
           "id": "team_IJAI583X",
-          "url": "http://testserver/f1/alpha/core/teams/team_IJAI583X.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_IJAI583X",
           "name": "Williams",
           "primary_color": "#1868DB",
           "nationality": "British",
@@ -774,7 +774,7 @@
       {
         "driver": {
           "id": "driver_NliMiGAb",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_NliMiGAb.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_NliMiGAb",
           "abbreviation": "PER",
           "given_name": "Sergio",
           "family_name": "P\u00e9rez",
@@ -787,7 +787,7 @@
         },
         "team": {
           "id": "team_SYB8m2Vp",
-          "url": "http://testserver/f1/alpha/core/teams/team_SYB8m2Vp.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_SYB8m2Vp",
           "name": "Red Bull",
           "primary_color": "#4781D7",
           "nationality": "Austrian",
@@ -814,7 +814,7 @@
       {
         "driver": {
           "id": "driver_H43o382s",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_H43o382s.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_H43o382s",
           "abbreviation": "BOT",
           "given_name": "Valtteri",
           "family_name": "Bottas",
@@ -827,7 +827,7 @@
         },
         "team": {
           "id": "team_1XDKqgNu",
-          "url": "http://testserver/f1/alpha/core/teams/team_1XDKqgNu.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_1XDKqgNu",
           "name": "Alfa Romeo",
           "nationality": "Swiss",
           "country_code": "CHE",
@@ -857,7 +857,7 @@
       {
         "driver": {
           "id": "driver_aEOevTUh",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_aEOevTUh.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_aEOevTUh",
           "abbreviation": "TSU",
           "given_name": "Yuki",
           "family_name": "Tsunoda",
@@ -870,7 +870,7 @@
         },
         "team": {
           "id": "team_GV5YhhEU",
-          "url": "http://testserver/f1/alpha/core/teams/team_GV5YhhEU.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_GV5YhhEU",
           "name": "AlphaTauri",
           "nationality": "Italian",
           "country_code": "ITA",
@@ -896,7 +896,7 @@
       {
         "driver": {
           "id": "driver_CyXA6GA4",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_CyXA6GA4.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_CyXA6GA4",
           "abbreviation": "ZHO",
           "given_name": "Guanyu",
           "family_name": "Zhou",
@@ -909,7 +909,7 @@
         },
         "team": {
           "id": "team_1XDKqgNu",
-          "url": "http://testserver/f1/alpha/core/teams/team_1XDKqgNu.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_1XDKqgNu",
           "name": "Alfa Romeo",
           "nationality": "Swiss",
           "country_code": "CHE",
@@ -935,7 +935,7 @@
       {
         "driver": {
           "id": "driver_xKluwMtH",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_xKluwMtH.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_xKluwMtH",
           "abbreviation": "DEV",
           "given_name": "Nyck",
           "family_name": "de Vries",
@@ -948,7 +948,7 @@
         },
         "team": {
           "id": "team_GV5YhhEU",
-          "url": "http://testserver/f1/alpha/core/teams/team_GV5YhhEU.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_GV5YhhEU",
           "name": "AlphaTauri",
           "nationality": "Italian",
           "country_code": "ITA",
@@ -974,7 +974,7 @@
       {
         "driver": {
           "id": "driver_8tH8zRcP",
-          "url": "http://testserver/f1/alpha/core/drivers/driver_8tH8zRcP.json",
+          "url": "http://testserver/f1/alpha/core/drivers/driver_8tH8zRcP",
           "abbreviation": "MAG",
           "given_name": "Kevin",
           "family_name": "Magnussen",
@@ -987,7 +987,7 @@
         },
         "team": {
           "id": "team_aDYlrycX",
-          "url": "http://testserver/f1/alpha/core/teams/team_aDYlrycX.json",
+          "url": "http://testserver/f1/alpha/core/teams/team_aDYlrycX",
           "name": "Haas F1 Team",
           "primary_color": "#9C9FA2",
           "nationality": "American",

@@ -1,7 +1,7 @@
 {% extends "rest_framework/api.html" %}
 {% comment %}
 f1/alpha pages pick their format from the URL, so the "GET with ?format=" dropdown is replaced
-with a link to the .json URL of this page.
+with a link to the JSON URL of this page.
 {% endcomment %}
 {% block request_forms %}
 {% if 'GET' in allowed_methods %}

@@ -29,7 +29,7 @@ from jolpica_schemas.f1_api.alpha.schedule import ScheduleSummary
 @pytest.mark.django_db
 def test_schedule_list_schema_conformance(api_client, sample_season_data):
     """Verify the schedule list response conforms to PaginatedSeasonScheduleListSchema."""
-    url = reverse("schedules-list", kwargs={"format": "json"})
+    url = reverse("schedules-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -45,7 +45,7 @@ def test_schedule_list_schema_conformance(api_client, sample_season_data):
 def test_schedule_detail_schema_conformance(api_client, sample_season_data):
     """Verify the schedule detail response conforms to DetailResponseSchema."""
     year = sample_season_data.year
-    url = reverse("schedules-detail", kwargs={"year": year, "format": "json"})
+    url = reverse("schedules-detail", kwargs={"year": year})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -64,7 +64,7 @@ def test_rounds_detail_schema_conformance(api_client, sample_season_data):
     round_obj = sample_season_data.rounds.first()
     assert round_obj is not None, "Sample season must have at least one round"
 
-    url = reverse("core-rounds-detail", kwargs={"api_id": round_obj.api_id, "format": "json"})
+    url = reverse("core-rounds-detail", kwargs={"api_id": round_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -80,7 +80,7 @@ def test_rounds_detail_schema_conformance(api_client, sample_season_data):
 def test_circuits_list_schema_conformance(api_client, sample_season_data):
     """Verify the circuits list response conforms to PaginatedCircuitSummary."""
 
-    url = reverse("core-circuits-list", kwargs={"format": "json"})
+    url = reverse("core-circuits-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -99,7 +99,7 @@ def test_circuits_detail_schema_conformance(api_client, sample_season_data):
     circuit_obj = f1.Circuit.objects.first()
     assert circuit_obj is not None, "Database must have at least one circuit"
 
-    url = reverse("core-circuits-detail", kwargs={"api_id": circuit_obj.api_id, "format": "json"})
+    url = reverse("core-circuits-detail", kwargs={"api_id": circuit_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -115,7 +115,7 @@ def test_circuits_detail_schema_conformance(api_client, sample_season_data):
 def test_drivers_list_schema_conformance(api_client, sample_season_data):
     """Verify the drivers list response conforms to PaginatedDriverSummary."""
 
-    url = reverse("core-drivers-list", kwargs={"format": "json"})
+    url = reverse("core-drivers-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -134,7 +134,7 @@ def test_drivers_detail_schema_conformance(api_client, sample_season_data):
     driver_obj = f1.Driver.objects.first()
     assert driver_obj is not None, "Database must have at least one driver"
 
-    url = reverse("core-drivers-detail", kwargs={"api_id": driver_obj.api_id, "format": "json"})
+    url = reverse("core-drivers-detail", kwargs={"api_id": driver_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -150,7 +150,7 @@ def test_drivers_detail_schema_conformance(api_client, sample_season_data):
 def test_teams_list_schema_conformance(api_client, sample_season_data):
     """Verify the teams list response conforms to PaginatedTeamSummary."""
 
-    url = reverse("core-teams-list", kwargs={"format": "json"})
+    url = reverse("core-teams-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -169,7 +169,7 @@ def test_teams_detail_schema_conformance(api_client, sample_season_data):
     team_obj = f1.Team.objects.first()
     assert team_obj is not None, "Database must have at least one team"
 
-    url = reverse("core-teams-detail", kwargs={"api_id": team_obj.api_id, "format": "json"})
+    url = reverse("core-teams-detail", kwargs={"api_id": team_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -185,7 +185,7 @@ def test_teams_detail_schema_conformance(api_client, sample_season_data):
 def test_sessions_list_schema_conformance(api_client, sample_season_data):
     """Verify the sessions list response conforms to PaginatedSessionSummary."""
 
-    url = reverse("core-sessions-list", kwargs={"format": "json"})
+    url = reverse("core-sessions-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -204,7 +204,7 @@ def test_sessions_detail_schema_conformance(api_client, sample_season_data):
     session_obj = sample_season_data.rounds.first().sessions.first()
     assert session_obj is not None, "Sample season must have at least one session"
 
-    url = reverse("core-sessions-detail", kwargs={"api_id": session_obj.api_id, "format": "json"})
+    url = reverse("core-sessions-detail", kwargs={"api_id": session_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -220,7 +220,7 @@ def test_sessions_detail_schema_conformance(api_client, sample_season_data):
 def test_session_entries_list_schema_conformance(api_client, sample_season_data):
     """Verify the session entries list response conforms to PaginatedSessionEntrySummary."""
 
-    url = reverse("core-session-entries-list", kwargs={"format": "json"})
+    url = reverse("core-session-entries-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -239,7 +239,7 @@ def test_session_entries_detail_schema_conformance(api_client, sample_season_dat
     session_entry_obj = f1.SessionEntry.objects.first()
     assert session_entry_obj is not None, "Database must have at least one session entry"
 
-    url = reverse("core-session-entries-detail", kwargs={"api_id": session_entry_obj.api_id, "format": "json"})
+    url = reverse("core-session-entries-detail", kwargs={"api_id": session_entry_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -255,7 +255,7 @@ def test_session_entries_detail_schema_conformance(api_client, sample_season_dat
 def test_laps_list_schema_conformance(api_client, sample_season_data):
     """Verify the laps list response conforms to PaginatedLapSummary."""
 
-    url = reverse("core-laps-list", kwargs={"format": "json"})
+    url = reverse("core-laps-list")
     response = api_client.get(url, {"year": sample_season_data.year})
 
     assert response.status_code == 200
@@ -274,7 +274,7 @@ def test_laps_detail_schema_conformance(api_client, sample_season_data):
     lap_obj = f1.Lap.objects.first()
     assert lap_obj is not None, "Database must have at least one lap"
 
-    url = reverse("core-laps-detail", kwargs={"api_id": lap_obj.api_id, "format": "json"})
+    url = reverse("core-laps-detail", kwargs={"api_id": lap_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -330,7 +330,7 @@ def test_lap_pit_stop_serialization(fully_populated_session, many, has_pit_stop,
 def test_pit_stops_list_schema_conformance(api_client, sample_season_data):
     """Verify the pit stops list response conforms to PaginatedPitStopSummary."""
 
-    url = reverse("core-pit-stops-list", kwargs={"format": "json"})
+    url = reverse("core-pit-stops-list")
     response = api_client.get(url)
 
     assert response.status_code == 200
@@ -349,7 +349,7 @@ def test_pit_stops_detail_schema_conformance(api_client, sample_season_data):
     pit_stop_obj = f1.PitStop.objects.first()
     assert pit_stop_obj is not None, "Database must have at least one pit stop"
 
-    url = reverse("core-pit-stops-detail", kwargs={"api_id": pit_stop_obj.api_id, "format": "json"})
+    url = reverse("core-pit-stops-detail", kwargs={"api_id": pit_stop_obj.api_id})
     response = api_client.get(url)
 
     assert response.status_code == 200

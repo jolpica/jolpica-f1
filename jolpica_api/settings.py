@@ -257,7 +257,6 @@ SPECTACULAR_SETTINGS = {
     ],
     "POSTPROCESSING_HOOKS": [
         "jolpica_api.deployment_utils.drf_spectacular_tag_postprocess",
-        "jolpica_api.deployment_utils.drf_spectacular_json_path_postprocess",
     ],
     "TAGS": [
         {"name": "Alpha", "description": "Composed endpoints combining multiple data sources."},

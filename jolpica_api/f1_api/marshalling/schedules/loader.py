@@ -35,7 +35,7 @@ class ScheduleData:
     season: shared.Season
     rounds: list[ScheduleRoundData]
     url_prefix: str
-    # Format suffix of the request ("json" or None for HTML), so built URLs match the page format
+    # Format suffix of the request ("html", or None for JSON), so built URLs match the page format
     url_format: str | None = None
 
 
