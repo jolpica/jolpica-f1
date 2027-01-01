@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from knox.models import AuthToken
 
-from .models import GENERATE_JWT_PERMISSION, PROFILE_TIERS, Tier, UserProfile
+from .models import GENERATE_JWT_PERMISSION, Tier, UserProfile
 from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
 
@@ -50,14 +50,8 @@ class GenerateJWTForm(_IssueTokenForm):
             "only by unpublishing its signing key, which revokes every token that key signed."
         ),
     )
-    public: forms.BooleanField = forms.BooleanField(
-        required=False,
-        label="Public token (anonymous rate limits and access)",
-        help_text="For apps or browsers with no backend. Anyone can copy the token, so it gets no more than an "
-        "anonymous user.",
-    )
     tier: forms.ChoiceField = forms.ChoiceField(
-        choices=[("", "Profile tier"), *PROFILE_TIERS],
+        choices=[("", "Profile tier"), *Tier.choices],
         required=False,
         help_text="Superusers only: override the tier of a JWT for a superuser.",
     )
@@ -70,16 +64,12 @@ class GenerateJWTForm(_IssueTokenForm):
     def clean(self) -> dict[str, Any]:
         cleaned_data = super().clean()
         user, tier = cleaned_data.get("user"), cleaned_data.get("tier")
-        if tier and cleaned_data.get("public"):
-            self.add_error("tier", "A public token always has the public tier.")
-        elif tier and user is not None and not user.is_superuser:
+        if tier and user is not None and not user.is_superuser:
             self.add_error("tier", "Only a JWT for a superuser can override the tier.")
         return cleaned_data
 
     def token_tier(self) -> Tier | None:
         """The tier to issue, or None for the user's profile tier (free if they have no profile)."""
-        if self.cleaned_data["public"]:
-            return Tier.PUBLIC
         return Tier(tier) if (tier := self.cleaned_data.get("tier")) else None
 
 

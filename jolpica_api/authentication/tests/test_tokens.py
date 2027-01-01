@@ -50,8 +50,8 @@ def test_token_without_origins_has_no_origins_claim(user: User, jwt_key: KeyPair
 
 def test_tier_override_replaces_profile_tier(user: User, jwt_key: KeyPair):
     UserProfile.objects.create(user=user, tier=Tier.GOLD, allowed_origins=["https://a.example"])
-    claims = jwt_key.decode(issue_access_token(user, tier=Tier.PUBLIC).encoded)
-    assert claims["tier"] == "public"
+    claims = jwt_key.decode(issue_access_token(user, tier=Tier.SILVER).encoded)
+    assert claims["tier"] == "silver"
     assert claims["origins"] == ["https://a.example"]
     assert jwt_key.decode(issue_access_token(user).encoded)["tier"] == "gold"
 

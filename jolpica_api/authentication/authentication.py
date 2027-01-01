@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING, Any
 import knox.auth
 from django.contrib.auth import get_user_model
 from django.contrib.auth.base_user import AbstractBaseUser
-from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpRequest
 from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
@@ -22,7 +21,6 @@ from knox.models import AuthToken
 from rest_framework import authentication, exceptions
 from rest_framework.request import Request
 
-from .models import Tier
 from .tokens import InvalidAccessTokenError, verify_access_token
 
 if TYPE_CHECKING:
@@ -89,7 +87,7 @@ class JWTAuthentication(authentication.BaseAuthentication):
 
     challenge = 'Bearer realm="api"'
 
-    def authenticate(self, request: Request) -> tuple[AbstractBaseUser | AnonymousUser, dict[str, Any]] | None:
+    def authenticate(self, request: Request) -> tuple[AbstractBaseUser, dict[str, Any]] | None:
         parts = authentication.get_authorization_header(request).split()
         if not parts or parts[0].lower() != b"bearer":
             return None
@@ -112,10 +110,6 @@ class JWTAuthentication(authentication.BaseAuthentication):
         if not user.is_active:
             raise BearerTokenError("User is inactive", "user_inactive")
         record_authentication(request, user, "jwt")
-        if claims["tier"] == Tier.PUBLIC:
-            # Anyone can copy a public token, so it authenticates as anonymous: throttles and permissions then treat
-            # it exactly like a request without one, whatever the user's own tier. Logs still record its user.
-            return AnonymousUser(), claims
         return user, claims
 
     def authenticate_header(self, request: Request) -> str:

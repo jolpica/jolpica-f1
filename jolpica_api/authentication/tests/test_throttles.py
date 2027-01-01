@@ -6,7 +6,6 @@ from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
 from jolpica_api.authentication.authentication import JWTAuthentication
-from jolpica_api.authentication.models import Tier
 from jolpica_api.authentication.throttles import CLOUDFLARE_WORKERS_IP, ErgastLongThrottle, ErgastShortThrottle
 from jolpica_api.authentication.tokens import issue_access_token
 
@@ -101,25 +100,8 @@ def test_cf_worker_header_ignored_from_other_addresses(limits):
     assert responses[0].status_code == 429
 
 
-# The tests below keep the real limits: 4 per second for anonymous requests, none for authenticated ones.
-
-
-def test_public_jwt_gets_anonymous_limits_without_affecting_user(limits, user: User, jwt_key: KeyPair):
-    public = issue_access_token(user, tier=Tier.PUBLIC).encoded
-
-    responses = send_requests(5, token=public)
-
-    assert [r.status_code for r in responses] == [200, 200, 200, 200, 429]
-    assert send_requests(1)[0].status_code == 429  # shares the anonymous limit for its IP
-    assert send_requests(1, ip="203.0.113.7", token=public)[0].status_code == 200
-    assert send_requests(1, token=issue_access_token(user).encoded)[0].status_code == 200
-
-
-def test_public_jwt_from_cloudflare_worker_is_limited_per_zone(limits, user: User, jwt_key: KeyPair):
-    public = issue_access_token(user, tier=Tier.PUBLIC).encoded
-
-    first = send_requests(5, ip=CLOUDFLARE_WORKERS_IP, cf_worker="first.example.com", token=public)
-    second = send_requests(4, ip=CLOUDFLARE_WORKERS_IP, cf_worker="second.example.com", token=public)
-
-    assert [r.status_code for r in first] == [200, 200, 200, 200, 429]
-    assert [r.status_code for r in second] == [200, 200, 200, 200]
+def test_jwt_users_are_not_throttled_as_anonymous(limits, user: User, jwt_key: KeyPair):
+    # Keeps the real limits: 4 per second for anonymous requests, none for authenticated ones.
+    assert [r.status_code for r in send_requests(5)] == [200, 200, 200, 200, 429]
+    token = issue_access_token(user).encoded
+    assert [r.status_code for r in send_requests(5, token=token)] == [200] * 5
