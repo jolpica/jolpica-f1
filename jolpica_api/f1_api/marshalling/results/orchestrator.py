@@ -19,6 +19,13 @@ from .result_strategies import (
 )
 
 
+def _result_sort_key(item: ResultItem) -> tuple[float, float]:
+    pos = float(item.position) if item.position is not None else float("inf")
+    grid_comp = item.components.get("GRID")
+    grid = float(grid_comp.position) if grid_comp is not None and grid_comp.position is not None else float("inf")
+    return (pos, grid)
+
+
 class ResultsOrchestrator:
     """Orchestrates the rendering of results by selecting and running appropriate strategies."""
 
@@ -57,7 +64,7 @@ class ResultsOrchestrator:
                 continue
             results.append(result_renderer.render(result_data_row))
 
-        results = sorted(results, key=lambda r: r.position if r.position is not None else float("inf"))
+        results = sorted(results, key=_result_sort_key)
 
         component_keys = [renderer.get_component_key() for renderer in result_renderer.get_component_renderers()]
 

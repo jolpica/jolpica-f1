@@ -10,7 +10,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from jolpica.formula_one.models import Lap, Season, Session, SessionEntry, SessionType, Team
+from jolpica.formula_one.models import Lap, Round, Session, SessionEntry, SessionType, Team
 from jolpica.formula_one.models.managed_views import DriverChampionship, TeamChampionship
 from jolpica_api.settings import DEPLOYMENT_ENV
 
@@ -86,11 +86,13 @@ class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
             season_year = str(current_date.year)
             self.kwargs["season_year"] = season_year
         if race_round in {"next", "last"}:
-            round_info = Season.objects.filter(year=season_year).aggregate(
-                next=Min(
-                    "rounds__number", filter=Q(rounds__sessions__type="R") & Q(rounds__sessions__session_entries=None)
-                ),
-                final=Max("rounds__number"),
+            finished_race_entries = SessionEntry.objects.filter(
+                session__round=OuterRef("pk"),
+                session__type=SessionType.RACE,
+            ).filter(Q(position__isnull=False) | Q(status__isnull=False) | Q(detail__isnull=False))
+            round_info = Round.objects.filter(season__year=season_year).aggregate(
+                next=Min("number", filter=Q(sessions__type=SessionType.RACE) & ~Exists(finished_race_entries)),
+                final=Max("number"),
             )
 
             round_num = None
@@ -330,7 +332,9 @@ class ResultViewSet(ErgastModelViewSet):
     result_session_type = SessionType.RACE
 
     def get_criteria_filters(self, *args, **kwargs) -> Q:
-        filters = Q(session__type=self.result_session_type)
+        filters = Q(session__type=self.result_session_type) & (
+            Q(position__isnull=False) | Q(status__isnull=False) | Q(detail__isnull=False)
+        )
         if kwargs.get(self.lookup_field):
             filters &= Q(is_classified=True)
         return super().get_criteria_filters(*args, **kwargs) & filters

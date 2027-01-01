@@ -191,7 +191,10 @@ class ListResultsSerializer(serializers.ListSerializer):
                 "Constructor": ConstructorSerializer().to_representation(session_entry.round_entry.team_driver.team),
                 "grid": str(session_entry.grid) if session_entry.grid is not None else None,
                 "laps": str(session_entry.laps_completed) if session_entry.laps_completed is not None else None,
-                "status": session_entry.detail or SessionStatus(session_entry.status).name.capitalize(),
+                "status": session_entry.detail
+                or (
+                    SessionStatus(session_entry.status).name.capitalize() if session_entry.status is not None else None
+                ),
             }
             if session_entry.points is not None:
                 if session_entry.points % 1 == 0:
@@ -202,7 +205,7 @@ class ListResultsSerializer(serializers.ListSerializer):
                 del result["points"]
             if is_qualifying:
                 del result["positionText"], result["grid"], result["laps"], result["status"]
-            elif not session_entry.is_classified:
+            elif session_entry.is_classified is False:
                 match session_entry.status:
                     case SessionStatus.DID_NOT_START:
                         result["positionText"] = "W"

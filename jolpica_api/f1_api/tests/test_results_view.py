@@ -857,3 +857,35 @@ def test_pit_lane_start_flag_is_top_level_and_grid_component_is_position_only(
 
     assert result.is_pit_lane_start is True
     assert result.components["GRID"].position == 20
+
+
+@pytest.mark.django_db
+def test_alpha_results_sorts_prerace_entries_by_grid_order(api_client: APIClient) -> None:
+    from jolpica.formula_one.models import Season, SessionEntry
+
+    round_22 = Season.objects.get(year=2023).rounds.get(number=22)
+    entries = SessionEntry.objects.filter(session__round=round_22, session__type="R")
+    entries.update(
+        position=None,
+        is_classified=None,
+        status=None,
+        detail=None,
+        points=None,
+        time=None,
+        fastest_lap_rank=None,
+        laps_completed=None,
+    )
+    ordered_by_id = list(entries.order_by("id"))
+    for idx, entry in enumerate(reversed(ordered_by_id), start=1):
+        entry.grid = idx
+        entry.is_pit_lane_start = idx == len(ordered_by_id)
+        entry.save(update_fields=["grid", "is_pit_lane_start"])
+
+    url = reverse("results-results", args=[round_22.api_id, "R"])
+    resp = api_client.get(url)
+    assert resp.status_code == 200
+    results = resp.json()["data"]["results"]
+    assert len(results) == len(ordered_by_id)
+    assert [r["components"]["GRID"]["position"] for r in results] == list(range(1, len(ordered_by_id) + 1))
+    assert all("position" not in r and r["position_text"] == "" for r in results)
+    assert results[-1]["is_pit_lane_start"] is True
