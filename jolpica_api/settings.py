@@ -252,7 +252,6 @@ JWT_AUDIENCE = "jolpica-api"
 JWT_ACCESS_TOKEN_LIFETIME = timedelta(hours=1)
 # Minimum lifetime JWT issued, error if less than this.
 JWT_MIN_ACCESS_TOKEN_LIFETIME = timedelta(seconds=60)
-# Admin-issued JWTs (set in whole hours). Short, since a JWT can't be revoked on its own.
 JWT_ADMIN_DEFAULT_LIFETIME = timedelta(hours=24)
 JWT_ADMIN_MAX_LIFETIME = timedelta(hours=24)
 
