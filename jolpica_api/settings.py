@@ -241,7 +241,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("jolpica_api.authentication.authentication.TokenAuthentication",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "EXCEPTION_HANDLER": "jolpica_api.authentication.exceptions.exception_handler",
+    "EXCEPTION_HANDLER": "jolpica_api.authentication.authentication.exception_handler",
     "PAGE_SIZE": 30,
 }
 

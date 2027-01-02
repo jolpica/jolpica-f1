@@ -26,6 +26,7 @@ from .tokens import InvalidAccessTokenError, verify_access_token
 if TYPE_CHECKING:
     # drf_spectacular.openapi imports DRF's views, which import DEFAULT_AUTHENTICATION_CLASSES, i.e. this module.
     from drf_spectacular.openapi import AutoSchema
+    from rest_framework.response import Response
 
 _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
 
@@ -70,13 +71,24 @@ class BasicAuthentication(authentication.BasicAuthentication):
 
 class BearerTokenError(exceptions.APIException):
     """A rejected Bearer token: the body is ``{"detail": ..., "code": ...}`` and the RFC 6750 challenge goes in
-    WWW-Authenticate (see :func:`.exceptions.exception_handler`).
+    WWW-Authenticate (see :func:`exception_handler`).
     """
 
     def __init__(self, detail: str, code: str, *, error: str = "invalid_token", status_code: int = 401) -> None:
         super().__init__({"detail": detail, "code": code}, code=code)
         self.status_code = status_code
         self.challenge = f'{JWTAuthentication.challenge}, error="{error}", error_description="{detail}"'
+
+
+def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
+    """Add Bearer token errors (and their challenges) to DRF's handler"""
+    # DRF's views import DEFAULT_AUTHENTICATION_CLASSES, i.e. this module, so they can't be imported at file init.
+    from rest_framework.views import exception_handler as drf_exception_handler
+
+    response = drf_exception_handler(exc, context)
+    if response is not None and isinstance(exc, BearerTokenError):
+        response["WWW-Authenticate"] = exc.challenge
+    return response
 
 
 class JWTAuthentication(authentication.BaseAuthentication):
