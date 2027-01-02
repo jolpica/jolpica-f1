@@ -22,7 +22,7 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
     user = User.objects.create_user(username="jwt_admin_target")
     UserProfile.objects.create(user=user, tier=Tier.SILVER, allowed_origins=["https://example.com"])
 
-    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30})
+    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_hours": 24})
 
     assert response.status_code == 200
     assert "no-store" in response["Cache-Control"]
@@ -31,7 +31,7 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
     assert claims["tier"] == "silver"
     assert response.context["tier"] == "Silver"
     assert claims["origins"] == ["https://example.com"]
-    assert claims["exp"] - claims["iat"] == 30 * 24 * 3600
+    assert claims["exp"] - claims["iat"] == 24 * 3600
     assert response.context["token"].encode() in response.content
 
 
@@ -47,7 +47,7 @@ def test_generate_jwt_issues_token(admin_client: Client, jwt_key):
 def test_superuser_can_override_tier_for_superuser(admin_client: Client, jwt_key, target: dict, data: dict, tier):
     user = User.objects.create_user(username="jwt_tier_target", is_staff=True, **target)
     UserProfile.objects.create(user=user, tier=Tier.SILVER)
-    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30} | data)
+    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_hours": 24} | data)
     if tier is None:
         assert "tier" in response.context["form"].errors
     else:
@@ -65,23 +65,23 @@ def test_tier_override_is_only_offered_to_superusers(jwt_key):
     client = Client()
     client.force_login(staff)
     assert "tier" not in client.get(GENERATE_JWT_URL).context["form"].fields
-    response = client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30, "tier": "gold"})
+    response = client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_hours": 24, "tier": "gold"})
     assert jwt_key.decode(response.context["token"])["tier"] == "silver"
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("days", [0, 31])
-def test_generate_jwt_rejects_lifetime_out_of_range(admin_client: Client, jwt_key, days: int):
+@pytest.mark.parametrize("hours", [0, 25])
+def test_generate_jwt_rejects_lifetime_out_of_range(admin_client: Client, jwt_key, hours: int):
     user = User.objects.create_user(username="jwt_admin_lifetime")
-    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": days})
+    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_hours": hours})
     assert response.status_code == 200
-    assert "expires_in_days" in response.context["form"].errors
+    assert "expires_in_hours" in response.context["form"].errors
 
 
 @pytest.mark.django_db
 def test_generate_jwt_without_key(admin_client: Client, no_jwt_key):
     user = User.objects.create_user(username="jwt_admin_nokey")
-    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_days": 30})
+    response = admin_client.post(GENERATE_JWT_URL, {"user": user.pk, "expires_in_hours": 24})
     assert response.status_code == 503
     assert "token" not in response.context
 
@@ -140,7 +140,7 @@ def test_generate_target_users(jwt_key, url: str, requester_is_superuser: bool, 
     client = Client()
     client.force_login(requester)
 
-    response = client.post(url, {"user": user.pk, "expires_in_days": 30})
+    response = client.post(url, {"user": user.pk, "expires_in_hours": 24})
 
     assert ("token" in response.context) == allowed
     if not allowed:

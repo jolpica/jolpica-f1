@@ -41,12 +41,16 @@ class GenerateTokenForm(_IssueTokenForm):
     )
 
 
+def _hours(lifetime: timedelta) -> int:
+    return int(lifetime / timedelta(hours=1))
+
+
 class GenerateJWTForm(_IssueTokenForm):
-    expires_in_days: forms.IntegerField = forms.IntegerField(
-        initial=settings.JWT_ADMIN_DEFAULT_LIFETIME.days,
-        validators=[MinValueValidator(1), MaxValueValidator(settings.JWT_ADMIN_MAX_LIFETIME.days)],
+    expires_in_hours: forms.IntegerField = forms.IntegerField(
+        initial=_hours(settings.JWT_ADMIN_DEFAULT_LIFETIME),
+        validators=[MinValueValidator(1), MaxValueValidator(_hours(settings.JWT_ADMIN_MAX_LIFETIME))],
         help_text=(
-            f"1 to {settings.JWT_ADMIN_MAX_LIFETIME.days} days. A JWT can't be revoked on its own, "
+            f"1 to {_hours(settings.JWT_ADMIN_MAX_LIFETIME)} hours. A JWT can't be revoked on its own, "
             "only by unpublishing its signing key, which revokes every token that key signed."
         ),
     )
@@ -137,7 +141,7 @@ class AuthTokenAdmin(admin.ModelAdmin):
         form = GenerateJWTForm(request.POST or None, requested_by=request.user)
         if request.method == "POST" and form.is_valid():
             user = form.cleaned_data["user"]
-            lifetime = timedelta(days=form.cleaned_data["expires_in_days"])
+            lifetime = timedelta(hours=form.cleaned_data["expires_in_hours"])
             try:
                 token = issue_access_token(user, lifetime=lifetime, tier=form.token_tier())
             except SigningKeyNotConfiguredError:
