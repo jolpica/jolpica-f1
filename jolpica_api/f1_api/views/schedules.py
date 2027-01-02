@@ -14,6 +14,7 @@ from jolpica_schemas.f1_api.alpha.schedule import (
     ScheduleResponse,
 )
 
+from ..formats import PathFormatAPIView
 from ..marshalling.schedules import NoSeasonFoundError, ScheduleDataLoader, ScheduleOrchestrator
 
 logger = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ logger = logging.getLogger(__name__)
         responses={200: ScheduleResponse},
     ),
 )
-class SeasonScheduleViewSet(viewsets.ViewSet):
+class SeasonScheduleViewSet(PathFormatAPIView, viewsets.ViewSet):
     """
     API endpoint for F1 season schedules.
     """
@@ -40,7 +41,7 @@ class SeasonScheduleViewSet(viewsets.ViewSet):
     permission_classes = [permissions.AllowAny]
     lookup_field = "year"
 
-    def list(self, req: request.Request) -> response.Response:
+    def list(self, req: request.Request, format: str | None = None) -> response.Response:
         seasons = ScheduleDataLoader.load_list(req)
         metadata = PaginationMetadata(
             timestamp=timezone.now(),
@@ -53,7 +54,7 @@ class SeasonScheduleViewSet(viewsets.ViewSet):
             ListSchedulesResponse(metadata=metadata, data=seasons).model_dump(mode="json", exclude_none=True)
         )
 
-    def retrieve(self, req: request.Request, year: str | None = None) -> response.Response:
+    def retrieve(self, req: request.Request, year: str | None = None, format: str | None = None) -> response.Response:
         if year is None:
             return response.Response({"error": "Year is required"}, status=400)
 

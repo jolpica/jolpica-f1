@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import logging
 
-from django.urls import reverse
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
-from pydantic import HttpUrl
 from rest_framework import permissions, request, response, viewsets
 from rest_framework.decorators import action
 
@@ -21,6 +19,7 @@ from jolpica_schemas.f1_api.alpha.results import (
     ResultsResponse,
 )
 
+from ..formats import PathFormatAPIView, build_api_url
 from ..marshalling.results import RESULT_TYPE_TITLES, ResultDataLoader, ResultsOrchestrator
 
 logger = logging.getLogger(__name__)
@@ -36,13 +35,15 @@ logger = logging.getLogger(__name__)
         responses={200: ResultsResponse},
     ),
 )
-class ResultsView(viewsets.ViewSet):
+class ResultsView(PathFormatAPIView, viewsets.ViewSet):
     """ViewSet for listing results."""
 
     permission_classes = [permissions.AllowAny]
     lookup_field = "round_id"
 
-    def retrieve(self, req: request.Request, round_id: str | None = None) -> response.Response:
+    def retrieve(
+        self, req: request.Request, round_id: str | None = None, format: str | None = None
+    ) -> response.Response:
         """Return available result types for this round with URLs."""
         round = f1.Round.objects.filter(api_id=round_id).select_related("season").prefetch_related("sessions").first()
         if round is None:
@@ -51,7 +52,7 @@ class ResultsView(viewsets.ViewSet):
         result_types = get_available_full_session_codes(round)
         available_results = [
             AvailableResultsItem(
-                url=HttpUrl(req.build_absolute_uri(reverse("results-results", args=[round_id, result_type]))),
+                url=build_api_url(req, "results-results", round_id, result_type),
                 code=result_type,
                 title=RESULT_TYPE_TITLES.get(result_type, result_type),
             )
@@ -71,7 +72,11 @@ class ResultsView(viewsets.ViewSet):
 
     @action(methods=["get"], url_path="(?P<session_filter>[A-Z0-9]+)", detail=True)
     def results(
-        self, req: request.Request, session_filter: str | None = None, round_id: str | None = None
+        self,
+        req: request.Request,
+        session_filter: str | None = None,
+        round_id: str | None = None,
+        format: str | None = None,
     ) -> response.Response:
         if round_id is None or session_filter is None:
             return response.Response({"error": "Round and session filter required"}, status=400)
