@@ -57,6 +57,11 @@ class UserProfile(models.Model):
         help_text="Comma-separated browser origins allowed to use this user's JWTs, e.g. https://example.com. "
         "Empty = any.",
     )
+    can_exchange_for_jwt = models.BooleanField(
+        default=False,
+        help_text="Let this user's API tokens be exchanged for JWTs at POST /auth/jwt/. "
+        "Leave off for users whose token is embedded in a public app, where anyone can copy it.",
+    )
 
     class Meta:
         permissions = [(GENERATE_JWT_CODENAME, "Can generate a JWT for any user in the admin")]

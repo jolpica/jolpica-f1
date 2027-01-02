@@ -3,7 +3,7 @@ from django.conf import settings
 from django.http.request import HttpRequest
 from django.utils import timezone
 from rest_framework.decorators import api_view, authentication_classes
-from rest_framework.exceptions import APIException, AuthenticationFailed
+from rest_framework.exceptions import APIException, AuthenticationFailed, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from jolpica_schemas.auth import AccessTokenResponse
 
 from .authentication import BasicAuthentication, JWTAuthentication, TokenAuthentication
+from .models import UserProfile
 from .throttles import ObtainJWTThrottle
 from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
@@ -49,7 +50,7 @@ class ObtainJWTView(APIView):
     """Exchange a knox API token for a short-lived JWT access token.
 
     Only knox tokens are accepted, so a JWT can't be used to extend itself, and the JWT expires no later than the
-    knox token.
+    knox token. The user's profile must allow the exchange (``can_exchange_for_jwt``).
     """
 
     authentication_classes = [TokenAuthentication]
@@ -57,6 +58,11 @@ class ObtainJWTView(APIView):
     throttle_classes = [ObtainJWTThrottle]
 
     def post(self, request: Request) -> Response:
+        if not UserProfile.objects.filter(user=request.user, can_exchange_for_jwt=True).exists():
+            raise PermissionDenied(
+                {"detail": "This API token can't be exchanged for a JWT.", "code": "jwt_exchange_not_allowed"},
+                code="jwt_exchange_not_allowed",
+            )
         lifetime = settings.JWT_ACCESS_TOKEN_LIFETIME
         if (knox_expiry := request.auth.expiry) is not None:
             lifetime = min(lifetime, knox_expiry - timezone.now())

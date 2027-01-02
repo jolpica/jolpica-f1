@@ -8,6 +8,7 @@ from django.test import Client, RequestFactory, override_settings
 from knox.models import AuthToken
 
 from jolpica_api.authentication.cache_control import public_cache_control_middleware
+from jolpica_api.authentication.models import UserProfile
 from jolpica_api.authentication.tokens import issue_access_token
 
 from .conftest import KeyPair
@@ -112,6 +113,7 @@ def test_responses_without_cache_control_are_unchanged():
 
 
 def test_jwt_endpoint_stays_no_store(user: User, jwt_key: KeyPair):
+    UserProfile.objects.create(user=user, can_exchange_for_jwt=True)
     response = Client().post("/auth/jwt/", headers={"Authorization": knox_header(user)})
     assert response.status_code == 200
     assert directives(response) == {"no-store"}
