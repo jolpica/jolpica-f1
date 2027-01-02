@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import permissions, response, viewsets
 from rest_framework.request import Request
 
+from jolpica_api.authentication.authentication import JWTAuthentication, TokenAuthentication
 from jolpica_schemas.f1_api.alpha.metadata import (
     DetailMetadata,
     DetailResponse,
@@ -32,6 +33,7 @@ class BaseFilterableViewSet(viewsets.ReadOnlyModelViewSet):
         NotImplementedError: At instantiation if required attributes are not defined
     """
 
+    authentication_classes = [TokenAuthentication, JWTAuthentication]
     permission_classes = [permissions.AllowAny]
     pagination_class = StandardMetadataPagination
     lookup_field = "api_id"

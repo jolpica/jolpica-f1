@@ -236,10 +236,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # DJANGO REST FRAMEWORK
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "jolpica_api.authentication.authentication.TokenAuthentication",
-        "jolpica_api.authentication.authentication.JWTAuthentication",
-    ),
+    # Knox tokens only: views that accept JWTs list JWTAuthentication themselves, so a new endpoint never
+    # accepts JWTs by accident.
+    "DEFAULT_AUTHENTICATION_CLASSES": ("jolpica_api.authentication.authentication.TokenAuthentication",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "jolpica_api.authentication.exceptions.exception_handler",

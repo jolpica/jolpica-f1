@@ -26,7 +26,7 @@ def access_token(user: User, jwt_key: KeyPair) -> str:
 
 
 @pytest.mark.parametrize("scheme", ["Bearer", "bearer", "BEARER"])
-@pytest.mark.parametrize("url", ["/auth/", "/ergast/f1/seasons/"])
+@pytest.mark.parametrize("url", ["/auth/", "/ergast/f1/seasons/", "/f1/alpha/core/seasons/"])
 def test_jwt_authenticates_endpoints_with_any_scheme_case(user: User, access_token: str, scheme: str, url: str):
     response = Client().get(url, HTTP_AUTHORIZATION=f"{scheme} {access_token}")
     assert response.status_code == 200
@@ -117,6 +117,17 @@ def test_data_import_accepts_knox_tokens_but_not_jwts(user: User, jwt_key: KeyPa
     user.user_permissions.add(Permission.objects.get(codename="can_dry_run_import_f1_data"))
     token = issue_access_token(user).encoded if scheme == "Bearer" else AuthToken.objects.create(user=user)[1]
     response = APIClient().put("/data/import/", {"dry_run": "x"}, format="json", HTTP_AUTHORIZATION=f"{scheme} {token}")
+    assert response.status_code == expected_status
+
+
+@pytest.mark.parametrize("url", ["/data/dumps/upload/start/", "/data/dumps/upload/complete/"])
+@pytest.mark.parametrize(("scheme", "expected_status"), [("Bearer", 401), ("Token", 400)])
+def test_dump_upload_accepts_knox_tokens_but_not_jwts(
+    user: User, jwt_key: KeyPair, url: str, scheme: str, expected_status: int
+):
+    user.user_permissions.add(Permission.objects.get(codename="can_upload_dumps"))
+    token = issue_access_token(user).encoded if scheme == "Bearer" else AuthToken.objects.create(user=user)[1]
+    response = APIClient().post(url, {}, format="json", HTTP_AUTHORIZATION=f"{scheme} {token}")
     assert response.status_code == expected_status
 
 

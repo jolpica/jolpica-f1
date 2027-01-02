@@ -280,7 +280,6 @@ def test_logging_adds_no_queries(user: User, token: str, url: str, method: str, 
 def test_authentication_classes_are_the_recording_subclasses():
     assert settings.REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] == (
         "jolpica_api.authentication.authentication.TokenAuthentication",
-        "jolpica_api.authentication.authentication.JWTAuthentication",
     )
     assert ErgastModelViewSet.authentication_classes == [TokenAuthentication, JWTAuthentication]
     assert LoginView.authentication_classes == [BasicAuthentication]

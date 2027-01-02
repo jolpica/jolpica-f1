@@ -2,7 +2,7 @@ import knox.views
 from django.conf import settings
 from django.http.request import HttpRequest
 from django.utils import timezone
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, authentication_classes
 from rest_framework.exceptions import APIException, AuthenticationFailed
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -11,7 +11,7 @@ from rest_framework.views import APIView
 
 from jolpica_schemas.auth import AccessTokenResponse
 
-from .authentication import BasicAuthentication, TokenAuthentication
+from .authentication import BasicAuthentication, JWTAuthentication, TokenAuthentication
 from .throttles import ObtainJWTThrottle
 from .tokens import SigningKeyNotConfiguredError, issue_access_token
 
@@ -29,6 +29,7 @@ class LogoutAllView(knox.views.LogoutAllView):
 
 
 @api_view(["GET"])
+@authentication_classes([TokenAuthentication, JWTAuthentication])
 def auth(request: HttpRequest):
     return Response(
         data={

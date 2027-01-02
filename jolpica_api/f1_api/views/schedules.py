@@ -8,6 +8,7 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import permissions, request, response, viewsets
 
+from jolpica_api.authentication.authentication import JWTAuthentication, TokenAuthentication
 from jolpica_schemas.f1_api.alpha.metadata import DetailMetadata, PaginationMetadata
 from jolpica_schemas.f1_api.alpha.schedule import (
     ListSchedulesResponse,
@@ -37,6 +38,7 @@ class SeasonScheduleViewSet(viewsets.ViewSet):
     API endpoint for F1 season schedules.
     """
 
+    authentication_classes = [TokenAuthentication, JWTAuthentication]
     permission_classes = [permissions.AllowAny]
     lookup_field = "year"
 
