@@ -347,3 +347,65 @@ def test_no_suffix_response_varies_on_accept(client: APIClient):
     response = client.get("/ergast/f1/seasons/", headers={"Accept": "application/json"})
     assert response.status_code == 200
     assert "Accept" in response.get("Vary", "")
+
+
+@pytest.mark.django_db
+def test_prerace_grid_entries_preserve_next_last_and_results(client: APIClient):
+    """Pre-race starting grid entries (grid set, no race outcome yet) must not break Ergast views."""
+    round_22_entries = SessionEntry.objects.filter(
+        session__round__season__year=2023,
+        session__round__number=22,
+        session__type="R",
+    )
+    round_22_entries.update(
+        position=None,
+        is_classified=None,
+        status=None,
+        detail=None,
+        points=None,
+        time=None,
+        fastest_lap_rank=None,
+        laps_completed=None,
+    )
+    last_grid = round_22_entries.order_by("-grid").first()
+    assert last_grid is not None
+    last_grid.is_pit_lane_start = True
+    last_grid.save(update_fields=["is_pit_lane_start"])
+
+    next_resp = client.get("/ergast/f1/2023/next/races.json")
+    assert next_resp.status_code == 200
+    next_races = next_resp.json()["MRData"]["RaceTable"]["Races"]
+    assert len(next_races) == 1
+    assert next_races[0]["round"] == "22"
+
+    last_resp = client.get("/ergast/f1/2023/last/results.json")
+    assert last_resp.status_code == 200
+    last_races = last_resp.json()["MRData"]["RaceTable"]["Races"]
+    assert len(last_races) == 1
+    assert last_races[0]["round"] == "21"
+
+    round_results_resp = client.get("/ergast/f1/2023/22/results.json")
+    assert round_results_resp.status_code == 200
+    assert round_results_resp.json()["MRData"]["RaceTable"]["Races"] == []
+
+    # Direct serialization guard if pre-race entry reaches ListResultsSerializer
+    from django.db.models import Prefetch
+
+    from jolpica.formula_one.models import Lap
+    from jolpica_api.ergastapi.serializers import RaceResultsSerializer
+
+    serialized = RaceResultsSerializer(
+        SessionEntry.objects.filter(id=last_grid.id)
+        .select_related(
+            "round_entry__round__season",
+            "round_entry__round__circuit",
+            "round_entry__team_driver__driver",
+            "round_entry__team_driver__team",
+        )
+        .prefetch_related(
+            Prefetch("laps", queryset=Lap.objects.filter(is_entry_fastest_lap=True), to_attr="fastest_lap_list")
+        ),
+        many=True,
+    ).data
+    assert serialized[0]["Results"][0]["status"] is None
+    assert serialized[0]["Results"][0]["positionText"] is None

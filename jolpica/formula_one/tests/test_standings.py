@@ -355,3 +355,27 @@ def test_from_season_last_round_has_quali_but_no_race(monkeypatch):
 
     assert season_data.season_year == 2023
     assert len(season_data.session_datas) == 27  # 21/22 races, 6 sprints sessions in 2023 season
+
+
+@pytest.mark.django_db
+def test_from_season_ignores_prerace_grid_only_session_entries():
+    season = f1.Season.objects.get(year=2023)
+    f1.SessionEntry.objects.filter(
+        session__round__season=season,
+        session__round__number=22,
+        session__type="R",
+    ).update(
+        position=None,
+        is_classified=None,
+        status=None,
+        detail=None,
+        points=None,
+        time=None,
+        fastest_lap_rank=None,
+        laps_completed=None,
+    )
+
+    season_data = SeasonData.from_season(season)
+
+    assert season_data.season_year == 2023
+    assert len(season_data.session_datas) == 27

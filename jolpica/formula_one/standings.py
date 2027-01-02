@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Literal, overload
 
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 
 from .models import (
     ChampionshipAdjustment,
@@ -489,8 +489,17 @@ class SeasonData:
                     "sessions",
                     to_attr="prefetched_sessions",  # All sessions in each round
                     queryset=Session.objects.all()
-                    .annotate(session_entires_count=Count("session_entries"))
-                    .filter(session_entires_count__gt=0)  # Only sessions with entries, skip cancelled
+                    .annotate(
+                        session_entires_count=Count(
+                            "session_entries",
+                            filter=Q(session_entries__position__isnull=False)
+                            | Q(session_entries__points__isnull=False)
+                            | Q(session_entries__is_classified__isnull=False),
+                        )
+                    )
+                    .filter(
+                        session_entires_count__gt=0
+                    )  # Only sessions with outcome data, skip pre-race grid-only entries
                     .select_related("point_system")  # Get point system for each session
                     .prefetch_related(
                         Prefetch(
