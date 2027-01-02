@@ -511,3 +511,31 @@ def test_import_new_fastest_lap_with_old_fastest_cleared_succeeds(
     assert lap_5.time == timedelta(milliseconds=85000)
     assert lap_6.is_entry_fastest_lap is False
     assert lap_6.time == timedelta(milliseconds=90000)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("objects", "expected_status", "expected_detail"),
+    [
+        ({"status": 11}, f1.SessionStatus.RETIRED, "Retired"),
+        ({"detail": "Gearbox"}, f1.SessionStatus.FINISHED, "Gearbox"),
+        ({"status": 11, "detail": "Retired"}, f1.SessionStatus.RETIRED, "Retired"),
+        ({"status": 11, "detail": "Gearbox"}, f1.SessionStatus.RETIRED, "Gearbox"),
+    ],
+    ids=["status_only", "detail_only", "status_and_detail", "status_and_custom_detail"],
+)
+def test_import_session_entry_status_and_detail(
+    importer: JSONModelImporter, objects: dict, expected_status: int, expected_detail: str
+) -> None:
+    foreign_keys = {"year": 2023, "round": 18, "session": "R", "car_number": 1}
+    data = [{"object_type": "SessionEntry", "foreign_keys": foreign_keys, "objects": [objects]}]
+
+    result = importer.deserialise_all(data)
+    assert result.errors == []
+    importer.save_deserialisation_result_to_db(result)
+
+    entry = f1.SessionEntry.objects.get(
+        session__round__season__year=2023, session__round__number=18, session__type="R", round_entry__car_number=1
+    )
+    assert entry.status == expected_status
+    assert entry.detail == expected_detail

@@ -277,7 +277,8 @@ class Deserialiser:
                     *obj_data.model_fields_set,
                     *[fk for fk in foreign_key_fields.keys() if fk not in unique_fields],
                 ]
-                if isinstance(model, f1.SessionEntry) and model.detail:
+                # detail may already be set explicitly; a duplicate breaks the bulk upsert's SET clause
+                if isinstance(model, f1.SessionEntry) and model.detail and "detail" not in update_fields:
                     update_fields.append("detail")
 
                 model_instances[
