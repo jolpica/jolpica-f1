@@ -58,6 +58,7 @@ class UserProfile(models.Model):
         "Empty = any.",
     )
     can_exchange_for_jwt = models.BooleanField(
+        "Can exchange for JWT",
         default=False,
         help_text="Let this user's API tokens be exchanged for JWTs at POST /auth/jwt/. "
         "Leave off for users whose token is embedded in a public app, where anyone can copy it.",

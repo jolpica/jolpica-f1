@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='userprofile',
             name='can_exchange_for_jwt',
-            field=models.BooleanField(default=False, help_text="Let this user's API tokens be exchanged for JWTs at POST /auth/jwt/. Leave off for users whose token is embedded in a public app, where anyone can copy it."),
+            field=models.BooleanField(default=False, help_text="Let this user's API tokens be exchanged for JWTs at POST /auth/jwt/. Leave off for users whose token is embedded in a public app, where anyone can copy it.", verbose_name='Can exchange for JWT'),
         ),
     ]
