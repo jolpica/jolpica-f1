@@ -26,11 +26,17 @@
 {% block content %}
 <div id="content-main">
     <div class="module">
-        <h2>Token Generated Successfully</h2>
+        <h2>{{ title|default:"Token Generated" }} Successfully</h2>
         <div class="form-row">
             <label><strong>User:</strong></label>
             <div>{{ user.username }}</div>
         </div>
+        {% if tier %}
+        <div class="form-row">
+            <label><strong>Tier:</strong></label>
+            <div>{{ tier }}</div>
+        </div>
+        {% endif %}
         <div class="form-row">
             <label><strong>Expiry:</strong></label>
             <div>{{ expiry|default:"Never" }}</div>

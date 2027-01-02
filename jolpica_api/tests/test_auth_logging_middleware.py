@@ -15,9 +15,10 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from knox.models import AuthToken
 from knox.settings import CONSTANTS
+from rest_framework.authentication import BaseAuthentication
 from rest_framework.authentication import BasicAuthentication as DRFBasicAuthentication
 
-from jolpica_api.authentication.authentication import BasicAuthentication, TokenAuthentication
+from jolpica_api.authentication.authentication import BasicAuthentication, JWTAuthentication, TokenAuthentication
 from jolpica_api.authentication.middleware import AUTH_METHOD_HEADER, USER_ID_HEADER, auth_logging_middleware
 from jolpica_api.authentication.views import LoginView
 from jolpica_api.dumps.models import Dump
@@ -92,8 +93,9 @@ def test_basic_auth_login_logs_user_id(client: Client, user: User):
     assert_logged(response, user, "basic")
 
 
-def test_invalid_token_is_not_logged(client: Client, db):
-    response = client.get(SEASONS_URL, headers={"Authorization": "Token jolpnot-a-real-token"})
+@pytest.mark.parametrize("token", ["jolpnot-a-real-token", "jolp\xff\xfe"])
+def test_invalid_token_is_not_logged(client: Client, db, token: str):
+    response = client.get(SEASONS_URL, headers={"Authorization": f"Token {token}"})
 
     assert response.status_code == 401
     assert_not_logged(response)
@@ -279,18 +281,20 @@ def test_authentication_classes_are_the_recording_subclasses():
     assert settings.REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] == (
         "jolpica_api.authentication.authentication.TokenAuthentication",
     )
-    assert ErgastModelViewSet.authentication_classes == [TokenAuthentication]
+    assert ErgastModelViewSet.authentication_classes == [TokenAuthentication, JWTAuthentication]
     assert LoginView.authentication_classes == [BasicAuthentication]
     assert issubclass(BasicAuthentication, DRFBasicAuthentication)
+    assert issubclass(JWTAuthentication, BaseAuthentication)
 
 
-def test_openapi_schema_keeps_the_knox_security_scheme():
+@pytest.mark.parametrize("scheme", ["knoxApiToken", "jwtAuth"])
+def test_openapi_schema_keeps_the_security_schemes(scheme: str):
     from drf_spectacular.generators import SchemaGenerator
 
     schema = SchemaGenerator().get_schema(request=None, public=True)
-    assert "knoxApiToken" in schema["components"]["securitySchemes"]
+    assert scheme in schema["components"]["securitySchemes"]
     security = [op["security"] for path in schema["paths"].values() for op in path.values() if "security" in op]
-    assert {"knoxApiToken": []} in [entry for ops in security for entry in ops]
+    assert {scheme: []} in [entry for ops in security for entry in ops]
 
 
 @pytest.mark.parametrize("url", ["/auth/logout/", "/auth/logoutall/"])

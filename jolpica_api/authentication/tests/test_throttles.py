@@ -1,10 +1,15 @@
 import pytest
+from django.contrib.auth.models import User
 from django.test import override_settings
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
+from jolpica_api.authentication.authentication import JWTAuthentication
 from jolpica_api.authentication.throttles import CLOUDFLARE_WORKERS_IP, ErgastLongThrottle, ErgastShortThrottle
+from jolpica_api.authentication.tokens import issue_access_token
+
+from .conftest import KeyPair
 
 NOW = 1_800_000_000.0
 
@@ -16,6 +21,10 @@ class LimitedView(APIView):
 
     def get(self, request):
         return Response({})
+
+
+class JWTLimitedView(LimitedView):
+    authentication_classes = [JWTAuthentication]
 
 
 @pytest.fixture
@@ -32,9 +41,11 @@ def limits(monkeypatch):
         yield set_limits
 
 
-def send_requests(count: int, ip: str = "127.0.0.1", cf_worker: str | None = None):
-    view = LimitedView.as_view()
+def send_requests(count: int, ip: str = "127.0.0.1", cf_worker: str | None = None, token: str | None = None):
+    view = (LimitedView if token is None else JWTLimitedView).as_view()
     headers = {"CF-Worker": cf_worker} if cf_worker is not None else {}
+    if token is not None:
+        headers["Authorization"] = f"Bearer {token}"
     return [view(APIRequestFactory().get("/", REMOTE_ADDR=ip, headers=headers)) for _ in range(count)]
 
 
@@ -87,3 +98,10 @@ def test_cf_worker_header_ignored_from_other_addresses(limits):
     responses = send_requests(1, ip="203.0.113.7", cf_worker="second.example.com")
 
     assert responses[0].status_code == 429
+
+
+def test_jwt_users_are_not_throttled_as_anonymous(limits, user: User, jwt_key: KeyPair):
+    # Keeps the real limits: 4 per second for anonymous requests, none for authenticated ones.
+    assert [r.status_code for r in send_requests(5)] == [200, 200, 200, 200, 429]
+    token = issue_access_token(user).encoded
+    assert [r.status_code for r in send_requests(5, token=token)] == [200] * 5

@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from jolpica.formula_one.importer.deserialisers import DeserialisationResult
 from jolpica.formula_one.importer.importer import JSONModelImporter
+from jolpica_api.authentication.authentication import TokenAuthentication
 from jolpica_schemas.data_import import F1Import
 
 from .models import DataImportLog
@@ -60,6 +61,8 @@ class CanImportDataPermission(BasePermission):
 
 
 class ImportData(APIView):
+    # Knox Tokens only, no JWTs can be used to upload data.
+    authentication_classes = [TokenAuthentication]
     permission_classes = [CanImportDataPermission]
 
     def put(self, request: Request) -> Response:

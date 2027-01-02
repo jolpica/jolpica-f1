@@ -14,7 +14,7 @@ from jolpica.formula_one.models import Lap, Season, Session, SessionEntry, Sessi
 from jolpica.formula_one.models.managed_views import DriverChampionship, TeamChampionship
 from jolpica_api.settings import DEPLOYMENT_ENV
 
-from ..authentication.authentication import TokenAuthentication
+from ..authentication.authentication import JWTAuthentication, TokenAuthentication
 from ..authentication.throttles import ErgastLongThrottle, ErgastShortThrottle
 from . import pagination, serializers
 from .status_mapping import ERGAST_STATUS_MAPPING, is_unknown_ergast_status
@@ -55,7 +55,7 @@ def api_root_view(request: Request) -> Response:
     name="dispatch",
 )
 class ErgastModelViewSet(viewsets.ReadOnlyModelViewSet):
-    authentication_classes = [TokenAuthentication]
+    authentication_classes = [TokenAuthentication, JWTAuthentication]
     throttle_classes = [ErgastLongThrottle, ErgastShortThrottle]
     pagination_class = pagination.ErgastAPIPagination
     lookup_field: str | None = None

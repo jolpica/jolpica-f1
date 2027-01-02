@@ -9,6 +9,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Literal, cast, get_args
 
@@ -101,6 +102,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "jolpica_api.authentication.middleware.auth_logging_middleware",
+    "jolpica_api.authentication.cache_control.public_cache_control_middleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_ratelimit.middleware.RatelimitMiddleware",
@@ -234,11 +236,24 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # DJANGO REST FRAMEWORK
 REST_FRAMEWORK = {
+    # JWT Tokens not accepted by default
     "DEFAULT_AUTHENTICATION_CLASSES": ("jolpica_api.authentication.authentication.TokenAuthentication",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "jolpica_api.authentication.authentication.exception_handler",
     "PAGE_SIZE": 30,
 }
+
+JWT_PRIVATE_KEY = env.str("JWT_PRIVATE_KEY", default="", multiline=True)
+JWT_ADDITIONAL_PUBLIC_KEYS = env.str("JWT_ADDITIONAL_PUBLIC_KEYS", default="", multiline=True)
+JWT_ISSUER = "https://api.jolpi.ca"
+JWT_AUDIENCE = "jolpica-api"
+# Lifetime of a token issued from POST /auth/jwt/ capped at current token's expiry.
+JWT_ACCESS_TOKEN_LIFETIME = timedelta(hours=1)
+# Minimum lifetime JWT issued, error if less than this.
+JWT_MIN_ACCESS_TOKEN_LIFETIME = timedelta(seconds=60)
+JWT_ADMIN_DEFAULT_LIFETIME = timedelta(hours=24)
+JWT_ADMIN_MAX_LIFETIME = timedelta(hours=24)
 
 # django-rest-knox https://jazzband.github.io/django-rest-knox/settings/
 REST_KNOX = {

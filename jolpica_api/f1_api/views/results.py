@@ -12,6 +12,7 @@ from rest_framework import permissions, request, response, viewsets
 from rest_framework.decorators import action
 
 from jolpica.formula_one import models as f1
+from jolpica_api.authentication.authentication import JWTAuthentication, TokenAuthentication
 from jolpica_api.f1_api.views.utils import get_available_full_session_codes
 from jolpica_schemas.f1_api.alpha.metadata import DetailMetadata
 from jolpica_schemas.f1_api.alpha.results import (
@@ -39,6 +40,7 @@ logger = logging.getLogger(__name__)
 class ResultsView(viewsets.ViewSet):
     """ViewSet for listing results."""
 
+    authentication_classes = [TokenAuthentication, JWTAuthentication]
     permission_classes = [permissions.AllowAny]
     lookup_field = "round_id"
 

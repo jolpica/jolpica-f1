@@ -8,14 +8,25 @@ response types. Recording the result on the underlying Django request when authe
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import knox.auth
+from django.contrib.auth import get_user_model
 from django.contrib.auth.base_user import AbstractBaseUser
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpRequest
 from drf_spectacular.contrib.knox_auth_token import KnoxTokenScheme
+from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from knox.models import AuthToken
-from rest_framework import authentication
+from rest_framework import authentication, exceptions
 from rest_framework.request import Request
+
+from .tokens import InvalidAccessTokenError, verify_access_token
+
+if TYPE_CHECKING:
+    # drf_spectacular.openapi imports DRF's views, which import DEFAULT_AUTHENTICATION_CLASSES, i.e. this module.
+    from drf_spectacular.openapi import AutoSchema
+    from rest_framework.response import Response
 
 _AUTHENTICATED_AS_ATTR = "_jolpica_authenticated_as"
 
@@ -42,6 +53,13 @@ class TokenAuthentication(knox.auth.TokenAuthentication):
             record_authentication(request, result[0], "token")
         return result
 
+    def authenticate_credentials(self, token: bytes) -> tuple[AbstractBaseUser, AuthToken]:
+        try:
+            token.decode()
+        except UnicodeDecodeError:
+            raise exceptions.AuthenticationFailed("Invalid token.") from None
+        return super().authenticate_credentials(token)
+
 
 class BasicAuthentication(authentication.BasicAuthentication):
     def authenticate(self, request: Request) -> tuple[AbstractBaseUser, None] | None:
@@ -51,7 +69,74 @@ class BasicAuthentication(authentication.BasicAuthentication):
         return result
 
 
+class BearerTokenError(exceptions.APIException):
+    """A rejected Bearer token: the body is ``{"detail": ..., "code": ...}`` and the RFC 6750 challenge goes in
+    WWW-Authenticate (see :func:`exception_handler`).
+    """
+
+    def __init__(self, detail: str, code: str, *, error: str = "invalid_token", status_code: int = 401) -> None:
+        super().__init__({"detail": detail, "code": code}, code=code)
+        self.status_code = status_code
+        self.challenge = f'{JWTAuthentication.challenge}, error="{error}", error_description="{detail}"'
+
+
+def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
+    """Add Bearer token errors (and their challenges) to DRF's handler"""
+    # DRF's views import DEFAULT_AUTHENTICATION_CLASSES, i.e. this module, so they can't be imported at file init.
+    from rest_framework.views import exception_handler as drf_exception_handler
+
+    response = drf_exception_handler(exc, context)
+    if response is not None and isinstance(exc, BearerTokenError):
+        response["WWW-Authenticate"] = exc.challenge
+    return response
+
+
+class JWTAuthentication(authentication.BaseAuthentication):
+    """RS256 JWTs issued by this API (tokens.issue_access_token), sent as ``Authorization: Bearer <jwt>``.
+
+    The scheme is case-insensitive (RFC 7235).
+    """
+
+    challenge = 'Bearer realm="api"'
+
+    def authenticate(self, request: Request) -> tuple[AbstractBaseUser, dict[str, Any]] | None:
+        parts = authentication.get_authorization_header(request).split()
+        if not parts or parts[0].lower() != b"bearer":
+            return None
+        if len(parts) != 2:
+            raise BearerTokenError(
+                "Authorization header must contain two space-delimited values",
+                "bad_authorization_header",
+                error="invalid_request",
+                status_code=400,
+            )
+        jwt_token = parts[1]
+        try:
+            claims = verify_access_token(jwt_token)
+        except InvalidAccessTokenError as exc:
+            raise BearerTokenError(exc.reason, "token_not_valid") from exc
+        try:
+            user = get_user_model().objects.get(pk=claims["sub"])
+        except ObjectDoesNotExist:
+            raise BearerTokenError("User not found", "user_not_found") from None
+        if not user.is_active:
+            raise BearerTokenError("User is inactive", "user_inactive")
+        record_authentication(request, user, "jwt")
+        return user, claims
+
+    def authenticate_header(self, request: Request) -> str:
+        return self.challenge
+
+
 class TokenAuthenticationScheme(KnoxTokenScheme):
     """Keep the knox security scheme in the OpenAPI schema; drf-spectacular matches the knox class exactly."""
 
     target_class = "jolpica_api.authentication.authentication.TokenAuthentication"
+
+
+class JWTAuthenticationScheme(OpenApiAuthenticationExtension):
+    target_class = "jolpica_api.authentication.authentication.JWTAuthentication"
+    name = "jwtAuth"
+
+    def get_security_definition(self, auto_schema: AutoSchema) -> dict[str, str]:
+        return {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
